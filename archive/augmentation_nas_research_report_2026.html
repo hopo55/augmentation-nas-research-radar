@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Augmentation × Neural Architecture Search — 2025+ Research Radar</title>
+  <style>
+    :root{
+      --bg:#07110f;--panel:#0d1b18;--panel2:#10231f;--line:#224239;
+      --text:#edf7f3;--muted:#9db8ae;--mint:#69e7b3;--cyan:#64d7ed;
+      --amber:#ffc96b;--red:#ff817c;--blue:#8caeff;--shadow:0 20px 55px rgba(0,0,0,.28)
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0;background:
+      radial-gradient(circle at 83% 5%,rgba(55,161,132,.18),transparent 27rem),
+      radial-gradient(circle at 10% 30%,rgba(44,115,135,.12),transparent 24rem),var(--bg);
+      color:var(--text);font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif;line-height:1.62}
+    a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}
+    .wrap{width:min(1180px,calc(100% - 36px));margin:auto}
+    header{padding:72px 0 34px;border-bottom:1px solid var(--line)}
+    .eyebrow{display:inline-flex;gap:9px;align-items:center;color:var(--mint);font-size:.78rem;
+      letter-spacing:.16em;text-transform:uppercase;font-weight:750}
+    .pulse{width:8px;height:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 6px rgba(105,231,179,.11)}
+    h1{font-size:clamp(2.35rem,6vw,5.4rem);line-height:1.02;letter-spacing:-.055em;
+      max-width:980px;margin:22px 0 24px;font-weight:800}
+    h1 em{font-style:normal;color:var(--mint)}
+    .lead{font-size:clamp(1.02rem,2vw,1.27rem);max-width:850px;color:#c4d8d1;margin:0}
+    .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+    .tag,.status{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;
+      padding:6px 11px;font-size:.76rem;color:#c9ddd6;background:rgba(15,34,29,.7)}
+    nav{position:sticky;top:0;z-index:20;background:rgba(7,17,15,.9);backdrop-filter:blur(16px);
+      border-bottom:1px solid var(--line);overflow:auto}
+    nav .wrap{display:flex;gap:7px;padding:10px 0;white-space:nowrap}
+    nav a{color:var(--muted);padding:7px 10px;border-radius:8px;font-size:.82rem}
+    nav a:hover{background:var(--panel2);color:var(--text);text-decoration:none}
+    main{padding:20px 0 90px}
+    section{padding:48px 0 10px;scroll-margin-top:55px}
+    .section-kicker{font-size:.73rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mint);font-weight:750}
+    h2{font-size:clamp(1.65rem,3vw,2.55rem);letter-spacing:-.035em;line-height:1.15;margin:9px 0 12px}
+    h3{font-size:1.08rem;letter-spacing:-.015em;margin:0 0 8px}
+    .section-intro{color:var(--muted);max-width:800px;margin:0 0 25px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+    .card{grid-column:span 4;background:linear-gradient(150deg,rgba(17,38,33,.96),rgba(10,25,21,.96));
+      border:1px solid var(--line);border-radius:16px;padding:21px;box-shadow:var(--shadow)}
+    .card.wide{grid-column:span 6}.card.full{grid-column:1/-1}
+    .metric{font-size:2.1rem;font-weight:780;line-height:1.05;letter-spacing:-.045em;color:var(--mint)}
+    .metric small{font-size:.82rem;color:var(--muted);font-weight:500;letter-spacing:0}
+    .label{font-size:.76rem;color:var(--muted);margin-top:7px}
+    .note{border-left:3px solid var(--mint);background:rgba(105,231,179,.07);padding:16px 18px;
+      border-radius:0 10px 10px 0;color:#d4e7e0}
+    .warn{border-left-color:var(--amber);background:rgba(255,201,107,.07)}
+    .bad{border-left-color:var(--red);background:rgba(255,129,124,.07)}
+    .verdict{display:grid;grid-template-columns:auto 1fr;gap:13px;align-items:start}
+    .big-dot{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+      background:rgba(105,231,179,.12);color:var(--mint);font-weight:800}
+    .big-dot.amber{background:rgba(255,201,107,.12);color:var(--amber)}
+    .big-dot.red{background:rgba(255,129,124,.12);color:var(--red)}
+    table{width:100%;border-collapse:collapse;font-size:.88rem}
+    th{text-align:left;color:var(--muted);font-size:.73rem;letter-spacing:.06em;text-transform:uppercase;
+      border-bottom:1px solid var(--line);padding:11px 10px}
+    td{border-bottom:1px solid rgba(34,66,57,.62);padding:13px 10px;vertical-align:top}
+    tr:last-child td{border-bottom:0}
+    .scroll{overflow:auto}
+    .pill{white-space:nowrap;display:inline-block;border-radius:999px;padding:3px 8px;font-size:.7rem;font-weight:750}
+    .p-green{background:rgba(105,231,179,.13);color:var(--mint)}
+    .p-amber{background:rgba(255,201,107,.13);color:var(--amber)}
+    .p-red{background:rgba(255,129,124,.13);color:var(--red)}
+    .p-blue{background:rgba(140,174,255,.13);color:var(--blue)}
+    .paper{position:relative;padding-left:19px}
+    .paper:before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--mint)}
+    .paper-title{font-weight:720;line-height:1.35}
+    .paper-meta{font-size:.74rem;color:var(--muted);margin:4px 0 6px}
+    .paper p,.small{font-size:.84rem;color:#b5cbc3;margin:0}
+    .rank{font-size:.72rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+    .idea{display:flex;flex-direction:column;gap:13px}
+    .idea-top{display:flex;justify-content:space-between;gap:12px;align-items:start}
+    .idea-num{font:700 2rem/1 ui-monospace,SFMono-Regular,monospace;color:rgba(105,231,179,.35)}
+    .idea ul{margin:0;padding-left:18px;color:#bfd3cc;font-size:.85rem}
+    .idea li+li{margin-top:5px}
+    code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;color:#a8f0d1;background:#071713;
+      border:1px solid #1e3b33;border-radius:5px;padding:1px 5px}
+    .formula{font-family:ui-monospace,SFMono-Regular,monospace;color:#d5eee5;background:#071713;
+      border:1px solid var(--line);border-radius:10px;padding:13px;overflow:auto;font-size:.79rem}
+    .roadmap{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+    .phase{position:relative;padding:18px;border-top:2px solid var(--line)}
+    .phase:before{content:"";position:absolute;top:-6px;left:18px;width:10px;height:10px;border-radius:50%;background:var(--mint)}
+    .phase strong{display:block;margin-bottom:6px}.phase span{font-size:.8rem;color:var(--muted)}
+    .refs{columns:2;column-gap:30px}.ref{break-inside:avoid;margin:0 0 13px;padding-bottom:13px;
+      border-bottom:1px solid rgba(34,66,57,.55);font-size:.81rem;color:#a9c0b7}
+    .ref b{color:#dcebe6}
+    .foot{color:#78968b;font-size:.75rem;margin-top:35px}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+    @media(max-width:850px){.card,.card.wide{grid-column:1/-1}.roadmap{grid-template-columns:1fr 1fr}.refs{columns:1}}
+    @media(max-width:540px){header{padding-top:45px}.wrap{width:min(100% - 24px,1180px)}.roadmap{grid-template-columns:1fr}
+      table{font-size:.8rem}.card{padding:17px}}
+    @media print{nav{display:none}body{background:#fff;color:#15251f}.card{box-shadow:none;break-inside:avoid}
+      a{color:#126d5a}.section-intro,.paper p,.small,.ref,.label,.phase span{color:#52665f}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="eyebrow"><span class="pulse"></span>Research radar · 2025–2026</div>
+      <h1><em>Augmentation</em> × Neural Architecture Search</h1>
+      <p class="lead">VLA, VLM, World Model, Foundation Model, 양자화와 on-device AI로 확장한 최신 연구 지도와
+        NVIDIA DGX Spark 단일 장비 기준의 현실적인 실험 포트폴리오.</p>
+      <div class="meta">
+        <span class="tag">조사 기준일 2026-07-25</span>
+        <span class="tag">논문·공식 저장소·장비 실측 기반</span>
+        <span class="tag">한국 표준시</span>
+        <span class="tag">단일 HTML 리포트</span>
+      </div>
+    </div>
+  </header>
+  <nav aria-label="문서 목차">
+    <div class="wrap">
+      <a href="#summary">요약</a><a href="#machine">현재 장비</a><a href="#signal">핵심 판정</a>
+      <a href="#papers">최신 연구</a><a href="#ideas">연구 제안</a><a href="#domains">적합 도메인</a>
+      <a href="#manufacturing">제조 데이터</a><a href="#matrix">실행 가능성</a>
+      <a href="#roadmap">90일 로드맵</a><a href="#sources">출처</a>
+    </div>
+  </nav>
+  <main class="wrap">
+    <section id="summary">
+      <div class="section-kicker">Executive summary</div>
+      <h2>결론부터: 연구할 가치가 충분하며, 문제 정의를 한 단계 넓히는 것이 핵심</h2>
+      <p class="section-intro">정확한 문구의 후속 논문은 드물지만, 이 공백 자체가 기회다. 2025+ 흐름은 단순한
+        augmentation policy search를 넘어 데이터 변환·토큰 경로·adapter 구조·비트폭·실측 latency를 함께 고르는
+        <b>deployment-aware co-search</b>로 이동하고 있다.</p>
+      <div class="grid">
+        <article class="card">
+          <div class="verdict"><div class="big-dot">A</div><div><h3>가장 강한 연구축</h3>
+            <p class="small">Augmentation + 구조 + mixed precision + 실제 지연시간의 4목적 공동 탐색. VLM/VLA의
+              modality별 민감도를 반영하면 최신성과 실용성이 모두 높다.</p></div></div>
+        </article>
+        <article class="card">
+          <div class="verdict"><div class="big-dot amber">B</div><div><h3>현재 장비 적합성</h3>
+            <p class="small">3B–8B VLM/VLA, NAS benchmark, 소형 world model은 충분. 70B QLoRA도 가능하지만 반복
+              탐색은 느리므로 surrogate/저충실도 평가가 필요하다.</p></div></div>
+        </article>
+        <article class="card">
+          <div class="verdict"><div class="big-dot red">!</div><div><h3>분명한 한계</h3>
+            <p class="small">대규모 foundation/world model 사전학습, 실제 로봇 성공률, 스마트폰 전력·지연시간은
+              현 장비 하나만으로 주장할 수 없다. 외부 target device나 GPU cluster가 필요하다.</p></div></div>
+        </article>
+        <article class="card full note">
+          <b>키워드 직접 일치 여부.</b> 2025년 이후 가장 직접적인 사례는 AutoML 2025의
+          <a href="https://openreview.net/forum?id=3YWElIrU8a">EG‑ENAS</a>로, 진화형 NAS 안에서 데이터셋별
+          augmentation 선택을 수행한다. 고전적 공동 bilevel search는 2020년
+          <a href="https://arxiv.org/abs/2012.09407">Joint Search of Data Augmentation Policies and Network Architectures</a>가
+          기준점이다. 이후에는 제목에 “augmentation NAS”를 그대로 쓰기보다 robustness, LLM-guided NAS,
+          hardware-aware NAS, token/precision search로 분화했다.
+        </article>
+      </div>
+    </section>
+
+    <section id="machine">
+      <div class="section-kicker">Local audit</div>
+      <h2>현재 장비: 메모리는 넉넉하고, 반복 탐색의 계산량과 ARM64 호환성이 병목</h2>
+      <p class="section-intro">명령행 실측 결과와 NVIDIA 공식 사양을 함께 사용했다. 통합 메모리 때문에
+        <code>nvidia-smi</code>의 VRAM 항목은 N/A였지만, PyTorch CUDA API는 약 130.7GB total을 확인했다.</p>
+      <div class="grid">
+        <article class="card"><div class="metric">GB10 <small>Blackwell</small></div><div class="label">GPU · compute capability 12.1</div></article>
+        <article class="card"><div class="metric">121 GiB</div><div class="label">OS 실측 RAM · 약 117 GiB available</div></article>
+        <article class="card"><div class="metric">20 <small>ARM cores</small></div><div class="label">10× Cortex‑X925 + 10× Cortex‑A725</div></article>
+        <article class="card"><div class="metric">3.5 TiB</div><div class="label">NVMe 가용 공간 · 전체 약 3.7 TiB</div></article>
+        <article class="card"><div class="metric">CUDA 13.0</div><div class="label">Driver 580.159.03 · DGX OS 7.5.0</div></article>
+        <article class="card"><div class="metric">≈130.7 GB</div><div class="label">컨테이너 PyTorch가 본 CUDA 통합 메모리</div></article>
+        <article class="card wide">
+          <h3>확인된 실행 기반</h3>
+          <p class="small">Docker 29.2.1, NVIDIA Container Toolkit 1.19.1, CUDA toolkit 13.0, 로컬
+            <code>nvcr.io/nvidia/pytorch:25.04-py3</code> 이미지. 컨테이너에서 PyTorch 2.7/CUDA 12.9가
+            GB10을 인식하고 CUDA 연산 가능 상태를 확인했다.</p>
+        </article>
+        <article class="card wide warn note">
+          <b>재현성 주의.</b> 보유한 25.04 PyTorch 컨테이너는 “GB10이 아직 지원되지 않을 수 있음” 경고를 냈다.
+          실제 동작은 했지만 본 실험에는 compute capability 12.1을 정식 지원하는 최신 DGX Spark/NGC 컨테이너를
+          고정하고, x86 전용 wheel·Triton kernel·bitsandbytes 지원 여부를 먼저 smoke test해야 한다.
+        </article>
+        <article class="card full bad note">
+          <b><code>.env</code> 점검.</b> <code>/home/hspark/dev/.env</code>는 조사 시점에 0바이트였고 변수도 없었다.
+          따라서 외부 검색 API나 유료 서비스 인증정보는 활용하지 못했다. 비밀값은 HTML과 로그 어디에도 기록하지 않았다.
+        </article>
+      </div>
+    </section>
+
+    <section id="signal">
+      <div class="section-kicker">Trend synthesis</div>
+      <h2>2025+의 다섯 가지 신호</h2>
+      <div class="grid">
+        <article class="card"><div class="rank">Signal 01</div><h3>검색 대신 생성·추론</h3>
+          <p class="small">ICML 2025의 prior-guided diffusion architecture generation은 0.004 GPU-day 생성을 보고했고,
+            PhaseNAS는 LLM 기반 단계 전환으로 탐색 시간을 최대 86% 줄였다. 큰 모델일수록 full training보다 surrogate와
+            prior가 핵심이다.</p></article>
+        <article class="card"><div class="rank">Signal 02</div><h3>평균 FLOPs보다 실제 기기 제약</h3>
+          <p class="small">MODNAS와 ConNAS는 여러 기기의 Pareto front 또는 hard constraint를 직접 다룬다.
+            연구 결과는 FLOPs만이 아니라 target latency, peak memory, energy에 정렬되어야 한다.</p></article>
+        <article class="card"><div class="rank">Signal 03</div><h3>VLM은 modality별로 다르게 줄인다</h3>
+          <p class="small">Dynamic‑LLaVA는 vision/language context를 동시에 sparsify하고, SPEED‑Q와 MQuant는 vision encoder와
+            LLM의 quantization sensitivity가 다름을 전제로 한다. uniform bit-width는 약한 baseline이 되었다.</p></article>
+        <article class="card"><div class="rank">Signal 04</div><h3>VLA는 작은 backbone + action head</h3>
+          <p class="small">NORA와 VLA‑0는 3B급 기반을 사용하고, VITA‑VLA는 small action expert distillation으로
+            from-scratch 비용을 피한다. architecture search의 단위를 전체 backbone보다 adapter/tokenizer/action expert로
+            잡는 편이 현실적이다.</p></article>
+        <article class="card"><div class="rank">Signal 05</div><h3>World model은 rollout-aware 압축</h3>
+          <p class="small">QuantWM은 낮은 bit가 단순 재구성 오차를 넘어 장기 planning objective와 성공률의 정렬을 무너뜨릴 수
+            있음을 보였다. horizon·encoder/predictor·group size를 함께 탐색해야 한다.</p></article>
+        <article class="card"><div class="rank">Signal 06</div><h3>Augmentation의 역할 변화</h3>
+          <p class="small">NoisyRollout은 RL trajectory의 시각 노이즈를, IA‑VLA는 강한 VLM의 입력 문맥 증강을,
+            MontageAug는 image-text 동시 합성을 사용한다. 픽셀 변환만이 아니라 semantic/context/trajectory augmentation까지
+            search space로 포함해야 한다.</p></article>
+      </div>
+    </section>
+
+    <section id="papers">
+      <div class="section-kicker">Literature map</div>
+      <h2>2025년 이후 확인한 핵심 연구</h2>
+      <p class="section-intro">출판 상태를 구분했다. “poster/oral/accepted”와 “submitted/withdrawn/preprint”는 증거 강도가
+        다르며, 아이디어의 최신성과 검증 수준을 혼동하지 않아야 한다.</p>
+      <div class="grid">
+        <article class="card wide paper"><a class="paper-title" href="https://openreview.net/forum?id=3YWElIrU8a">EG‑ENAS</a>
+          <div class="paper-meta">AutoML 2025 · Methods Track · 직접 일치</div><p>Dataset-aware augmentation selection,
+            RegNetY search space, regressor initialization, stage transfer를 결합. 본 연구의 가장 직접적인 2025 baseline.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://openreview.net/forum?id=9mjZ800m7Y">Multi-objective Differentiable NAS (MODNAS)</a>
+          <div class="paper-meta">ICLR 2025 Poster · peer-reviewed</div><p>기기별 hardware metric과 accuracy의 Pareto front를 한 번의
+            search로 profile. DGX/edge target 동시 목적의 기반.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://openreview.net/forum?id=5QU8dAnLgO">Prior Knowledge Guided Neural Architecture Generation</a>
+          <div class="paper-meta">ICML 2025 Poster · peer-reviewed</div><p>Diffusion generator로 탐색·평가 없이 architecture를 생성.
+            보고된 생성 비용은 0.004 GPU-day.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://arxiv.org/abs/2507.20592">PhaseNAS</a>
+          <div class="paper-meta">2025 preprint</div><p>LLM, structured template language, score 기반 phase transition을 결합.
+            CIFAR/YOLO 탐색 시간을 최대 86% 절감했다고 보고.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://openreview.net/forum?id=hzVpZDrW73">Dynamic‑LLaVA</a>
+          <div class="paper-meta">ICLR 2025 Poster · peer-reviewed</div><p>Vision과 language context를 동적으로 sparsify.
+            VLM 구조 검색을 token routing 문제로 확장하는 강한 기준선.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://arxiv.org/abs/2506.07416">LiteVLM</a>
+          <div class="paper-meta">2025 preprint · DRIVE Thor evaluation</div><p>Camera patch selection, visual token selection,
+            speculative decoding, FP8 PTQ 조합으로 3.2× latency 감소를 보고.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://arxiv.org/abs/2511.08914">SPEED‑Q</a>
+          <div class="paper-meta">2025 preprint · code/models available</div><p>1B–2B on-device VLM 전체를 위한 2/4-bit staged,
+            modality-sensitive quantization과 distillation.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://openreview.net/forum?id=etOMfHWlPP">CalibQuant</a>
+          <div class="paper-meta">LCFM 2025 · workshop</div><p>Multimodal KV cache를 1-bit로 압축하고 InternVL에서 Triton runtime
+            기준 10× throughput을 보고. GB10 kernel 재현 연구에 적합.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://openreview.net/forum?id=9zD2i7YRot">NoisyRollout</a>
+          <div class="paper-meta">NeurIPS 2025 Poster · peer-reviewed</div><p>Clean/noisy image trajectory를 섞고 noise annealing을
+            적용하는 VLM RL augmentation. 7B·32B 및 1K–6K data scale에서 검증.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://arxiv.org/abs/2509.24768">IA‑VLA</a>
+          <div class="paper-meta">2025 preprint · code/data/video</div><p>대형 VLM을 전처리기로 사용해 VLA 입력 문맥을 증강.
+            semantic augmentation operator의 좋은 출발점.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://arxiv.org/abs/2512.03499">NAS‑LoRA</a>
+          <div class="paper-meta">2025 preprint</div><p>SAM용 LoRA encoder/decoder 사이의 lightweight NAS block을 탐색.
+            학습비 24.14% 감소, inference cost 증가 없음으로 보고.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://arxiv.org/abs/2602.02110">QuantWM</a>
+          <div class="paper-meta">2026 preprint · code announced</div><p>DINO‑WM의 weight/activation PTQ를 planning horizon 50까지 분석.
+            encoder/predictor 비대칭 민감도와 low-bit rollout failure를 확인.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://openreview.net/forum?id=fcKMFIiNFQ">ConNAS</a>
+          <div class="paper-meta">ICLR 2026 Poster · peer-reviewed</div><p>Penalty tuning 대신 architecture gradient를 수정해 hard hardware
+            constraints를 만족. NATS-Bench에서 feasible optimum 대비 0.14% 이내 성능을 보고.</p></article>
+        <article class="card wide paper"><a class="paper-title" href="https://arxiv.org/abs/2605.15178">SANA‑WM</a>
+          <div class="paper-meta">2026 preprint · frontier scale reference</div><p>2.6B hybrid linear diffusion transformer.
+            64×H100, 15일 학습과 단일 RTX 5090 NVFP4 추론의 간극이 “가능/불가능” 경계를 잘 보여준다.</p></article>
+      </div>
+    </section>
+
+    <section id="ideas">
+      <div class="section-kicker">Research portfolio</div>
+      <h2>최신 트렌드에 맞춘 연구 제안 8개</h2>
+      <p class="section-intro">각 제안은 “이 장비에서 논문 수준의 첫 결과를 만들 수 있는가”를 우선했다.
+        전체 모델을 새로 학습하기보다 search unit을 좁히고, 저충실도 proxy → 소수 후보 full evaluation의 계단식 설계를 권한다.</p>
+      <div class="grid">
+        <article class="card wide idea">
+          <div class="idea-top"><div><span class="pill p-green">최우선 · 즉시 가능</span><h3>AugNAS‑4D: augmentation × architecture × precision × latency</h3></div><div class="idea-num">01</div></div>
+          <ul><li><b>질문:</b> augmentation 정책이 바뀌면 low-bit에 강한 architecture의 Pareto 순위도 바뀌는가?</li>
+            <li><b>공간:</b> RandAugment/semantic mix, NATS-Bench 또는 RegNet blocks, W4/W8·A8/BF16, GB10 실측 latency.</li>
+            <li><b>방법:</b> EG‑ENAS + MODNAS/ConNAS, zero-cost proxy와 surrogate로 후보를 줄인 뒤 top-K만 재학습.</li>
+            <li><b>기여:</b> 기존 “search FP model → 나중에 quantize”의 deployment mismatch를 정면으로 검증.</li></ul>
+          <div class="formula">min  [ error_aug(α,p), latency_GB10(α,b), peak_mem(α,b), calibration_cost(p,b) ]</div>
+        </article>
+        <article class="card wide idea">
+          <div class="idea-top"><div><span class="pill p-green">강력 · 가능</span><h3>Modality‑Sensitive VLM Co‑Search</h3></div><div class="idea-num">02</div></div>
+          <ul><li><b>질문:</b> 입력 난이도별 visual token 수, layer exit, KV bit-width를 공동 선택하면 고정 정책보다 나은가?</li>
+            <li><b>대상:</b> Qwen2.5‑VL 3B/7B 또는 InternVL 소형, VQAv2/TextVQA/ScienceQA subset.</li>
+            <li><b>공간:</b> token keep ratio, vision/LLM layer별 W/A/KV precision, image corruption 강도.</li>
+            <li><b>평가:</b> 정확도·prefill/decode latency·J/token·peak memory. Dynamic‑LLaVA, SPEED‑Q, CalibQuant 비교.</li></ul>
+        </article>
+        <article class="card wide idea">
+          <div class="idea-top"><div><span class="pill p-green">차별화 · 가능</span><h3>Horizon‑Aware Quantized World Model Search</h3></div><div class="idea-num">03</div></div>
+          <ul><li><b>질문:</b> reconstruction error가 아니라 planning success로 bit allocation을 탐색하면 장기 rollout 붕괴를 막는가?</li>
+            <li><b>대상:</b> DINO‑WM/JEPA‑WM 또는 Nano World Model, Push‑T·PointMaze.</li>
+            <li><b>공간:</b> encoder/predictor별 4/8/16-bit, group size, planning horizon, CEM samples, temporal augmentation.</li>
+            <li><b>장점:</b> QuantWM의 관찰을 자동 mixed-precision NAS로 확장하며 단일 GB10에서 반복 가능.</li></ul>
+        </article>
+        <article class="card wide idea">
+          <div class="idea-top"><div><span class="pill p-green">시뮬레이션 가능</span><h3>Compact VLA Adapter & Context Augmentation Search</h3></div><div class="idea-num">04</div></div>
+          <ul><li><b>질문:</b> semantic context augmentation, action token/chunk, adapter rank/placement를 함께 고르면 3B VLA의 OOD robustness가 좋아지는가?</li>
+            <li><b>대상:</b> VLA‑0/NORA 3B 또는 OpenVLA 7B, LIBERO와 LIBERO‑PRO.</li>
+            <li><b>방법:</b> IA‑VLA 문맥 증강 + LoRA 구조 search + 4/8-bit deployment proxy.</li>
+            <li><b>한계:</b> 시뮬레이터 성공률은 가능하나 실제 로봇 control rate·안전성 주장은 하드웨어 검증 필요.</li></ul>
+        </article>
+        <article class="card wide idea">
+          <div class="idea-top"><div><span class="pill p-green">저비용 · 가능</span><h3>Searchable PEFT for Foundation Models</h3></div><div class="idea-num">05</div></div>
+          <ul><li><b>질문:</b> 데이터 augmentation별로 최적 LoRA rank와 삽입 layer가 달라지는가?</li>
+            <li><b>대상:</b> SAM/SAM2 또는 DINOv2 기반 domain adaptation.</li>
+            <li><b>공간:</b> adapter type·rank·placement, spatial prior block, augmentation policy.</li>
+            <li><b>비교:</b> NAS‑LoRA, uniform LoRA, random search; trainable params·시간·domain shift 성능 동시 보고.</li></ul>
+        </article>
+        <article class="card wide idea">
+          <div class="idea-top"><div><span class="pill p-amber">타깃 장치 필요</span><h3>Cross‑Device Latency Transfer NAS</h3></div><div class="idea-num">06</div></div>
+          <ul><li><b>질문:</b> GB10에서 측정한 latency ranking이 Jetson/phone NPU에서 얼마나 보존되는가?</li>
+            <li><b>방법:</b> ONNX graph embedding + 소량의 실제 target measurements로 latency predictor few-shot adaptation.</li>
+            <li><b>기여:</b> FLOPs proxy의 실패와 ARM edge device 간 transfer를 정량화.</li>
+            <li><b>필수:</b> Jetson Orin/Thor 또는 Android 기기 1대 이상. 없으면 공개 LUT 기반 예비 결과까지만 가능.</li></ul>
+        </article>
+        <article class="card wide idea">
+          <div class="idea-top"><div><span class="pill p-green">저비용 · 가능</span><h3>LLM‑Guided NAS with Anti‑Bias Memory</h3></div><div class="idea-num">07</div></div>
+          <ul><li><b>질문:</b> LLM search의 익숙한 구조 반복을 novelty archive와 uncertainty-aware acquisition으로 줄일 수 있는가?</li>
+            <li><b>기반:</b> PhaseNAS + PEL‑NAS 아이디어, 단 PEL‑NAS는 withdrawn임을 명시.</li>
+            <li><b>평가:</b> NAS‑Bench‑201/Macro에서 coverage, novelty, regret, API/로컬 LLM token cost.</li>
+            <li><b>장점:</b> 외부 API 없이도 8B–32B 로컬 모델로 실험 가능, architecture full training이 거의 불필요.</li></ul>
+        </article>
+        <article class="card wide idea">
+          <div class="idea-top"><div><span class="pill p-amber">확장 연구</span><h3>Augmentation‑Robust NAS Predictor</h3></div><div class="idea-num">08</div></div>
+          <ul><li><b>질문:</b> architecture predictor가 unseen augmentation와 domain shift에서도 순위를 보존하는가?</li>
+            <li><b>방법:</b> graph-isomorphic architecture augmentation + ONNX universal encoding + augmentation descriptor.</li>
+            <li><b>평가:</b> leave-one-policy/domain/device-out Kendall τ, calibration error, sample efficiency.</li>
+            <li><b>기여:</b> 구조 “데이터 증강”과 입력 데이터 증강을 하나의 generalization 문제로 연결.</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="domains">
+      <div class="section-kicker">Method × domain fit</div>
+      <h2>각 방법론에 특히 잘 맞는 도메인</h2>
+      <p class="section-intro">“적용 가능”보다 <b>왜 그 도메인이 탐색 문제를 필요로 하는지</b>를 기준으로 정렬했다.
+        제조는 희귀 결함, 강한 domain shift, edge latency, 여러 센서라는 조건이 동시에 있어 대부분의 제안과 궁합이 좋다.</p>
+      <div class="card full scroll">
+        <table>
+          <thead><tr><th>방법론</th><th>가장 적합한 도메인</th><th>그 다음 후보</th><th>적합한 이유</th><th>대표 task</th></tr></thead>
+          <tbody>
+            <tr><td><b>AugNAS‑4D</b><br><span class="small">증강×구조×정밀도×지연</span></td>
+              <td>제조 시각검사</td><td>의료영상, 원격탐사, 자율주행 perception</td>
+              <td>결함 표본이 희소하고 조명·카메라 변화가 크며, 생산 라인의 hard latency가 명확함</td>
+              <td>결함 분류·검출·pixel segmentation</td></tr>
+            <tr><td><b>Modality‑Sensitive VLM Co‑Search</b></td>
+              <td>제조 품질검사·정비 지원</td><td>의료 VQA, 문서/도면 이해, 차량 정비</td>
+              <td>고해상도 이미지의 visual token 비용이 크고, 설명·원인·조치까지 언어 출력이 필요함</td>
+              <td>결함 설명, 위치 grounding, 조치 추천, 도면 QA</td></tr>
+            <tr><td><b>Horizon‑Aware Quantized World Model</b></td>
+              <td>로봇·공정 digital twin</td><td>자율주행, 드론, 게임</td>
+              <td>작은 1-step error가 장기 계획에서 누적되고, predictor와 encoder의 정밀도 민감도가 다름</td>
+              <td>공정 미래상태, robot manipulation rollout, MPC</td></tr>
+            <tr><td><b>Compact VLA Adapter Search</b></td>
+              <td>조립·피킹·검사 로봇</td><td>물류, 실험실 자동화, 가정용 로봇</td>
+              <td>실시간 control과 자연어 작업 변경을 동시에 만족해야 하며 action head/tokenizer 선택의 영향이 큼</td>
+              <td>bin picking, 조립, 불량 분리, 작업 전환</td></tr>
+            <tr><td><b>Searchable PEFT</b></td>
+              <td>소량 데이터 제조 domain adaptation</td><td>의료, 농업, 위성영상</td>
+              <td>foundation backbone은 유지하면서 제품·라인별 adapter만 바꾸는 운영 구조와 잘 맞음</td>
+              <td>SAM 기반 결함 segmentation, few-shot 제품 전환</td></tr>
+            <tr><td><b>Cross‑Device Latency Transfer NAS</b></td>
+              <td>edge 검사·스마트 카메라</td><td>모바일, 드론, 차량 ECU</td>
+              <td>FLOPs와 실제 NPU/GPU latency 순위가 다르고 설비별 target hardware가 이질적임</td>
+              <td>Jetson/산업 PC/스마트폰 간 모델 이식</td></tr>
+            <tr><td><b>LLM‑Guided NAS</b></td>
+              <td>도메인 불문, 평가가 싼 문제</td><td>제조 센서·시계열, vision backbone</td>
+              <td>search cost를 낮추지만 LLM prior bias가 있으므로 tabular benchmark나 빠른 proxy가 있을 때 강함</td>
+              <td>1D CNN/TCN/Transformer, detector backbone 설계</td></tr>
+            <tr><td><b>Augmentation‑Robust Predictor</b></td>
+              <td>여러 공장·라인 간 전이</td><td>병원 간 전이, 기후/지역 간 원격탐사</td>
+              <td>unseen domain과 unseen augmentation에서 architecture ranking 보존 여부가 실제 도입 성패를 좌우함</td>
+              <td>leave-one-line/site/device-out NAS</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <article class="card"><h3>시각 결함</h3><p class="small">가장 성숙하고 바로 실행 가능. AugNAS‑4D, VLM co-search,
+          searchable PEFT의 1순위 도메인.</p></article>
+        <article class="card"><h3>설비·공정 센서</h3><p class="small">TSAA식 augmentation policy와 1D architecture search를
+          결합하기 좋고 계산비가 낮아 대규모 ablation에 유리.</p></article>
+        <article class="card"><h3>로봇 조립</h3><p class="small">최신성은 가장 높지만 제조 전용 공개 trajectory와 실제 하드웨어가
+          부족하다. 시뮬레이션→실제 셀의 단계적 연구가 필요.</p></article>
+      </div>
+    </section>
+
+    <section id="manufacturing">
+      <div class="section-kicker">Manufacturing data audit</div>
+      <h2>제조 데이터셋으로 가능한 실험</h2>
+      <p class="section-intro">공개 접근성과 연구 적합성을 확인한 후보들이다. 라이선스가 불명확한 mirror보다 공식 배포처를
+        우선하고, 상업 이용 여부는 별도로 표시했다. 저장공간 3.5TiB 기준 대부분 로컬 수용 가능하다.</p>
+      <div class="card full scroll">
+        <table>
+          <thead><tr><th>데이터셋</th><th>모달리티·규모</th><th>권장 연구</th><th>현 장비</th><th>주의/라이선스</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://www.mvtec.com/research-teaching/datasets/mvtec-ad-2"><b>MVTec AD 2</b></a><br><span class="small">2025/2026 최신 기준</span></td>
+              <td>고해상도 RGB, 8개 시나리오, 8,000+장; unseen lighting, 미세·중첩·투명 결함</td>
+              <td>AugNAS‑4D, OOD augmentation, on-device runtime/memory</td><td><span class="pill p-green">매우 적합</span></td>
+              <td>CC BY‑NC‑SA 4.0, 비상업; private GT는 공식 평가 서버</td></tr>
+            <tr><td><a href="https://registry.opendata.aws/visa/"><b>VisA</b></a></td>
+              <td>RGB 10,821장, 12 classes, image/pixel label; PCB 포함</td>
+              <td>빠른 anomaly baseline, VLM/CLIP, segmentation PEFT</td><td><span class="pill p-green">매우 적합</span></td>
+              <td>CC BY 4.0; AWS에서 계정 없이 접근 가능</td></tr>
+            <tr><td><a href="https://arxiv.org/abs/2403.12580"><b>Real‑IAD</b></a></td>
+              <td>약 150K 고해상도 multi-view 이미지, 30 objects</td>
+              <td>view/token search, fully-unsupervised AD, predictor transfer</td><td><span class="pill p-green">적합</span></td>
+              <td>큰 데이터 다운로드·전처리 시간; 공식 조건 재확인</td></tr>
+            <tr><td><a href="https://arxiv.org/abs/2511.00540"><b>Real‑IAD Variety</b></a></td>
+              <td>198,960장, 160 categories, 28 industries, 24 materials</td>
+              <td>cross-category NAS, leave-industry-out generalization</td><td><span class="pill p-green">적합</span></td>
+              <td>2025 preprint; split/배포 조건을 실험 전 고정</td></tr>
+            <tr><td><a href="https://www.mvtec.com/research-teaching/datasets/mvtec-3d-ad"><b>MVTec 3D‑AD</b></a></td>
+              <td>RGB + 3D scan 4,000+, 10 categories, pixel-precise GT</td>
+              <td>RGB/3D fusion architecture, modality drop, mixed precision</td><td><span class="pill p-green">적합</span></td>
+              <td>CC BY‑NC‑SA 4.0, 비상업</td></tr>
+            <tr><td><a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/d91ffbe9c126765755ff52d36b715683-Abstract-Conference.html"><b>MMAD</b></a></td>
+              <td>8,366 industrial images, 39,672 QA, 7 inspection subtasks</td>
+              <td>VLM token/bit co-search, reasoning robustness, quantized VLM</td><td><span class="pill p-green">최우선 VLM</span></td>
+              <td>ICLR 2025; 원천 이미지별 라이선스·평가 규약 준수</td></tr>
+            <tr><td><a href="https://ninaneon.github.io/projectpage/"><b>IMDD‑1M</b></a></td>
+              <td>1.24M image-text pairs, 421 defect types, 63 industrial domains</td>
+              <td>industrial foundation VLM의 PEFT, data/augmentation search</td><td><span class="pill p-amber">부분집합 권장</span></td>
+              <td>CVPR 2026; web-mined 원천·라이선스·중복을 별도 audit 후 사용</td></tr>
+            <tr><td><a href="https://www.nature.com/articles/s41597-025-04454-6"><b>MSDD</b></a></td>
+              <td>Photometric stereo 기반 금속 표면, 9,332 annotated images, 8 defect types</td>
+              <td>조명 augmentation, multi-light fusion NAS, detector latency</td><td><span class="pill p-green">적합</span></td>
+              <td>Zenodo 공개 자료와 논문 조건 확인</td></tr>
+            <tr><td><a href="https://github.com/waico/SKAB"><b>SKAB</b></a></td>
+              <td>펌프 testbed 35 multivariate time-series files; 진동·전류·압력·온도 등</td>
+              <td>TSAA + TCN/Transformer NAS, changepoint-aware augmentation</td><td><span class="pill p-green">매우 가벼움</span></td>
+              <td>작아서 논문 본실험은 C‑MAPSS/TEP 등과 병행</td></tr>
+            <tr><td><a href="https://archive.ics.uci.edu/dataset/179/secom"><b>SECOM</b></a></td>
+              <td>실제 반도체 공정 1,567 samples × 591 features, missing values, 104 fails</td>
+              <td>sensor selection + architecture search, imbalance augmentation</td><td><span class="pill p-green">매우 가벼움</span></td>
+              <td>CC BY 4.0; 작고 오래된 데이터이므로 외부 검증 필요</td></tr>
+            <tr><td><a href="https://archive.ics.uci.edu/dataset/601/ai4i"><b>AI4I 2020</b></a></td>
+              <td>합성 predictive maintenance, 10,000 instances, 6 features</td>
+              <td>pipeline smoke test, causal/imbalance augmentation</td><td><span class="pill p-blue">교육·예비실험</span></td>
+              <td>CC BY 4.0; synthetic·단순하여 단독 논문 근거로 약함</td></tr>
+            <tr><td><a href="https://c3.ndc.nasa.gov/dashlink/resources/139/"><b>NASA C‑MAPSS</b></a></td>
+              <td>4개 조건/고장 조합의 run-to-failure 다변량 sensor trajectory</td>
+              <td>RUL용 augmentation policy + temporal NAS, horizon-aware model</td><td><span class="pill p-green">매우 적합</span></td>
+              <td>고충실도 simulation; 실제 제조 라인 일반화는 별도 검증</td></tr>
+            <tr><td><a href="https://github.com/mv-per/tennessee-eastman-dataset"><b>Tennessee Eastman</b></a></td>
+              <td>화학 공정 simulation, 여러 운전 mode와 21 standard faults</td>
+              <td>fault detection, world/process model, counterfactual augmentation</td><td><span class="pill p-green">적합</span></td>
+              <td>사용할 배포판의 LICENSE와 split을 명시</td></tr>
+            <tr><td><a href="https://zenodo.org/records/3384388"><b>MIMII</b></a></td>
+              <td>밸브·펌프·팬·slide rail의 정상/고장 음향, 실제 공장 noise</td>
+              <td>audio augmentation NAS, multimodal 설비 감시, edge quantization</td><td><span class="pill p-green">적합</span></td>
+              <td>CC BY‑SA 4.0; 전체 약 100GB급이지만 저장 가능</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid" style="margin-top:14px">
+        <article class="card wide">
+          <div class="idea-top"><div><span class="pill p-green">제조 추천 1</span><h3>조명 변화에 강한 저정밀 결함검사 NAS</h3></div><div class="idea-num">M1</div></div>
+          <p class="small"><b>MVTec AD 2 → Real‑IAD 외부검증.</b> 조명/blur/noise/photometric augmentation,
+            backbone width/depth, input resolution, FP8/INT8를 공동 탐색한다. 목적함수는 AU‑PRO·image AUROC·GB10 latency·peak
+            memory. 최신 데이터, 명확한 domain shift, 현 장비 실측을 모두 갖춘 가장 안정적인 제조 주제다.</p>
+        </article>
+        <article class="card wide">
+          <div class="idea-top"><div><span class="pill p-green">제조 추천 2</span><h3>산업 VLM의 동적 visual token + mixed precision</h3></div><div class="idea-num">M2</div></div>
+          <p class="small"><b>MMAD → VisA/Real‑IAD.</b> 질문 유형과 결함 크기에 따라 visual token keep ratio,
+            early exit, vision/LLM/KV bit를 선택한다. binary detection뿐 아니라 결함 위치·유형·원인·조치 설명의 품질과 hallucination을
+            함께 측정한다. ICLR 2025 MMAD와 2026 GenAU 흐름에 직접 연결된다.</p>
+        </article>
+        <article class="card wide">
+          <div class="idea-top"><div><span class="pill p-green">제조 추천 3</span><h3>다중센서 증강 및 architecture routing</h3></div><div class="idea-num">M3</div></div>
+          <p class="small"><b>MVTec 3D‑AD + MIMII/SKAB.</b> RGB/3D 또는 진동/음향/전류 중 센서 가용성과
+            SNR에 따라 branch·bit-width를 동적으로 선택한다. modality dropout, sensor noise, temporal warp를 search space에 넣고
+            센서 고장 시 graceful degradation을 검증한다.</p>
+        </article>
+        <article class="card wide">
+          <div class="idea-top"><div><span class="pill p-green">제조 추천 4</span><h3>공정 Foundation Time-Series Model의 searchable PEFT</h3></div><div class="idea-num">M4</div></div>
+          <p class="small"><b>C‑MAPSS + Tennessee Eastman + SECOM.</b> 사전학습 시계열 encoder를 고정하고
+            adapter 위치/rank, channel selection, window length, TSAA policy를 공동 탐색한다. 서로 다른 공정 간 leave-one-dataset-out
+            성능으로 단일 benchmark 과적합을 피한다.</p>
+        </article>
+      </div>
+
+      <div class="note warn" style="margin-top:14px">
+        <b>제조 VLA 데이터의 현실.</b> OpenVLA는 Open X‑Embodiment의 약 970K robot episodes를 사용하고 LIBERO/OXE/DROID로
+        공개 실험이 가능하지만, 이들은 특정 공장의 조립 공정·안전 규칙·cycle time을 그대로 대표하지 않는다. 2026년
+        <a href="https://arxiv.org/abs/2607.05264">SteelBench</a>와 <a href="https://arcvla.com/">ARC</a>는 산업 환경의
+        action/safety 평가 공백을 다루지만, 범용 제조 trajectory 사전학습 데이터로 간주하면 안 된다. 따라서
+        <b>LIBERO/OXE에서 adapter-search 방법 검증 → 소규모 실제 셀 demonstration 수집 → safety/cycle-time 평가</b> 순서가 타당하다.
+      </div>
+    </section>
+
+    <section id="matrix">
+      <div class="section-kicker">Feasibility matrix</div>
+      <h2>현재 장비에서 어디까지 가능한가</h2>
+      <div class="card full scroll">
+        <table>
+          <thead><tr><th>실험</th><th>판정</th><th>현실적 범위</th><th>주 병목</th><th>가능하게 만드는 방법</th></tr></thead>
+          <tbody>
+            <tr><td>NAS-Bench 기반 augmentation/architecture co-search</td><td><span class="pill p-green">가능</span></td>
+              <td>수천–수만 후보 surrogate 평가, top-K 재학습</td><td>없음에 가까움</td><td>tabular benchmark + low-fidelity budget</td></tr>
+            <tr><td>3B–8B VLM 추론·PTQ·token pruning</td><td><span class="pill p-green">가능</span></td>
+              <td>BF16/FP8/INT8/4-bit, 여러 image resolution</td><td>ARM64 kernel/quant library</td><td>최신 NGC container, TensorRT‑LLM/Model Optimizer 우선</td></tr>
+            <tr><td>3B–8B VLM/VLA LoRA·QLoRA</td><td><span class="pill p-green">가능</span></td>
+              <td>LIBERO subset, 3B는 충분한 반복 탐색</td><td>시뮬레이터·데이터 파이프라인</td><td>rank/placement weight sharing, staged search</td></tr>
+            <tr><td>70B QLoRA</td><td><span class="pill p-amber">가능하나 비효율</span></td>
+              <td>단일 fine-tune은 공식 benchmark상 가능</td><td>273 GB/s bandwidth, 반복 횟수</td><td>3B/8B에서 search 후 70B에는 후보 1–3개만 검증</td></tr>
+            <tr><td>DINO‑WM/Push‑T world model search</td><td><span class="pill p-green">가능</span></td>
+              <td>소형 JEPA/diffusion WM, horizon≤50</td><td>rollout 평가 시간</td><td>parallel env, cached embeddings, multi-fidelity horizons</td></tr>
+            <tr><td>SANA‑WM 2.6B inference/distilled NVFP4</td><td><span class="pill p-amber">조건부</span></td>
+              <td>checkpoint와 GB10-compatible kernel이 있을 때</td><td>지원 kernel, 273 GB/s bandwidth</td><td>공식 container/checkpoint, 해상도·길이 축소</td></tr>
+            <tr><td>SANA‑WM급 사전학습</td><td><span class="pill p-red">불가능</span></td>
+              <td>논문 기준 64×H100, 15일</td><td>총 compute·데이터 처리량</td><td>cluster/cloud 또는 frozen backbone의 adapter 연구로 전환</td></tr>
+            <tr><td>실제 robot VLA deployment</td><td><span class="pill p-amber">추론은 가능</span></td>
+              <td>서버 추론·simulation은 가능</td><td>robot/camera/control loop 부재</td><td>LIBERO 먼저, 이후 실제 arm과 safety layer 확보</td></tr>
+            <tr><td>스마트폰 on-device latency/energy 논문</td><td><span class="pill p-red">현 장비만으론 불가</span></td>
+              <td>compile/estimate까지만 가능</td><td>실제 NPU·전력 계측 부재</td><td>Galaxy/Pixel 1대 + Perfetto/벤더 SDK, 혹은 Jetson target</td></tr>
+            <tr><td>Foundation model from scratch</td><td><span class="pill p-red">불가능</span></td>
+              <td>toy-scale만 가능</td><td>compute·data·시간</td><td>pretrained FM의 searchable PEFT/NAS‑LoRA로 문제 재정의</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note warn" style="margin-top:14px"><b>장비 스펙 해석.</b> NVIDIA는 DGX Spark가 최대 200B parameter 모델의
+        개발·fine-tuning이 가능하다고 안내하지만, 이는 “모든 200B 모델을 효율적으로 학습”한다는 뜻이 아니다. optimizer state,
+        activation, context length, batch size, quantization, memory bandwidth에 따라 크게 달라진다. 연구용 반복 NAS에는 3B–8B가
+        훨씬 합리적이다.</div>
+    </section>
+
+    <section id="roadmap">
+      <div class="section-kicker">Execution plan</div>
+      <h2>권장 90일 로드맵</h2>
+      <div class="card full">
+        <div class="roadmap">
+          <div class="phase"><strong>1–2주 · 기반</strong><span>최신 NGC 환경 고정, GB10 latency harness, NAS-Bench와 Qwen2.5‑VL 3B smoke test, seed/energy logging.</span></div>
+          <div class="phase"><strong>3–5주 · 재현</strong><span>EG‑ENAS 또는 MODNAS 1개, Dynamic‑LLaVA/SPEED‑Q 계열 1개 재현. 동일 장비 baseline 확보.</span></div>
+          <div class="phase"><strong>6–9주 · 핵심 실험</strong><span>AugNAS‑4D 또는 VLM Co‑Search. surrogate ablation, Pareto front, OOD augmentation 평가.</span></div>
+          <div class="phase"><strong>10–13주 · 확장</strong><span>World model 또는 VLA에 전이. 최소 3 seeds, target latency 검증, artifact와 실패 사례 정리.</span></div>
+        </div>
+      </div>
+      <div class="grid" style="margin-top:14px">
+        <article class="card wide"><h3>가장 빠른 논문형 MVP</h3>
+          <p class="small"><b>AugNAS‑4D on NAS‑Bench‑201 + GB10.</b> 정확도/robustness/latency/bit-width Pareto front를 만들고,
+            FP search 후 PTQ하는 2-stage baseline과 joint search를 비교한다. 로봇·대규모 데이터 없이도 명확한 주장과 완전 재현이 가능하다.</p></article>
+        <article class="card wide"><h3>가장 트렌디한 후속</h3>
+          <p class="small"><b>3B VLA의 semantic augmentation + searchable adapter + quantization.</b> LIBERO‑PRO에서 memorization을
+            피하고 OOD 성공률/Hz/메모리를 함께 보고한다. novelty는 높지만 simulator 통합 비용이 더 크다.</p></article>
+      </div>
+    </section>
+
+    <section id="sources">
+      <div class="section-kicker">Evidence & sources</div>
+      <h2>주요 출처</h2>
+      <p class="section-intro">가능하면 OpenReview의 venue 상태, arXiv 원문, 공식 GitHub/NVIDIA 문서를 우선했다.
+        아래 날짜와 상태는 조사 기준일의 공개 메타데이터다.</p>
+      <div class="refs">
+        <p class="ref"><b>EG‑ENAS.</b> AutoML 2025 Methods Track. <a href="https://openreview.net/forum?id=3YWElIrU8a">OpenReview</a></p>
+        <p class="ref"><b>Joint Search of Data Augmentation Policies and Network Architectures.</b> 2020. <a href="https://arxiv.org/abs/2012.09407">arXiv</a></p>
+        <p class="ref"><b>MODNAS.</b> ICLR 2025 Poster. <a href="https://openreview.net/forum?id=9mjZ800m7Y">OpenReview</a></p>
+        <p class="ref"><b>Prior Knowledge Guided Neural Architecture Generation.</b> ICML 2025. <a href="https://openreview.net/forum?id=5QU8dAnLgO">OpenReview</a></p>
+        <p class="ref"><b>PhaseNAS.</b> 2025. <a href="https://arxiv.org/abs/2507.20592">arXiv</a></p>
+        <p class="ref"><b>ConNAS.</b> ICLR 2026 Poster. <a href="https://openreview.net/forum?id=fcKMFIiNFQ">OpenReview</a></p>
+        <p class="ref"><b>Dynamic‑LLaVA.</b> ICLR 2025 Poster. <a href="https://openreview.net/forum?id=hzVpZDrW73">OpenReview</a></p>
+        <p class="ref"><b>LiteVLM.</b> 2025. <a href="https://arxiv.org/abs/2506.07416">arXiv</a></p>
+        <p class="ref"><b>SPEED‑Q.</b> 2025. <a href="https://arxiv.org/abs/2511.08914">arXiv</a> · <a href="https://github.com/antgroup/SPEED-Q">GitHub</a></p>
+        <p class="ref"><b>CalibQuant.</b> LCFM 2025. <a href="https://openreview.net/forum?id=etOMfHWlPP">OpenReview</a></p>
+        <p class="ref"><b>NoisyRollout.</b> NeurIPS 2025 Poster. <a href="https://openreview.net/forum?id=9zD2i7YRot">OpenReview</a></p>
+        <p class="ref"><b>IA‑VLA.</b> 2025. <a href="https://arxiv.org/abs/2509.24768">arXiv</a></p>
+        <p class="ref"><b>NORA.</b> 3B open VLA, 2025. <a href="https://arxiv.org/abs/2504.19854">arXiv</a></p>
+        <p class="ref"><b>VLA‑0.</b> 3B VLA, 2025. <a href="https://arxiv.org/abs/2510.13054">arXiv</a> · <a href="https://github.com/NVlabs/vla0">GitHub</a></p>
+        <p class="ref"><b>OpenVLA.</b> Official repository and LIBERO recipes. <a href="https://github.com/openvla/openvla">GitHub</a></p>
+        <p class="ref"><b>NAS‑LoRA.</b> 2025. <a href="https://arxiv.org/abs/2512.03499">arXiv</a></p>
+        <p class="ref"><b>QuantWM.</b> 2026. <a href="https://arxiv.org/abs/2602.02110">arXiv</a></p>
+        <p class="ref"><b>SANA‑WM.</b> 2026. <a href="https://arxiv.org/abs/2605.15178">arXiv</a></p>
+        <p class="ref"><b>Nano World Model.</b> Minimal reproducible world model framework. <a href="https://github.com/simchowitzlabpublic/nano-world-model">GitHub</a></p>
+        <p class="ref"><b>Stable WorldModel.</b> DINO‑WM reproduction and planning solvers. <a href="https://github.com/galilai-group/stable-worldmodel">GitHub</a></p>
+        <p class="ref"><b>MVTec AD 2.</b> 8,000+ high-resolution images with lighting shifts and advanced industrial scenarios. <a href="https://www.mvtec.com/research-teaching/datasets/mvtec-ad-2">Official dataset</a></p>
+        <p class="ref"><b>VisA.</b> 10,821 images, 12 classes, CC BY 4.0. <a href="https://registry.opendata.aws/visa/">AWS Open Data</a></p>
+        <p class="ref"><b>Real‑IAD.</b> Large-scale multi-view industrial anomaly dataset. <a href="https://arxiv.org/abs/2403.12580">arXiv</a></p>
+        <p class="ref"><b>Real‑IAD Variety.</b> 160 categories across 28 industries. <a href="https://arxiv.org/abs/2511.00540">arXiv</a></p>
+        <p class="ref"><b>MMAD.</b> ICLR 2025 industrial MLLM benchmark, 39,672 questions. <a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/d91ffbe9c126765755ff52d36b715683-Abstract-Conference.html">ICLR Proceedings</a></p>
+        <p class="ref"><b>IMDD‑1M.</b> CVPR 2026 industrial image-text dataset. <a href="https://ninaneon.github.io/projectpage/">Project page</a></p>
+        <p class="ref"><b>NASA C‑MAPSS.</b> Run-to-failure turbofan sensor trajectories. <a href="https://c3.ndc.nasa.gov/dashlink/resources/139/">NASA DASHlink</a></p>
+        <p class="ref"><b>SECOM.</b> Semiconductor process data, CC BY 4.0. <a href="https://archive.ics.uci.edu/dataset/179/secom">UCI</a></p>
+        <p class="ref"><b>SKAB.</b> Pump testbed multivariate anomaly/changepoint data. <a href="https://github.com/waico/SKAB">GitHub</a></p>
+        <p class="ref"><b>MIMII.</b> Industrial machine sounds, CC BY-SA 4.0. <a href="https://zenodo.org/records/3384388">Zenodo</a></p>
+        <p class="ref"><b>DGX Spark system overview.</b> 128GB unified memory, 20-core ARM, up to 200B model development. <a href="https://docs.nvidia.com/dgx/dgx-spark/system-overview.html">NVIDIA Docs</a></p>
+        <p class="ref"><b>DGX Spark specifications.</b> 1 PFLOP FP4, 273GB/s, 4TB NVMe. <a href="https://www.nvidia.com/en-in/products/workstations/dgx-spark/">NVIDIA</a></p>
+        <p class="ref"><b>DGX Spark performance.</b> 3B full FT, 8B LoRA, 70B QLoRA benchmarks. <a href="https://developer.nvidia.com/blog/how-nvidia-dgx-sparks-performance-enables-intensive-ai-tasks/">NVIDIA Technical Blog</a></p>
+        <p class="ref"><b>DGX Spark porting guide.</b> ARM64 and compute capability 12.1 build guidance. <a href="https://docs.nvidia.com/dgx/dgx-spark-porting-guide/porting/compilation.html">NVIDIA Docs</a></p>
+      </div>
+      <p class="foot">본 문서는 연구 기획을 위한 기술 조사이며, 논문 결과의 수치는 각 저자의 보고값이다. 로컬 실행 가능성은
+        확인된 하드웨어·소프트웨어와 공개 요구사항을 바탕으로 한 공학적 추정이며, 실제 throughput은 모델 구현과 커널에 따라 달라진다.
+        생성일: 2026-07-25.</p>
+    </section>
+  </main>
+</body>
+</html>
