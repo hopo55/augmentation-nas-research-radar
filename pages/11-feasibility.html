@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>실행 가능성 — Augmentation × NAS</title>
+  <meta name="description" content="DGX Spark GB10 실측 사양과 공개 요구사항을 바탕으로 각 연구 제안의 현실적 실행 범위와 병목을 구분한다.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
+  <style>
+    .matrix-card { padding: 0; overflow: hidden; }
+    .matrix-card table { min-width: 960px; }
+    .matrix-card td:first-child { width: 25%; color: var(--text); font-weight: 700; }
+    .matrix-card td:nth-child(2) { width: 15%; }
+    .matrix-card details { min-width: 9rem; }
+    .matrix-card summary {
+      cursor: pointer;
+      list-style: none;
+    }
+    .matrix-card summary::-webkit-details-marker { display: none; }
+    .matrix-card summary::after {
+      margin-left: .4rem;
+      color: var(--muted);
+      content: "＋ 근거";
+      font-size: .69rem;
+      font-weight: 600;
+    }
+    .matrix-card details[open] summary::after { content: "－ 닫기"; }
+    .matrix-card details p {
+      margin: .65rem 0 0;
+      color: var(--soft-text);
+      font-size: .76rem;
+      line-height: 1.55;
+    }
+    .matrix-card .state-good { background: rgba(105, 231, 179, .06); }
+    .matrix-card .state-conditional { background: rgba(255, 201, 107, .06); }
+    .matrix-card .state-no { background: rgba(255, 129, 124, .06); }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem 1rem;
+      margin: 0 0 1rem;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: .4rem; }
+    .legend i { width: .72rem; height: .72rem; border-radius: 3px; }
+    .blocker-svg .source { fill: var(--panel2); stroke-width: 2; }
+    .blocker-svg .compute { stroke: var(--red); }
+    .blocker-svg .ecosystem { stroke: var(--amber); }
+    .blocker-svg .physical { stroke: var(--blue); }
+    .blocker-svg .target { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+    .blocker-svg .link { fill: none; stroke-width: 2; opacity: .65; }
+    .blocker-svg text { fill: var(--text); font: 600 15px system-ui, sans-serif; }
+    .blocker-svg .sub { fill: var(--muted); font-size: 12px; font-weight: 500; }
+    .scope-list { margin: 0; padding-left: 1.2rem; }
+    @media (max-width: 700px) {
+      .blocker-svg text { font-size: 12px; }
+      .blocker-svg .sub { font-size: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner wrap">
+      <a class="site-title" href="../index.html">Augmentation × NAS Research Radar</a>
+      <div class="site-header__actions">
+        <nav class="global-nav" aria-label="전역 내비게이션">
+          <a href="../index.html">허브</a>
+          <a href="../full.html">전체 보기</a>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="theme-toggle__label">테마</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="crumb wrap" aria-label="현재 위치">
+    <a href="../index.html">허브</a><span aria-current="page">실행 가능성</span>
+  </nav>
+
+  <main class="layout wrap">
+    <article>
+      <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Feasibility matrix · 11</div>
+      <h1>이 장비에서 <em>어디까지</em> 되나</h1>
+      <p class="lead">이 페이지가 답하는 질문은 “각 제안을 DGX Spark(GB10) 한 대에서 실제로 어디까지 실행할 수 있는가?”다.
+        답은 3B–8B 추론·탐색과 소형 world model(환경이 다음에 어떻게 변할지 예측하는 모델)은 대체로 가능하지만, 대규모 사전학습과 대상 장치가 필요한 실측은 불가능하거나 조건부라는 것이다.
+        여기서 판정은 <b>실측 하드웨어와 공개 요구사항에 근거한 공학적 추정</b>이며, 실제 처리량을 재어 얻은 벤치마크가 아니다.</p>
+
+      <section>
+        <h2>왜 이게 중요한가</h2>
+        <p>NAS(Neural Architecture Search, 신경망 구조 탐색 — 사람이 손으로 설계하던 신경망 구조를 알고리즘이 자동으로 찾게 하는 것)는
+          한 모델만 학습하는 일이 아니라 후보를 반복해서 비교하는 작업이다. 그래서 “한 번 실행할 수 있다”와 “연구에 필요한 횟수만큼 반복할 수 있다”는 다르다.
+          양자화(quantization — 모델의 수를 더 적은 비트로 표현해 메모리와 계산을 줄이는 기술)도 ARM64(스마트폰·DGX Spark 등에 쓰이는 프로세서 명령어 체계)용
+          커널 지원에 따라 가능 범위가 달라진다. 아래 표는 그 차이를 현실적 범위, 주 병목, 우회 경로로 나누어 읽게 한다.</p>
+        <p class="small">VLM(Vision-Language Model)은 이미지와 언어를 함께 다루는 모델이고, VLA(Vision-Language-Action)는 이를 행동까지 잇는 모델이다.
+          PTQ(Post-Training Quantization)는 학습 뒤 적용하는 양자화이며, 비트폭은 숫자 하나를 표현하는 비트 수다.
+          LoRA(Low-Rank Adaptation, 큰 모델의 가중치는 고정하고 작은 저랭크 행렬만 학습하는 방식)와
+          adapter(원래 모델 사이에 끼워 넣어 적은 파라미터만 학습하는 모듈)는 PEFT(Parameter-Efficient Fine-Tuning,
+          큰 모델의 일부만 조정하는 효율적 미세조정) 계열이다. supernet은 많은 후보 구조를 하나의 큰 네트워크 안에 공유해 담는 모델이다.</p>
+        <div class="callout info">
+          <b>판정의 기준.</b> 장비 사양은 2026-07-25 세션에서 직접 측정했다(DGX OS 7.2.3, CUDA 13.0,
+          Driver 580.159.03, GB10, 121GiB, 3.5TiB 여유). 여기에 각 방법의 공개 요구사항을 대조했다.
+          실제 latency(지연 시간 — 입력 뒤 결과가 나올 때까지 걸리는 시간)와 throughput은 구현·커널에 따라 달라진다.
+        </div>
+      </section>
+
+      <section>
+        <div class="section-kicker">Interactive matrix</div>
+        <h2>실행 가능성 매트릭스</h2>
+        <p class="section-intro">행은 실험, 열은 판정 근거의 서로 다른 층이다. 색은 가능·조건부·불가를 나타내며,
+          판정 칸을 클릭하면 그 판단을 뒷받침한 범위와 병목이 펼쳐진다.</p>
+        <div class="legend" aria-label="판정 색상 범례">
+          <span><i style="background:var(--mint)"></i>가능</span>
+          <span><i style="background:var(--amber)"></i>조건부·비효율</span>
+          <span><i style="background:var(--red)"></i>현 장비만으로 불가</span>
+        </div>
+        <div class="card full scroll matrix-card">
+          <table>
+            <thead>
+              <tr><th>실험</th><th>판정</th><th>현실적 범위</th><th>주 병목</th><th>가능하게 만드는 방법</th></tr>
+            </thead>
+            <tbody>
+              <tr class="state-good">
+                <td>NAS-Bench 기반 augmentation/architecture co-search (제안 01·08)</td>
+                <td><details><summary><span class="pill p-green">가능</span></summary><p>수천–수만 후보를 surrogate로 평가하고 top‑K만 재학습하는 범위라 병목이 거의 없다.</p></details></td>
+                <td>수천–수만 후보 surrogate 평가, top‑K 재학습</td><td>거의 없음</td>
+                <td>tabular benchmark(NATS/NAS‑HPO‑Bench‑II‑Plus) + L‑SWAG zero-cost proxy(완전 학습 없이 후보를 빠르게 가늠하는 지표)</td>
+              </tr>
+              <tr class="state-good">
+                <td>GB10 실측 latency/energy harness (제안 11)</td>
+                <td><details><summary><span class="pill p-green">가능 · 최저비용</span></summary><p>3B–8B 전 정밀도 프로파일링이 범위이며, ARM64 커널 지원을 먼저 확인하면 된다.</p></details></td>
+                <td>3B–8B 전 정밀도 프로파일링</td><td>ARM64 커널 지원 확인</td><td>최신 NGC 이미지 + lm‑Meter 방식 계측 규약</td>
+              </tr>
+              <tr class="state-good">
+                <td>3B–8B VLM 추론·PTQ·token pruning (제안 02)</td>
+                <td><details><summary><span class="pill p-green">가능</span></summary><p>VLM(Vision-Language Model, 이미지와 언어를 함께 다루는 모델) 추론과 PTQ(Post-Training Quantization, 학습 뒤 적용하는 양자화)는 가능하지만 ARM64 라이브러리가 관건이다.</p></details></td>
+                <td>BF16/FP8/INT8/4-bit, 다양한 해상도</td><td><b>ARM64 quant 라이브러리</b></td><td>TensorRT‑LLM / Model Optimizer 우선, bitsandbytes는 대안으로</td>
+              </tr>
+              <tr class="state-good">
+                <td>3B VLA LoRA·QLoRA + drift 평가 (제안 09)</td>
+                <td><details><summary><span class="pill p-green">가능</span></summary><p>VLA(Vision-Language-Action, 시각·언어 입력을 행동으로 잇는 모델)의 3B급에서는 LIBERO subset과 반복 탐색이 가능하다.</p></details></td>
+                <td>LIBERO subset, 3B급에서 충분한 반복 탐색</td><td>시뮬레이터 통합 · 데이터 파이프라인</td><td>rank/placement weight sharing, staged search, Eva‑VLA 프로토콜 재사용</td>
+              </tr>
+              <tr class="state-good">
+                <td>DINO‑WM / Push‑T world model search (제안 03)</td>
+                <td><details><summary><span class="pill p-green">가능</span></summary><p>world model(환경이 다음에 어떻게 변할지 예측하는 모델)을 소형으로 제한하고 horizon을 줄이면 실행할 수 있다.</p></details></td>
+                <td>소형 JEPA/diffusion WM, horizon ≤ 50</td><td>rollout(모델 예측을 여러 단계 앞으로 이어 가는 과정) 평가 시간</td><td>parallel env, cached embeddings, <b>horizon을 multi-fidelity 축으로</b></td>
+              </tr>
+              <tr class="state-good">
+                <td>증강 생성기 supernet 탐색 (제안 10)</td>
+                <td><details><summary><span class="pill p-green">가능</span></summary><p>supernet(많은 후보 구조를 하나의 큰 네트워크 안에 공유해 담는 모델)을 256–512px 결함 패치 생성기로 제한한다.</p></details></td>
+                <td>256–512px 결함 패치 생성기, few-shot 설정</td><td>GAN/diffusion 탐색 불안정성</td><td>constrained warm-up(Ocean Eng 2026 방식), 다운스트림 지표로 조기 종료</td>
+              </tr>
+              <tr class="state-conditional">
+                <td>70B QLoRA</td>
+                <td><details><summary><span class="pill p-amber">가능하나 비효율</span></summary><p>단일 fine-tune은 공식 benchmark상 가능하지만 NAS의 반복 횟수에는 대역폭이 병목이다.</p></details></td>
+                <td>단일 fine-tune은 공식 benchmark상 가능</td><td>273 GB/s 대역폭, 반복 횟수</td><td>3B/8B에서 탐색 후 70B에는 후보 1–3개만 검증</td>
+              </tr>
+              <tr class="state-conditional">
+                <td>SANA‑WM 2.6B 추론 / distilled NVFP4</td>
+                <td><details><summary><span class="pill p-amber">조건부</span></summary><p>checkpoint와 GB10 호환 커널을 확보하는 조건에서만 추론 범위를 잡을 수 있다.</p></details></td>
+                <td>checkpoint와 GB10 호환 커널이 있을 때</td><td>지원 커널, 대역폭</td><td>공식 container/checkpoint 확보, 해상도·길이 축소</td>
+              </tr>
+              <tr class="state-conditional">
+                <td>CalibQuant Triton 커널 GB10 재현</td>
+                <td><details><summary><span class="pill p-amber">조건부 · 가치 높음</span></summary><p>cc 12.1용 Triton 빌드가 전제다. 성공은 독립 기여, 실패도 음성 결과로 보고할 가치가 있다.</p></details></td>
+                <td>1-bit KV cache throughput 재측정</td><td>cc 12.1용 Triton 빌드</td><td>성공 시 독립 기여, 실패해도 음성 결과로 보고</td>
+              </tr>
+              <tr class="state-conditional">
+                <td>실제 robot VLA deployment</td>
+                <td><details><summary><span class="pill p-amber">추론만 가능</span></summary><p>서버 추론과 시뮬레이션은 되지만 robot·camera·control loop가 없어서 실제 배치는 검증할 수 없다.</p></details></td>
+                <td>서버 추론·시뮬레이션</td><td>robot/camera/control loop 부재</td><td>LIBERO 먼저, 이후 실제 arm + safety layer 확보</td>
+              </tr>
+              <tr class="state-no">
+                <td>스마트폰 on-device latency/energy 논문 (제안 06)</td>
+                <td><details><summary><span class="pill p-red">현 장비만으론 불가</span></summary><p>compile·estimate까지는 가능하지만 실제 NPU와 전력계가 없으므로 실측 논문은 성립하지 않는다.</p></details></td>
+                <td>compile·estimate까지만</td><td>실제 NPU·전력계 부재</td><td>Galaxy/Pixel 1대 + Perfetto/벤더 SDK, 또는 Jetson target. lm‑Meter를 harness로</td>
+              </tr>
+              <tr class="state-no">
+                <td>SANA‑WM급 world model 사전학습</td>
+                <td><details><summary><span class="pill p-red">불가능</span></summary><p>논문 기준 64×H100·15일이어서 단일 GB10의 총 계산량과 데이터 처리량으로는 감당할 수 없다.</p></details></td>
+                <td>논문 기준 64×H100 · 15일</td><td>총 compute·데이터 처리량</td><td>cluster/cloud, 또는 frozen backbone adapter 연구로 전환</td>
+              </tr>
+              <tr class="state-no">
+                <td>Foundation model from scratch</td>
+                <td><details><summary><span class="pill p-red">불가능</span></summary><p>toy-scale 외에는 계산량·데이터·시간이 모두 부족하다.</p></details></td>
+                <td>toy-scale만</td><td>compute·data·시간</td><td>pretrained FM의 searchable PEFT / NAS‑LoRA로 문제 재정의</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-kicker">Constraint map</div>
+        <h2>무엇이 막는가</h2>
+        <p class="section-intro">막힘은 같은 종류가 아니다. 반복 탐색을 감당하지 못하는 계산량, ARM64 커널의 지원 여부,
+          그리고 아예 대상 장치가 없는 경우를 분리해야 다음 행동이 보인다.</p>
+        <figure class="figure">
+          <svg class="blocker-svg" viewBox="0 0 820 530" role="img" aria-labelledby="block-title block-desc">
+            <title id="block-title">세 종류의 제약과 영향을 받는 실험</title>
+            <desc id="block-desc">계산량은 월드 모델 rollout과 대규모 사전학습을, 생태계는 제안 11과 02 및 양자화 커널 재현을, 물리적 부재는 실제 로봇 배치와 제안 06 스마트폰 실측을 막는다.</desc>
+            <defs>
+              <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--red)"/></marker>
+              <marker id="arrow-amber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--amber)"/></marker>
+              <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="var(--blue)"/></marker>
+            </defs>
+            <path class="link compute" d="M220 92 C310 92 300 62 405 62" marker-end="url(#arrow-red)"/>
+            <path class="link compute" d="M220 92 C310 92 300 132 405 132" marker-end="url(#arrow-red)"/>
+            <path class="link compute" d="M220 92 C315 92 320 202 405 202" marker-end="url(#arrow-red)"/>
+            <path class="link ecosystem" d="M220 255 C305 255 315 242 405 242" marker-end="url(#arrow-amber)"/>
+            <path class="link ecosystem" d="M220 255 C305 255 315 312 405 312" marker-end="url(#arrow-amber)"/>
+            <path class="link ecosystem" d="M220 255 C315 255 320 392 405 392" marker-end="url(#arrow-amber)"/>
+            <path class="link physical" d="M220 420 C310 420 315 447 405 447" marker-end="url(#arrow-blue)"/>
+            <path class="link physical" d="M220 420 C310 420 315 499 405 499" marker-end="url(#arrow-blue)"/>
+            <rect class="source compute" x="30" y="42" width="190" height="100" rx="16"/>
+            <text x="50" y="76">① 계산량</text><text class="sub" x="50" y="101">반복 탐색 횟수</text><text class="sub" x="50" y="122">· 데이터 처리량</text>
+            <rect class="source ecosystem" x="30" y="205" width="190" height="100" rx="16"/>
+            <text x="50" y="239">② 생태계</text><text class="sub" x="50" y="264">ARM64 · cc 12.1</text><text class="sub" x="50" y="285">지원 커널</text>
+            <rect class="source physical" x="30" y="370" width="190" height="100" rx="16"/>
+            <text x="50" y="404">③ 물리적 부재</text><text class="sub" x="50" y="429">target device</text><text class="sub" x="50" y="450">실제 robot·전력계</text>
+            <g><rect class="target" x="405" y="32" width="380" height="60" rx="12"/><text x="425" y="58">제안 03 · world model search</text><text class="sub" x="425" y="78">rollout 평가 시간</text></g>
+            <g><rect class="target" x="405" y="102" width="380" height="60" rx="12"/><text x="425" y="128">SANA‑WM급 사전학습</text><text class="sub" x="425" y="148">64×H100 · 15일 기준</text></g>
+            <g><rect class="target" x="405" y="172" width="380" height="60" rx="12"/><text x="425" y="198">Foundation model from scratch</text><text class="sub" x="425" y="218">compute · data · 시간</text></g>
+            <g><rect class="target" x="405" y="232" width="380" height="60" rx="12"/><text x="425" y="258">제안 11 · GB10 계측 harness</text><text class="sub" x="425" y="278">ARM64 커널 지원 확인</text></g>
+            <g><rect class="target" x="405" y="302" width="380" height="60" rx="12"/><text x="425" y="328">제안 02 · VLM PTQ</text><text class="sub" x="425" y="348">ARM64 quant 라이브러리</text></g>
+            <g><rect class="target" x="405" y="372" width="380" height="40" rx="12"/><text x="425" y="397">CalibQuant 재현 · cc 12.1용 Triton 빌드</text></g>
+            <g><rect class="target" x="405" y="422" width="380" height="50" rx="12"/><text x="425" y="443">실제 robot VLA deployment</text><text class="sub" x="425" y="462">robot · camera · control loop 부재</text></g>
+            <g><rect class="target" x="405" y="482" width="380" height="34" rx="12"/><text x="425" y="504">제안 06 · 스마트폰 실측</text></g>
+          </svg>
+          <figcaption>같은 “불가”라도 계산량은 문제 축소나 외부 자원으로, 생태계는 이미지·커널 확보로, 물리적 부재는 대상 장치 추가로만 풀린다.</figcaption>
+        </figure>
+        <div class="callout warn">
+          <b>착수 전 D+3 게이트.</b> 호스트에 PyTorch가 없고 GPU 런타임이
+          <code>nvcr.io/nvidia/pytorch:25.04-py3</code> 단일 이미지에 의존한다. 이 이미지가 cc 12.1을 정식 지원하지 않으면
+          양자화·커널 계열 제안(01·02·09)이 1주 이상 지연될 수 있으므로 최신 NGC 이미지 확보를 먼저 확인해야 한다.
+        </div>
+      </section>
+
+      <section>
+        <h2>이 페이지가 주장하지 않는 것</h2>
+        <div class="callout bad">
+          이 판정은 각 실험의 실제 throughput을 측정한 결과가 아니다. NVIDIA가 최대 200B parameter 모델의 개발·fine-tuning이 가능하다고 안내한다는 사실도
+          모든 200B 모델을 효율적으로 학습할 수 있다는 뜻은 아니다. optimizer state, activation, context length, batch size,
+          quantization, memory bandwidth에 따라 결과가 크게 달라지며, 연구용 반복 NAS에는 3B–8B가 더 합리적이라는 공학적 추정이다.
+        </div>
+      </section>
+
+      <section>
+        <h2>다음 읽을 곳</h2>
+        <ul class="scope-list">
+          <li><a href="12-roadmap.html">90일 로드맵</a> — 이 제약을 어느 순서로 해소하는지 본다.</li>
+          <li><a href="13-method.html">조사 방법과 한계</a> — 판정과 문헌 검증의 근거 범위를 확인한다.</li>
+          <li><a href="14-sources.html">출처</a> — 장비 사양과 연구 요구사항의 원문 링크로 간다.</li>
+        </ul>
+      </section>
+
+      <nav class="page-nav" aria-label="페이지 이동">
+        <a href="10-manufacturing.html"><small>← 이전 글</small><span>제조 데이터</span></a>
+        <a href="12-roadmap.html"><small>다음 글 →</small><span>90일 로드맵</span></a>
+      </nav>
+    </article>
+    <aside class="toc" aria-label="이 페이지 목차">
+      <details open><summary>이 페이지 목차</summary><ol></ol></details>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner wrap">
+      <span>Augmentation × NAS Research Radar</span>
+      <nav class="footer-nav" aria-label="푸터 내비게이션"><a href="../index.html">허브</a><a href="../full.html">전체 보기</a></nav>
+    </div>
+  </footer>
+</body>
+</html>

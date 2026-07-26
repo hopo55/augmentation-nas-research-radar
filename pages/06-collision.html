@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>신규성 충돌 — Augmentation × NAS</title>
+  <meta name="description" content="기존 연구 제안 여덟 건이 2025–2026 선행연구와 어디서 충돌하고 어떤 기여가 남는지 판정한다.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
+  <style>
+    .collision-list { display:grid; gap:10px; margin-top:20px; }
+    .collision-row { border:1px solid var(--line); border-radius:14px; background:var(--panel); overflow:hidden; }
+    .collision-row[open] { border-color:color-mix(in srgb,var(--mint) 55%,var(--line)); }
+    .collision-row summary { display:grid; grid-template-columns:3rem minmax(0,1fr) auto; gap:12px; align-items:center; padding:15px 17px; cursor:pointer; list-style:none; }
+    .collision-row summary::-webkit-details-marker { display:none; }
+    .collision-row summary::after { content:"＋"; color:var(--muted); font-weight:800; }
+    .collision-row[open] summary::after { content:"－"; }
+    .collision-num { color:var(--mint); font:800 .9rem/1 ui-monospace,SFMono-Regular,monospace; }
+    .collision-title { min-width:0; font-weight:740; }
+    .collision-title small { display:block; margin-top:3px; color:var(--muted); font-weight:500; }
+    .collision-level { display:flex; align-items:center; gap:8px; }
+    .signal { width:76px; height:8px; overflow:hidden; border-radius:999px; background:var(--code-bg); }
+    .signal > span { display:block; height:100%; border-radius:inherit; }
+    .signal.low > span { width:30%; background:var(--mint); }
+    .signal.medium > span { width:58%; background:var(--amber); }
+    .signal.high > span { width:82%; background:var(--red); }
+    .signal.saturated > span { width:100%; background:var(--red); }
+    .collision-detail { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; border-top:1px solid var(--line); background:var(--line); }
+    .collision-detail section { padding:16px; background:var(--panel2); }
+    .collision-detail h4 { margin:0 0 7px; }
+    .collision-detail p { margin:0; color:var(--card-text); font-size:.84rem; }
+    .decision-svg text { fill:var(--text); font-family:system-ui,sans-serif; text-anchor:middle; }
+    .decision-svg .box { fill:var(--panel2); stroke:var(--line); stroke-width:2; }
+    .decision-svg .decision { fill:color-mix(in srgb,var(--amber) 10%,var(--panel)); stroke:var(--amber); stroke-width:2; }
+    .decision-svg .keep { fill:color-mix(in srgb,var(--mint) 10%,var(--panel)); stroke:var(--mint); stroke-width:2; }
+    .decision-svg .pause { fill:color-mix(in srgb,var(--red) 9%,var(--panel)); stroke:var(--red); stroke-width:2; }
+    .decision-svg .arrow { stroke:var(--muted); stroke-width:2; fill:none; marker-end:url(#arrow); }
+    .decision-svg .edge-label { fill:var(--muted); font-size:12px; }
+    .decision-svg .node-title { font-size:15px; font-weight:750; }
+    .decision-svg .node-sub { fill:var(--muted); font-size:11px; }
+    .next-links { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .next-links a { padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--panel); text-decoration:none; }
+    @media (max-width:760px) {
+      .collision-row summary { grid-template-columns:2.2rem minmax(0,1fr); }
+      .collision-level { grid-column:2; }
+      .collision-row summary::after { grid-column:1; grid-row:2; }
+      .collision-detail, .next-links { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner wrap">
+      <a class="site-title" href="../index.html">Augmentation × NAS Research Radar</a>
+      <div class="site-header__actions">
+        <nav class="global-nav" aria-label="전역 내비게이션"><a href="../index.html">허브</a><a href="../full.html">전체 보기</a></nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span><span class="theme-toggle__label">테마</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="crumb wrap" aria-label="현재 위치">
+    <a href="../index.html">허브</a><span aria-current="page">신규성 충돌</span>
+  </nav>
+
+  <main class="layout wrap">
+    <article>
+      <div class="kicker">06 · Novelty collision check</div>
+      <h1>이미 남이 한 것은<br><em>무엇인가</em></h1>
+      <p class="lead">여덟 제안 가운데 그대로 진행할 수 있는 것은 03이고, 01·02·04는 기여 문장을 좁히면 유효하다. 05·07은 독립 주제에서 하향하고, 06은 실제 target device를 확보할 때까지 보류해야 한다. 선행연구의 존재는 자동 폐기 판정이 아니라 “내가 최초라고 말할 수 있는 범위”를 다시 긋는 신호다.</p>
+
+      <section>
+        <h2>왜 이게 중요한가</h2>
+        <p>신규성 충돌(novelty collision)은 제안의 핵심 기여가 이미 공개된 선행연구와 겹쳐, 심사자가 “무엇이 새롭나?”라고 반박할 수 있는 상태를 뜻한다. 이것은 같은 키워드의 논문이 있다는 뜻보다 좁고, 아이디어 전체를 버리라는 뜻보다 넓다. 예컨대 구조·비트폭 공동 탐색은 이미 있지만, augmentation(학습 데이터를 변형·확장하는 증강)이 저비트 구조의 순위를 뒤집는지는 비어 있을 수 있다. 따라서 충돌이 보이면 방법을 폐기하기 전에 기여 문장을 선점되지 않은 질문 하나로 좁혀야 한다.</p>
+        <div class="key">좋은 재포지셔닝은 “우리는 네 가지를 함께 탐색한다”가 아니라, “기존 세 축을 baseline으로 두고 네 번째 축이 만든 순위 반전만 측정한다”처럼 검증 가능한 한 문장으로 바뀐다.</div>
+      </section>
+
+      <section>
+        <h2>충돌 신호등 매트릭스</h2>
+        <p>막대가 길수록 선행연구와의 충돌이 강하다. 각 행을 열면 무엇과 부딪히는지, 아직 남은 각도는 무엇인지, 어떻게 좁힐지를 함께 볼 수 있다.</p>
+        <div class="collision-list" aria-label="제안 8건의 신규성 충돌">
+          <details class="collision-row">
+            <summary><span class="collision-num">01</span><span class="collision-title">AugNAS‑4D<small>증강 × 구조 × 정밀도 × 지연</small></span><span class="collision-level"><span class="signal high" aria-hidden="true"><span></span></span><span class="pill p-red">높음</span></span></summary>
+            <div class="collision-detail">
+              <section><h4>무엇과 충돌하는가</h4><p>JAQ(AAAI 25), AMQ(EMNLP 25), QA‑LDARTS(ASOC 26), DC‑QFA(2026)가 구조·비트·가속기 또는 QAT(Quantization-Aware Training, 양자화를 모사하며 학습하는 방식)+구조 탐색을 선점했다.</p></section>
+              <section><h4>남은 각도</h4><p>augmentation 축만 미점유다. 증강 정책이 저비트 강건 구조의 Pareto front(다른 목표를 더 나쁘게 하지 않고는 개선할 수 없는 해들의 경계) 순위를 재배열하는지는 측정되지 않았다.</p></section>
+              <section><h4>권고</h4><p>3축 공동 탐색을 기여로 주장하지 말고 JAQ·AMQ를 baseline으로 재현한 뒤, augmentation 개입의 rank inversion 측정만 단일 기여로 세운다.</p></section>
+            </div>
+          </details>
+
+          <details class="collision-row">
+            <summary><span class="collision-num">02</span><span class="collision-title">Modality-Sensitive VLM Co‑Search</span><span class="collision-level"><span class="signal medium" aria-hidden="true"><span></span></span><span class="pill p-amber">중간</span></span></summary>
+            <div class="collision-detail">
+              <section><h4>무엇과 충돌하는가</h4><p>Dynamic‑LLaVA, SPEED‑Q, VisionSelector, MODE, Dynabits와 AAAI 2026 dynamic KV 양자화가 토큰 또는 비트 축을 다룬다.</p></section>
+              <section><h4>남은 각도</h4><p>둘을 한 탐색 공간에서 실측 latency(실제 처리 지연)와 함께 고르는 사례는 드물다. 입력 난이도 조건화와 GB10 실측 결합이 남는다.</p></section>
+              <section><h4>권고</h4><p>동적 토큰이나 혼합정밀 단독이 아니라 joint search와 두 기법의 단순 결합 사이 차이를 정량화한다.</p></section>
+            </div>
+          </details>
+
+          <details class="collision-row">
+            <summary><span class="collision-num">03</span><span class="collision-title">Horizon-Aware Quantized WM Search</span><span class="collision-level"><span class="signal low" aria-hidden="true"><span></span></span><span class="pill p-green">낮음 · 최선</span></span></summary>
+            <div class="collision-detail">
+              <section><h4>무엇과 충돌하는가</h4><p>An Empirical Study of World Model Quantization(2026)은 실증만 했고, QaRL(ACL Findings 26)은 RL에서 rollout 정렬을 다뤘다.</p></section>
+              <section><h4>남은 각도</h4><p>탐색이 없다. planning 성공률을 목적으로 encoder와 predictor의 비트를 자동 배분한 연구는 확인되지 않았다.</p></section>
+              <section><h4>권고</h4><p>거의 그대로 진행 가능하다. ActQuant의 action 기여도 기반 배분을 world model rollout으로 옮기는 서술이 설득력 있다.</p></section>
+            </div>
+          </details>
+
+          <details class="collision-row">
+            <summary><span class="collision-num">04</span><span class="collision-title">Compact VLA Adapter &amp; Context Aug Search</span><span class="collision-level"><span class="signal medium" aria-hidden="true"><span></span></span><span class="pill p-amber">중간 · 구성요소 선점</span></span></summary>
+            <div class="collision-detail">
+              <section><h4>무엇과 충돌하는가</h4><p>ActQuant, DA‑PTQ, SQIL, StableVLA, AugVLA‑3D, OmniSAT, Eva‑VLA, VLA‑Bridge가 개별 요소를 다룬다.</p></section>
+              <section><h4>남은 각도</h4><p>증강 × adapter(기존 모델에 붙이는 작은 학습 모듈) × 비트폭 공동 탐색과 DA‑PTQ의 drift를 탐색 목적으로 올리는 각도가 남는다.</p></section>
+              <section><h4>권고</h4><p>제안 09로 재구성한다. 개별 기법 묶음이 아니라 “drift를 목적함수로 하는 공동 탐색”을 기여로 둔다.</p></section>
+            </div>
+          </details>
+
+          <details class="collision-row">
+            <summary><span class="collision-num">05</span><span class="collision-title">Searchable PEFT for FM</span><span class="collision-level"><span class="signal high" aria-hidden="true"><span></span></span><span class="pill p-red">높음</span></span></summary>
+            <div class="collision-detail">
+              <section><h4>무엇과 충돌하는가</h4><p>Langvision‑LoRA‑NAS(ICIP 25)가 VLM 가변 LoRA rank NAS를 이미 수행했다. NAS‑LoRA, FLoE, Neural Prompt Search와 2026 rank 선택 연구도 있다.</p></section>
+              <section><h4>남은 각도</h4><p>rank 탐색 자체가 아니라 증강 정책별 최적 rank·삽입층 변화와 양자화 결합이 남는다.</p></section>
+              <section><h4>권고</h4><p>단독 논문으로는 약하다. 제안 01의 ablation 한 절로 흡수하거나 제조 few-shot 응용으로 전환한다.</p></section>
+            </div>
+          </details>
+
+          <details class="collision-row">
+            <summary><span class="collision-num">06</span><span class="collision-title">Cross-Device Latency Transfer NAS</span><span class="collision-level"><span class="signal high" aria-hidden="true"><span></span></span><span class="pill p-red">높음 + 장비 부재</span></span></summary>
+            <div class="collision-detail">
+              <section><h4>무엇과 충돌하는가</h4><p>DC‑QFA가 device-conditioned 방식으로 기기별 재최적화를 amortize했고, Energy &amp; Carbon Footprint of VLA와 lm‑Meter가 계측 기준선을 세웠다.</p></section>
+              <section><h4>남은 각도</h4><p>transfer 정량화는 열려 있지만 실제 target device 없이는 주장할 수 없다.</p></section>
+              <section><h4>권고</h4><p>Jetson 또는 Android를 확보할 때까지 보류한다. 착수 시 lm‑Meter를 측정 harness로 재사용한다.</p></section>
+            </div>
+          </details>
+
+          <details class="collision-row">
+            <summary><span class="collision-num">07</span><span class="collision-title">LLM-Guided NAS with Anti-Bias Memory</span><span class="collision-level"><span class="signal saturated" aria-hidden="true"><span></span></span><span class="pill p-red">매우 높음 · 포화</span></span></summary>
+            <div class="collision-detail">
+              <section><h4>무엇과 충돌하는가</h4><p>2025–26 LLM-guided NAS가 Crossref에서 20편 이상 확인됐다. PhaseNAS, LLM‑NAS, LLM-Guided Evolution 등이 포함된다.</p></section>
+              <section><h4>남은 각도</h4><p>anti-bias와 novelty archive 관점은 남지만 차별화 여지가 좁다.</p></section>
+              <section><h4>권고</h4><p>우선순위를 낮추고 독립 주제가 아니라 다른 제안의 탐색기 구현 선택지로 격하한다.</p></section>
+            </div>
+          </details>
+
+          <details class="collision-row">
+            <summary><span class="collision-num">08</span><span class="collision-title">Augmentation-Robust NAS Predictor</span><span class="collision-level"><span class="signal medium" aria-hidden="true"><span></span></span><span class="pill p-amber">중간</span></span></summary>
+            <div class="collision-detail">
+              <section><h4>무엇과 충돌하는가</h4><p>Homogeneous Architecture Augmentation(CEC 25), ranking predictor, distribution-aware active learning, On the fragility of NAS(2026)가 인접한다.</p></section>
+              <section><h4>남은 각도</h4><p>fragility가 오히려 기회다. unseen augmentation에서 predictor가 구조 순위를 보존하는지는 시의성 있는 질문이다.</p></section>
+              <section><h4>권고</h4><p>유지한다. leave-one-policy-out Kendall τ(두 순위가 얼마나 일치하는지 나타내는 순위 상관계수)를 주 지표로 확정한다.</p></section>
+            </div>
+          </details>
+        </div>
+        <p id="collision-status" class="small" role="status" aria-live="polite">행을 열어 충돌 근거와 권고를 확인할 수 있습니다.</p>
+      </section>
+
+      <section>
+        <h2>선행연구를 발견한 뒤의 의사결정</h2>
+        <p>핵심은 선행연구가 “있다/없다”가 아니라, 기여 문장을 선점되지 않은 질문으로 좁힐 수 있는가다. 다음 흐름도는 원문의 종합 판정을 그 분기 위에 놓는다.</p>
+        <figure class="figure">
+          <svg class="decision-svg" viewBox="0 0 760 570" role="img" aria-labelledby="decision-title decision-desc">
+            <title id="decision-title">신규성 충돌 이후 제안 의사결정 흐름도</title>
+            <desc id="decision-desc">선행 연구가 있으면 기여를 좁힐 수 있는지 묻고, 가능하면 재정의하거나 유지하며, 불가능하면 다른 제안에 흡수하거나 보류하는 흐름이다.</desc>
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="var(--muted)"/></marker>
+            </defs>
+            <path class="arrow" d="M380 92 V142"/>
+            <path class="arrow" d="M380 248 V290 H185 V340"/>
+            <path class="arrow" d="M380 248 V290 H575 V340"/>
+            <path class="arrow" d="M575 438 V475 H470 V514"/>
+            <path class="arrow" d="M575 438 V475 H670 V514"/>
+            <text class="edge-label" x="265" y="280">예 · 좁힐 수 있다</text>
+            <text class="edge-label" x="500" y="280">아니오</text>
+            <text class="edge-label" x="500" y="468">다른 연구에 편입</text>
+            <text class="edge-label" x="678" y="468">조건 미충족</text>
+
+            <rect class="box" x="250" y="28" width="260" height="64" rx="14"/>
+            <text class="node-title" x="380" y="57">선행연구가 있다</text>
+            <text class="node-sub" x="380" y="77">겹치는 구성요소를 먼저 식별</text>
+
+            <path class="decision" d="M380 142 L505 195 L380 248 L255 195 Z"/>
+            <text class="node-title" x="380" y="190">기여를 좁힐 수 있나?</text>
+            <text class="node-sub" x="380" y="210">새 질문 하나가 남는가</text>
+
+            <rect class="keep" x="48" y="340" width="274" height="98" rx="14"/>
+            <text class="node-title" x="185" y="371">재정의 또는 유지</text>
+            <text class="node-sub" x="185" y="395">03 그대로 · 01·02·04 좁힘</text>
+            <text class="node-sub" x="185" y="415">08 유지(동기 강화)</text>
+
+            <rect class="pause" x="438" y="340" width="274" height="98" rx="14"/>
+            <text class="node-title" x="575" y="371">흡수 또는 보류</text>
+            <text class="node-sub" x="575" y="395">독립 기여가 약하거나</text>
+            <text class="node-sub" x="575" y="415">검증 장비가 없는 경우</text>
+
+            <rect class="box" x="374" y="514" width="192" height="46" rx="12"/>
+            <text class="node-title" x="470" y="542">05·07 하향·흡수</text>
+            <rect class="box" x="584" y="514" width="152" height="46" rx="12"/>
+            <text class="node-title" x="660" y="542">06 보류</text>
+          </svg>
+          <figcaption>03은 탐색 공백이 확인돼 유지한다. 01·02·04는 선행 방법을 baseline으로 받아들이고 기여를 좁힌다. 05·07은 독립 주제에서 내리고, 실제 target device가 필요한 06은 보류한다.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>이 페이지가 주장하지 않는 것</h2>
+        <div class="callout bad"><b>충돌 강도는 아이디어의 품질 점수가 아니다.</b> “높음”은 이미 강한 baseline이 있다는 뜻이고, 남은 질문을 더 정확히 세우면 오히려 검증 가능한 연구가 될 수 있다. 반대로 “낮음”도 전수 조사에 의한 부재 증명은 아니다.</div>
+      </section>
+
+      <section>
+        <h2>다음 읽을 곳</h2>
+        <div class="next-links">
+          <a href="05-literature.html"><b>05 문헌 지도</b><br><span class="small">충돌 판정의 근거가 된 일곱 축</span></a>
+          <a href="07-semantics.html"><b>07 augment 재해석</b><br><span class="small">뜻을 바꿔 새 공간을 여는 방법</span></a>
+          <a href="08-ideas.html"><b>08 연구 제안</b><br><span class="small">재정렬된 전체 연구 포트폴리오</span></a>
+        </div>
+      </section>
+
+      <nav class="page-nav" aria-label="페이지 이동">
+        <a href="05-literature.html"><small>← 이전 글</small><b>05 문헌 지도</b></a>
+        <a href="07-semantics.html"><small>다음 글 →</small><b>07 augment 재해석</b></a>
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="목차"><details open><summary>이 페이지의 목차</summary><ol></ol></details></aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner wrap">
+      <p class="foot">출처: <code>full.html</code>의 신규성 충돌 점검. 외부 리소스를 불러오지 않는다.</p>
+      <nav class="footer-nav" aria-label="보조 내비게이션"><a href="../index.html">허브</a><a href="../full.html">전체 보기</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+      const rows = [...document.querySelectorAll(".collision-row")];
+      const status = document.querySelector("#collision-status");
+      rows.forEach((row) => row.addEventListener("toggle", () => {
+        if (!row.open) return;
+        rows.forEach((candidate) => { if (candidate !== row) candidate.open = false; });
+        const title = row.querySelector(".collision-title")?.childNodes[0]?.textContent?.trim();
+        if (status && title) status.textContent = `${title}의 충돌 근거와 권고를 펼쳤습니다.`;
+      }));
+    })();
+  </script>
+</body>
+</html>

@@ -21,16 +21,55 @@ Augmentation과 Neural Architecture Search의 교차 지점을 VLA · VLM · Wor
 | 검색 증강의 역방향 | RAG를 탐색 *대상*으로 본 연구(RAISE, 2026‑05)는 나왔으나, 탐색기를 retrieval로 보강한 연구는 0건 | **14** Retrieval‑Augmented Architecture Search |
 | 생성 증강 | world model을 증강기로 쓰는 흐름(RoboDream 2026‑06)은 있으나 탐색 문제로 세운 적이 없다 | **15** World‑Model‑as‑Augmenter |
 
+항목별 페이지로 재구성했고, 모든 그림은 외부 의존 없는 인라인 SVG로 만들었다.
+
 ## 구조
 
+한 장짜리 문서는 밀도가 너무 높아 읽기 어려웠다. **항목별 페이지 14개**로 나누고,
+각 페이지가 **질문 하나**만 답하도록 재구성했다. 전문용어는 처음 나올 때 그 자리에서 풀어 쓴다.
+
 ```
-index.html   # 단일 정본. 갱신은 이 파일에 직접 반영한다
-archive/     # 이전 두 판을 원문 그대로 보존
-  augmentation_nas_research_report_2026.html      # 최초본
-  augmentation_nas_research_report_2026_v2.html   # API 검증 통합본
+index.html        # 허브 — 핵심 결론 + 인터랙티브 연구 지도 + 14개 항목 카드
+full.html         # 전체 보기 (인쇄·PDF용 한 장)
+pages/
+  01-summary.html        결론 요약        무엇이 유효하고 무엇이 바뀌었나
+  02-verification.html   검증 로그        인용을 어떻게 전수 확인했나
+  03-machine.html        장비 한계        GB10으로 어디까지 가능한가
+  04-signals.html        트렌드 신호      2025-2026에 실제로 바뀐 여덟 가지
+  05-literature.html     문헌 지도        7개 축으로 나눈 경쟁 지형
+  06-collision.html      신규성 충돌      어떤 아이디어가 이미 선점됐나
+  07-semantics.html      augment 재해석   같은 단어의 열 가지 뜻과 빈 구역  (핵심)
+  08-ideas.html          연구 제안        15건의 제안과 우선순위
+  09-domains.html        적합 도메인      어떤 방법이 어디에 맞나
+  10-manufacturing.html  제조 데이터      실제로 쓸 수 있는 데이터셋
+  11-feasibility.html    실행 가능성      이 장비에서 어디까지
+  12-roadmap.html        90일 로드맵      무엇을 먼저 하나
+  13-method.html         조사 방법과 한계 무엇을 확인했고 못 했나
+  14-sources.html        출처             검증 상태를 표기한 참고문헌
+assets/style.css  # 공통 디자인 시스템 (라이트/다크, 인쇄 대응)
+assets/app.js     # 테마 토글 · 목차 자동 생성 · 스크롤 스파이 · 읽기 진행 바
+archive/          # 이전 두 판을 원문 그대로 보존
 ```
 
-파일명에 버전을 붙이지 않는다. **판 관리는 git 커밋 이력이 담당**하고, `archive/`는 과거 두 판의 스냅숏만 보관한다.
+파일명에 버전을 붙이지 않는다. **판 관리는 git 커밋 이력이 담당**한다.
+
+### 시각자료
+
+모든 그림은 **손으로 쓴 인라인 SVG**이고 외부 라이브러리·CDN을 쓰지 않는다.
+색은 CSS 변수를 그대로 참조하므로 테마 전환에 자동으로 따라간다.
+인터랙티브 요소는 마우스와 **키보드 양쪽**으로 조작할 수 있고, JS 없이도 정적으로 읽힌다.
+
+- `index.html` — augment의 열 가지 해석과 NAS 결합 상태를 펼친 인터랙티브 방사형 연구 지도
+- `pages/03-machine.html` — GB10의 통합 메모리 121 GiB 중 116 GiB 가용, 저장공간 전체 3.7 TiB 중 3.5 TiB 여유를 그린 리소스 막대
+- `pages/04-signals.html` — 2025–2026년 여덟 가지 연구 신호를 선택해 설명을 보는 인터랙티브 타임라인
+- `pages/05-literature.html` — 문헌 축 A–G의 경쟁 밀도를 원문 서술에 따라 나타낸 정성 막대
+- `pages/07-semantics.html` — 정확 구문 검색 0건과 ADMM‑NN 165회 인용의 이름 불일치를 보여 주는 겹침 그림
+- `pages/08-ideas.html` — 정보가 있는 14개 연구 제안의 우선순위와 착수 난이도를 배치한 정성 산점도
+- `pages/10-manufacturing.html` — 네 제조 실험과 탐색·검증 데이터셋 사이의 연결도
+- `pages/12-roadmap.html` — 계측 기반부터 확장까지 1–13주의 선후 관계를 표시한 인터랙티브 간트 차트
+
+> 정성 판정에 근거한 그림(경쟁 밀도, 우선순위 산점도 등)은
+> **측정값이 아님을 각 그림의 범례와 캡션에 명시**했다.
 
 ## 재현
 

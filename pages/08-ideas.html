@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>연구 제안 — Augmentation × NAS</title>
+  <meta name="description" content="단일 GB10 장비에서 논문 수준의 첫 결과를 만들기 위한 연구 제안의 우선순위와 착수 경로를 정리한다.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
+  <style>
+    .hero { padding: 42px 0 10px; }
+    .hero h1 { font-size: clamp(2.2rem, 5vw, 4.2rem); }
+    .criteria { margin-top: 24px; }
+    .criteria .card { box-shadow: none; }
+    .glossary { margin: 18px 0 0; }
+    .glossary summary { cursor: pointer; color: var(--mint); font-weight: 750; }
+    .glossary dl { display: grid; grid-template-columns: minmax(8rem, auto) 1fr; gap: 7px 16px; }
+    .glossary dt { color: var(--text); font-weight: 720; }
+    .glossary dd { margin: 0; color: var(--muted); }
+    .overview-table td:first-child { color: var(--mint); font-family: ui-monospace, monospace; font-weight: 800; }
+    .overview-table tr[data-missing] { color: var(--muted); }
+    .status-new { color: var(--violet); }
+    .status-keep { color: var(--mint); }
+    .status-down { color: var(--amber); }
+    .status-hold { color: var(--red); }
+    .scatter-wrap { position: relative; }
+    .scatter-point { cursor: pointer; outline: none; }
+    .scatter-point circle { stroke: var(--bg); stroke-width: 3; transition: r .15s ease, filter .15s ease; }
+    .scatter-point:hover circle,
+    .scatter-point:focus circle,
+    .scatter-point.is-active circle { r: 11; filter: drop-shadow(0 0 6px currentColor); }
+    .scatter-point text { fill: var(--text); font-size: 10px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+    .scatter-detail { min-height: 74px; margin-top: 14px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel2); }
+    .scatter-detail strong { display: block; color: var(--text); }
+    .scatter-detail span { color: var(--muted); font-size: .86rem; }
+    .legend { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-top: 12px; color: var(--muted); font-size: .76rem; }
+    .legend i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; background: currentColor; }
+    .filter-bar { position: sticky; z-index: 4; top: 72px; display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 18px; padding: 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--header-bg); backdrop-filter: blur(14px); }
+    .filter-bar button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); cursor: pointer; font-size: .82rem; }
+    .filter-bar button:hover,
+    .filter-bar button[aria-pressed="true"] { border-color: var(--mint); background: var(--panel2); color: var(--mint); }
+    .proposal-list { display: grid; gap: 16px; }
+    .proposal { scroll-margin-top: 150px; box-shadow: none; }
+    .proposal[hidden] { display: none; }
+    .proposal h3 { font-size: 1.22rem; }
+    .idea-fields { display: grid; grid-template-columns: minmax(6.5rem, auto) 1fr; gap: 8px 15px; margin: 2px 0 0; }
+    .idea-fields dt { color: var(--mint); font-size: .82rem; font-weight: 760; }
+    .idea-fields dd { margin: 0; color: var(--card-text); font-size: .87rem; }
+    .dependency text { fill: var(--text); font-size: 12px; }
+    .dependency .node { fill: var(--panel2); stroke: var(--line); stroke-width: 2; }
+    .dependency .edge { fill: none; stroke: var(--mint); stroke-width: 2.5; }
+    .dependency .shared { stroke: var(--cyan); stroke-dasharray: 6 5; }
+    .dependency .absorb { stroke: var(--amber); }
+    .next-reading { margin-top: 42px; }
+    @media (max-width: 620px) {
+      .glossary dl,
+      .idea-fields { grid-template-columns: 1fr; gap: 2px; }
+      .idea-fields dd { margin-bottom: 9px; }
+      .filter-bar { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner wrap">
+      <a class="site-title" href="../index.html">Augmentation × NAS Research Radar</a>
+      <div class="site-header__actions">
+        <nav class="global-nav" aria-label="전역 내비게이션">
+          <a href="../index.html">허브</a>
+          <a href="../full.html#ideas">전체 원문</a>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="theme-toggle__label">테마</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <nav class="crumb" aria-label="현재 위치">
+      <a href="../index.html">허브</a><span>연구 제안</span>
+    </nav>
+    <header class="hero">
+      <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Research portfolio · 08</div>
+      <h1>무엇부터 <em>시작해야 하나?</em></h1>
+      <p class="lead">첫 선택은 제안 13, <b>Doubly-Augmented NAS Predictor</b>다. 표 기반 벤치마크로 대부분을 처리해 전체 아키텍처 학습이 거의 필요 없고, 이 장비에서 완주 가능성이 가장 분명하다. 최고 신규성을 노리면 제안 12, 최신 로봇 연구와의 접점을 노리면 제안 09가 다음 갈래다.</p>
+    </header>
+  </div>
+
+  <main class="layout wrap">
+    <article>
+      <section>
+        <div class="section-kicker">Selection rule</div>
+        <h2>제안을 고르는 기준</h2>
+        <p>여기서 NAS(Neural Architecture Search, 신경망 구조 탐색 — 사람이 손으로 정하던 신경망 구조를 알고리즘이 찾게 하는 것)의 가치는 “가능한 조합을 많이 돌린다”는 데 있지 않다. 단일 GB10에서 <b>논문 수준의 첫 결과를 끝까지 만들 수 있는가</b>가 먼저다. 따라서 전체 모델 학습을 반복하기보다 실제로 바꿀 search unit을 좁히고, 저충실도 proxy(최종 학습보다 싸게 후보의 가능성을 가늠하는 대리 평가)로 넓게 거른 뒤 소수 후보만 full evaluation(원래 평가 조건으로 끝까지 검증)한다.</p>
+        <div class="grid criteria">
+          <article class="card third"><h3>1. 완주 가능성</h3><p class="small">새 모델 전체를 여러 번 학습해야 하는가, 아니면 표·로그·부분 평가로 핵심 가설을 먼저 확인할 수 있는가?</p></article>
+          <article class="card third"><h3>2. 질문의 선명도</h3><p class="small">단순한 기법 결합이 아니라, 순위 역전·장기 drift·제약 위반처럼 반증 가능한 현상을 묻는가?</p></article>
+          <article class="card third"><h3>3. 자산의 연쇄성</h3><p class="small">한 실험의 로그·평가 규약·코드가 다음 제안의 입력이 되는가?</p></article>
+        </div>
+        <details class="glossary card full">
+          <summary>이 페이지의 핵심 용어</summary>
+          <dl>
+            <dt>augmentation</dt><dd>학습 데이터나 구조 표현을 변형해 관측 가능한 사례를 늘리는 것.</dd>
+            <dt>supernet</dt><dd>많은 후보 구조를 하나의 큰 공유 네트워크 안에 담아 비교하는 방식.</dd>
+            <dt>양자화·비트폭</dt><dd>가중치와 활성값을 더 적은 비트로 표현하는 것, 그리고 그 표현에 쓰는 비트 수.</dd>
+            <dt>PTQ / QAT</dt><dd>학습 뒤 양자화하는 Post-Training Quantization / 양자화를 고려해 학습하는 Quantization-Aware Training.</dd>
+            <dt>VLM / VLA</dt><dd>이미지와 언어를 함께 다루는 Vision-Language Model / 시각·언어 입력을 행동으로 잇는 Vision-Language-Action 모델.</dd>
+            <dt>world model / rollout</dt><dd>환경의 다음 상태를 예측하는 모델 / 그 예측을 여러 시간 단계 앞으로 반복해 펼친 궤적.</dd>
+            <dt>PEFT·LoRA·adapter</dt><dd>큰 모델의 일부 작은 모듈만 조정하는 효율적 미세조정, 그 대표적 저랭크 방식, 그리고 삽입형 소형 모듈.</dd>
+            <dt>Pareto front</dt><dd>한 목적을 더 개선하려면 다른 목적을 희생해야 하는 비지배 해들의 경계.</dd>
+            <dt>Kendall τ</dt><dd>두 후보 순위가 얼마나 같은지를 재는 순위 상관계수.</dd>
+            <dt>zero-cost proxy</dt><dd>본격 학습 없이 구조의 가능성을 빠르게 점수화하는 대리 지표.</dd>
+            <dt>ADMM·증강 Lagrangian</dt><dd>제약을 승수와 제곱 벌점으로 목적함수에 넣어 푸는 최적화 계열과 그 대표 분할 기법.</dd>
+            <dt>RAG</dt><dd>외부 자료를 검색해 모델의 입력 문맥에 보태는 Retrieval-Augmented Generation.</dd>
+            <dt>latency·peak memory</dt><dd>한 실행에 걸리는 지연시간 / 실행 중 가장 많이 사용한 메모리.</dd>
+            <dt>ARM64</dt><dd>GB10 호스트가 사용하는 64비트 ARM 명령어 아키텍처.</dd>
+          </dl>
+        </details>
+      </section>
+
+      <section>
+        <div class="section-kicker">Portfolio at a glance</div>
+        <h2>한눈에 보는 01–15</h2>
+        <p>우선순위는 번호순이 아니다. “1순위”는 지금 가장 먼저 검증할 축, “보류”는 선행 조건이 생기기 전에는 주장 자체가 성립하지 않는 축이다. 원문 <code>&lt;section id="ideas"&gt;</code>에는 04의 카드가 없으므로 그 행은 추정하지 않고 비워 두었다.</p>
+        <div class="card full scroll">
+          <table class="overview-table">
+            <thead><tr><th>번호</th><th>제목</th><th>우선순위</th><th>상태</th><th>핵심 질문</th></tr></thead>
+            <tbody>
+              <tr><td>01</td><td>Augmentation-Induced Rank Inversion</td><td>2순위</td><td class="status-keep">유지·재정의</td><td>증강이 저비트 구조 순위를 얼마나 뒤집는가?</td></tr>
+              <tr><td>02</td><td>Modality-Sensitive VLM Co-Search</td><td>2순위</td><td class="status-keep">유지</td><td>token·exit·KV 비트를 함께 고르면 더 나은가?</td></tr>
+              <tr><td>03</td><td>Horizon-Aware Quantized World Model Search</td><td>1순위</td><td class="status-keep">유지</td><td>planning 성공률 기반 비트 배분이 장기 붕괴를 막는가?</td></tr>
+              <tr data-missing><td>04</td><td>원문 미기재</td><td>원문 미기재</td><td>원문 미기재</td><td>원문 미기재</td></tr>
+              <tr><td>05</td><td>Searchable PEFT for Foundation Models</td><td>흡수 권고</td><td class="status-down">하향</td><td>독립 주제보다 01의 ablation으로 넣을 수 있는가?</td></tr>
+              <tr><td>06</td><td>Cross-Device Latency Transfer NAS</td><td>보류</td><td class="status-hold">보류</td><td>실제 target device 없이 기기 전이를 주장할 수 있는가?</td></tr>
+              <tr><td>07</td><td>LLM-Guided NAS with Anti-Bias Memory</td><td>하향</td><td class="status-down">하향</td><td>독립 주제가 아니라 탐색기 도구로 쓸 것인가?</td></tr>
+              <tr><td>08</td><td>Augmentation-Robust NAS Predictor</td><td>3순위</td><td class="status-keep">유지</td><td>보지 못한 증강·도메인에서도 구조 순위가 유지되는가?</td></tr>
+              <tr><td>09</td><td>Drift-Aware VLA Co-Search</td><td>1순위</td><td class="status-new">신규</td><td>시간축 drift를 넣으면 최적 조합이 달라지는가?</td></tr>
+              <tr><td>10</td><td>Augmentation-Generator Architecture Search</td><td>2순위</td><td class="status-new">신규</td><td>희소 결함 생성기 자체를 탐색할 수 있는가?</td></tr>
+              <tr><td>11</td><td>GB10 Deployment Profile</td><td>3순위</td><td class="status-new">신규</td><td>새 플랫폼의 실제 비용을 재현 가능한 자산으로 만들 수 있는가?</td></tr>
+              <tr><td>12</td><td>Augmented-Lagrangian NAS</td><td>1순위</td><td class="status-new">신규</td><td>제약 승수가 바뀌면 살아남는 증강도 바뀌는가?</td></tr>
+              <tr><td>13</td><td>Doubly-Augmented NAS Predictor</td><td>1순위</td><td class="status-new">신규</td><td>이미지와 구조 증강은 간섭하는가, 보완하는가?</td></tr>
+              <tr><td>14</td><td>Retrieval-Augmented Architecture Search</td><td>2순위</td><td class="status-new">신규</td><td>과거 탐색 로그 검색으로 cold start를 줄일 수 있는가?</td></tr>
+              <tr><td>15</td><td>World-Model-as-Augmenter</td><td>3순위</td><td class="status-new">신규</td><td>어떤 시간축 생성 설정이 VLA 성공률을 높이는가?</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-kicker">Qualitative map</div>
+        <h2>우선순위 × 착수 난이도</h2>
+        <p>위쪽일수록 우선순위가 높고, 오른쪽일수록 착수 비용이나 선행 조건이 크다. 점을 가리키거나 키보드로 포커스하면 설명이 바뀌고, 누르면 상세 카드로 이동한다.</p>
+        <figure class="figure scatter-wrap">
+          <svg viewBox="0 0 720 420" role="img" aria-labelledby="scatter-title scatter-desc" data-scatter>
+            <title id="scatter-title">연구 제안 우선순위와 착수 난이도 산점도</title>
+            <desc id="scatter-desc">원문 표현을 네 단계 난이도에 정성 매핑한 산점도다. 04는 원문에 없어 표시하지 않았다.</desc>
+            <g stroke="var(--line)" stroke-width="1">
+              <line x1="105" y1="60" x2="690" y2="60"/><line x1="105" y1="155" x2="690" y2="155"/>
+              <line x1="105" y1="250" x2="690" y2="250"/><line x1="105" y1="345" x2="690" y2="345"/>
+              <line x1="155" y1="40" x2="155" y2="360"/><line x1="315" y1="40" x2="315" y2="360"/>
+              <line x1="475" y1="40" x2="475" y2="360"/><line x1="635" y1="40" x2="635" y2="360"/>
+            </g>
+            <g fill="var(--muted)" font-size="11">
+              <text x="27" y="64">1순위</text><text x="27" y="159">2순위</text><text x="27" y="254">3순위</text><text x="27" y="349">하향/보류</text>
+              <text x="155" y="390" text-anchor="middle">즉시·저비용</text><text x="315" y="390" text-anchor="middle">준비 필요</text>
+              <text x="475" y="390" text-anchor="middle">중간 비용</text><text x="635" y="390" text-anchor="middle">장비 조건</text>
+            </g>
+            <g class="scatter-point" style="color:var(--violet)" tabindex="0" role="button" data-target="idea-13" data-title="13 · Doubly-Augmented NAS Predictor" data-summary="표 기반 평가로 전체 구조 학습을 거의 없앤 최저비용 완주형." aria-label="제안 13 상세로 이동"><circle cx="135" cy="48" r="9" fill="var(--violet)"/><text x="135" y="52">13</text></g>
+            <g class="scatter-point" style="color:var(--violet)" tabindex="0" role="button" data-target="idea-12" data-title="12 · Augmented-Lagrangian NAS" data-summary="높은 신규성, 다만 선행 최적화 문헌 재검색이 필수." aria-label="제안 12 상세로 이동"><circle cx="330" cy="70" r="9" fill="var(--violet)"/><text x="330" y="74">12</text></g>
+            <g class="scatter-point" style="color:var(--mint)" tabindex="0" role="button" data-target="idea-03" data-title="03 · Horizon-Aware Quantized World Model Search" data-summary="즉시 가능하지만 rollout 평가 비용을 horizon으로 줄여야 한다." aria-label="제안 03 상세로 이동"><circle cx="292" cy="48" r="9" fill="var(--mint)"/><text x="292" y="52">03</text></g>
+            <g class="scatter-point" style="color:var(--violet)" tabindex="0" role="button" data-target="idea-09" data-title="09 · Drift-Aware VLA Co-Search" data-summary="3B 모델과 시뮬레이터가 필요하지만 최신성이 가장 높다." aria-label="제안 09 상세로 이동"><circle cx="485" cy="70" r="9" fill="var(--violet)"/><text x="485" y="74">09</text></g>
+            <g class="scatter-point" style="color:var(--mint)" tabindex="0" role="button" data-target="idea-01" data-title="01 · Rank Inversion" data-summary="표 기반 예비실험과 proxy로 후보를 줄일 수 있다." aria-label="제안 01 상세로 이동"><circle cx="300" cy="143" r="9" fill="var(--mint)"/><text x="300" y="147">01</text></g>
+            <g class="scatter-point" style="color:var(--mint)" tabindex="0" role="button" data-target="idea-02" data-title="02 · Modality-Sensitive VLM Co-Search" data-summary="3B·7B VLM과 ARM64 양자화 커널 점검이 필요하다." aria-label="제안 02 상세로 이동"><circle cx="460" cy="165" r="9" fill="var(--mint)"/><text x="460" y="169">02</text></g>
+            <g class="scatter-point" style="color:var(--violet)" tabindex="0" role="button" data-target="idea-10" data-title="10 · Augmentation-Generator Search" data-summary="생성기와 검출기를 함께 다루는 제조 직결형 실험." aria-label="제안 10 상세로 이동"><circle cx="500" cy="143" r="9" fill="var(--violet)"/><text x="500" y="147">10</text></g>
+            <g class="scatter-point" style="color:var(--violet)" tabindex="0" role="button" data-target="idea-14" data-title="14 · Retrieval-Augmented Architecture Search" data-summary="11의 실측 로그가 쌓이면 낮은 추가 비용으로 시작할 수 있다." aria-label="제안 14 상세로 이동"><circle cx="170" cy="165" r="9" fill="var(--violet)"/><text x="170" y="169">14</text></g>
+            <g class="scatter-point" style="color:var(--mint)" tabindex="0" role="button" data-target="idea-08" data-title="08 · Augmentation-Robust Predictor" data-summary="전체 구조 학습이 거의 없어 저렴하지만 13에 흡수된다." aria-label="제안 08 상세로 이동"><circle cx="145" cy="238" r="9" fill="var(--mint)"/><text x="145" y="242">08</text></g>
+            <g class="scatter-point" style="color:var(--violet)" tabindex="0" role="button" data-target="idea-11" data-title="11 · GB10 Deployment Profile" data-summary="새 학습 없이 1–2주 프로파일링을 산출물화한다." aria-label="제안 11 상세로 이동"><circle cx="180" cy="260" r="9" fill="var(--violet)"/><text x="180" y="264">11</text></g>
+            <g class="scatter-point" style="color:var(--violet)" tabindex="0" role="button" data-target="idea-15" data-title="15 · World-Model-as-Augmenter" data-summary="rollout 비용과 합성 품질이 지배하는 조건부 고비용 제안." aria-label="제안 15 상세로 이동"><circle cx="490" cy="238" r="9" fill="var(--violet)"/><text x="490" y="242">15</text></g>
+            <g class="scatter-point" style="color:var(--amber)" tabindex="0" role="button" data-target="idea-05" data-title="05 · Searchable PEFT" data-summary="독립 논문보다 01의 ablation으로 흡수 권고." aria-label="제안 05 상세로 이동"><circle cx="325" cy="333" r="9" fill="var(--amber)"/><text x="325" y="337">05</text></g>
+            <g class="scatter-point" style="color:var(--amber)" tabindex="0" role="button" data-target="idea-07" data-title="07 · LLM-Guided NAS" data-summary="포화된 주제이므로 독립 제안이 아니라 탐색기 도구로 사용." aria-label="제안 07 상세로 이동"><circle cx="455" cy="357" r="9" fill="var(--amber)"/><text x="455" y="361">07</text></g>
+            <g class="scatter-point" style="color:var(--red)" tabindex="0" role="button" data-target="idea-06" data-title="06 · Cross-Device Transfer" data-summary="실제 target device와 전력 계측이 생길 때까지 보류." aria-label="제안 06 상세로 이동"><circle cx="635" cy="333" r="9" fill="var(--red)"/><text x="635" y="337">06</text></g>
+          </svg>
+          <div class="scatter-detail" aria-live="polite"><strong data-scatter-title>점을 선택하세요</strong><span data-scatter-summary>포인터·키보드 포커스로 설명을 확인하고 클릭하면 상세 카드로 이동합니다.</span></div>
+          <div class="legend" aria-label="산점도 범례">
+            <span class="status-new"><i></i>신규</span><span class="status-keep"><i></i>유지</span>
+            <span class="status-down"><i></i>하향</span><span class="status-hold"><i></i>보류</span>
+          </div>
+          <figcaption><b>정성 매핑:</b> 가로 위치는 측정값이 아니라 원문의 “즉시 가능”, “저비용 완주형”, “rollout 비용”, “장비 확보 조건부” 같은 서술을 네 단계로 옮긴 것이다. 04는 원문에 정보가 없어 표시하지 않았다.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <div class="section-kicker">Detailed proposals</div>
+        <h2>제안별 상세</h2>
+        <p>버튼은 카드의 표시만 바꾸며 원문 순위 자체를 다시 계산하지 않는다. “즉시 가능”은 원문에서 즉시 가능·최저비용·full training 거의 0·새 학습 0으로 기술된 제안만 묶었다.</p>
+        <div class="filter-bar" role="toolbar" aria-label="연구 제안 필터">
+          <button type="button" aria-pressed="true" data-filter="all">전체</button>
+          <button type="button" aria-pressed="false" data-filter="priority-1">1순위</button>
+          <button type="button" aria-pressed="false" data-filter="new-range">신규(12–15)</button>
+          <button type="button" aria-pressed="false" data-filter="ready">즉시 가능</button>
+          <button type="button" aria-pressed="false" data-filter="hold">보류</button>
+        </div>
+
+        <div class="proposal-list" data-proposals>
+          <article class="card full proposal idea" id="idea-13" data-tags="priority-1 new new-range ready">
+            <div class="idea-top"><div><span class="pill p-blue">1순위 · 신규 · 최저비용 완주형</span><h3>Doubly-Augmented NAS Predictor</h3></div><div class="idea-num">13</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>predictor 학습에서 이미지 증강과 아키텍처 그래프의 구조 증강은 서로 간섭하는가, 보완하는가?</dd>
+              <dt>왜 지금</dt><dd>구조 증강 계열은 데이터 증강을 고정하고, AutoAugment 계열은 predictor를 쓰지 않아 두 문헌이 교차하지 않았다.</dd>
+              <dt>방법</dt><dd>동일 그래프 구조를 보존하는 증강으로 (구조, 정확도) 쌍을 늘리고, 서로 다른 증강 정책에서 얻은 정확도로 라벨링한다. predictor에는 augmentation descriptor를 더한다.</dd>
+              <dt>평가</dt><dd>leave-one-policy-out·leave-one-domain-out Kendall τ, calibration error, 구조 증강 배수에 따른 sample efficiency.</dd>
+              <dt>비용</dt><dd>NATS-Bench와 NAS-HPO-Bench-II-Plus 표를 주로 써 architecture full training이 거의 없다.</dd>
+              <dt>관계</dt><dd>08의 질문을 흡수해 실행 설계로 구체화한다.</dd>
+            </dl>
+            <div class="formula">f(architecture, policy) → accuracy
+unseen policy에서 순위 상관과 구조 증강 배수별 표본 효율을 측정</div>
+          </article>
+
+          <article class="card full proposal idea" id="idea-12" data-tags="priority-1 new new-range">
+            <div class="idea-top"><div><span class="pill p-violet">1순위 · 신규 · 최고 신규성</span><h3>Augmented-Lagrangian NAS (ALNAS)</h3></div><div class="idea-num">12</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>지연·메모리 제약을 단순 가중합이 아니라 증강 Lagrangian으로 다루면, 제약 승수 λ가 커질 때 살아남는 증강 정책이 달라지는가?</dd>
+              <dt>왜 지금</dt><dd>압축에서는 ADMM이 쓰이지만 NAS의 하드웨어 제약은 여전히 <code>loss + β·latency</code>가 중심이다. β는 제약 만족 여부를 직접 설명하지 못한다.</dd>
+              <dt>탐색 공간</dt><dd>구조, 비트폭, 증강 정책과 GB10 실측 latency·peak memory·모델 크기 제약.</dd>
+              <dt>평가</dt><dd>스칼라화 baseline과 같은 예산에서 제약 위반율, 경계 근처 해의 품질, λ 궤적의 해석 가능성을 비교한다.</dd>
+              <dt>한계</dt><dd>착수 전 ADMM·primal-dual·penalty method로 다시 검색하고, 선행이 있으면 baseline으로 흡수해야 한다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-14" data-tags="priority-2 new new-range">
+            <div class="idea-top"><div><span class="pill p-blue">2순위 · 신규 · 인프라 재활용</span><h3>Retrieval-Augmented Architecture Search (RAAS)</h3></div><div class="idea-num">14</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>새 탐색 공간마다 predictor를 처음부터 학습하지 않고 과거 탐색 로그를 검색해 warm-start하면 얼마나 빨라지는가?</dd>
+              <dt>왜 지금</dt><dd>RAISE는 RAG를 탐색 대상으로 만들었지만, 검색을 탐색기에 넣는 반대 방향은 구문 검색에서 0건이었다. Beyond Model Base Retrieval은 모델 검색에 머문다.</dd>
+              <dt>방법</dt><dd>구조 그래프·증강 정책·비트폭·실측 latency를 키로 만들고 top-k 이웃을 predictor prior로 주입한다.</dd>
+              <dt>평가</dt><dd>같은 τ까지 필요한 full evaluation 수, 비전에서 시계열로의 cross-space transfer, corpus 오염에 대한 robustness.</dd>
+              <dt>선행 자산</dt><dd>11이 만드는 GB10 실측 로그를 corpus로 사용한다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-15" data-tags="priority-3 new new-range">
+            <div class="idea-top"><div><span class="pill p-amber">3순위 · 신규 · 축 D+E 연결</span><h3>World-Model-as-Augmenter (WMA)</h3></div><div class="idea-num">15</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>world model을 예측기가 아니라 증강기로 쓸 때 어떤 rollout 길이·조건화·비트폭이 downstream VLA 성공률을 가장 높이는가?</dd>
+              <dt>왜 지금</dt><dd>RoboDream은 world model로 로봇 데이터를 합성하고 생성 증강의 유효성도 보고됐지만, 이를 탐색 문제로 세운 연구는 없었다.</dd>
+              <dt>평가</dt><dd>생성 품질 대신 LIBERO 성공률 개선량과 합성 1시간당 개선량을 본다.</dd>
+              <dt>관계</dt><dd>정적 이미지 증강기를 다루는 10과 downstream 성능 평가 프로토콜을 공유한다.</dd>
+              <dt>한계</dt><dd>소형 모델의 합성 품질이 낮으면 개선이 0에 가까울 수 있다. 먼저 rollout 10개를 수동 검수해 go/no-go를 정한다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-03" data-tags="priority-1 ready">
+            <div class="idea-top"><div><span class="pill p-green">1순위 · 즉시 가능 · 충돌 낮음</span><h3>Horizon-Aware Quantized World Model Search</h3></div><div class="idea-num">03</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>재구성 오차가 아니라 planning 성공률로 bit allocation을 찾으면 장기 rollout 붕괴를 막는가?</dd>
+              <dt>대상</dt><dd>DINO-WM 재현 또는 Nano World Model, Push-T·PointMaze.</dd>
+              <dt>탐색 공간</dt><dd>encoder/predictor별 4·8·16-bit, group size, planning horizon, CEM samples, temporal augmentation.</dd>
+              <dt>평가</dt><dd>horizon별 성공률, 1-step 재구성오차, GB10 rollout 시간, peak memory의 네 목적.</dd>
+              <dt>차별화</dt><dd>짧은 horizon을 multi-fidelity 축으로 써 후보를 먼저 거른다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-04" data-tags="missing">
+            <div class="idea-top"><div><span class="pill p-grey">원문 미기재</span><h3>제안 04</h3></div><div class="idea-num">04</div></div>
+            <dl class="idea-fields">
+              <dt>제목</dt><dd>원문 미기재</dd>
+              <dt>질문</dt><dd>원문 미기재</dd>
+              <dt>우선순위·상태</dt><dd>원문 미기재</dd>
+              <dt>처리</dt><dd>다른 섹션의 언급만으로 내용을 역추정하지 않고 빈자리로 남긴다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-09" data-tags="priority-1">
+            <div class="idea-top"><div><span class="pill p-blue">1순위 · 신규 · 최고 시의성</span><h3>Drift-Aware VLA Co-Search</h3></div><div class="idea-num">09</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>kinematic drift를 목적함수로 올리면 증강·adapter·비트폭의 최적 조합이 정적 정확도 기준과 달라지는가?</dd>
+              <dt>대상</dt><dd>VLA-0 또는 NORA 3B, LIBERO와 LIBERO-PRO. 원문은 3B를 GB10 반복 탐색의 상한으로 본다.</dd>
+              <dt>탐색 공간</dt><dd>시각 교란·depth 증강 강도, adapter 유형·rank·삽입 위치, action tokenizer·chunk 길이, 모듈별 가중치·활성값 비트.</dd>
+              <dt>평가</dt><dd>성공률, 누적 궤적 drift, 제어 주파수, peak memory. Eva-VLA 프로토콜을 쓴다.</dd>
+              <dt>한계</dt><dd>시뮬레이터 성공률까지만 주장하고 실제 로봇 안전성과 cycle time은 하드웨어 확보 뒤로 미룬다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-01" data-tags="priority-2">
+            <div class="idea-top"><div><span class="pill p-green">2순위 · 가능 · 기여 재정의 필요</span><h3>Augmentation-Induced Rank Inversion</h3></div><div class="idea-num">01</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>증강 정책이 바뀔 때 저비트 Pareto front의 구조 순위가 얼마나 재배열되며, 그 변화는 도메인·비트폭으로 예측 가능한가?</dd>
+              <dt>필수 비교</dt><dd>JAQ, AMQ, QA-LDARTS, DC-QFA를 재현해야 한다.</dd>
+              <dt>탐색 공간</dt><dd>RandAugment·CutMask·semantic mix, NATS-Bench 또는 RegNet blocks, W4/W8·A8/BF16, GB10 실측 latency.</dd>
+              <dt>비용 절감</dt><dd>L-SWAG와 zero-cost proxy로 후보를 줄이고 top-K만 다시 학습하며, NAS-HPO-Bench-II-Plus로 예비실험한다.</dd>
+              <dt>반례 검증</dt><dd>증강·앙상블·NAS 간 간섭을 같은 설정에서 재현한다. 간섭이 나타나도 그 자체가 결과다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-10" data-tags="priority-2">
+            <div class="idea-top"><div><span class="pill p-violet">2순위 · 신규 · 제조 직결</span><h3>Augmentation-Generator Architecture Search</h3></div><div class="idea-num">10</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>증강 정책을 고르는 대신 희소 결함 생성기 자체를 supernet으로 탐색할 수 있는가?</dd>
+              <dt>왜 제조인가</dt><dd>SECOM은 1,567개 중 fail이 104개이고 조명·재질 변화가 크며, 합성 결함 파이프라인이 이미 있다.</dd>
+              <dt>탐색 공간</dt><dd>generator/discriminator cell, 결함 마스크 사전분포, 조명·재질 조건화, support regularization, downstream 검출기 구조.</dd>
+              <dt>평가</dt><dd>생성 품질이 아니라 downstream AU-PRO·image AUROC 개선량과 Real-IAD Variety leave-industry-out 전이를 본다.</dd>
+              <dt>차별화</dt><dd>sonar 2모달에서 RGB+3D 또는 다중 조명으로 옮기고 목적함수를 바꾼다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-02" data-tags="priority-2">
+            <div class="idea-top"><div><span class="pill p-green">2순위 · 가능</span><h3>Modality-Sensitive VLM Co-Search</h3></div><div class="idea-num">02</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>입력 난이도에 따라 visual token 수, layer exit, KV bit-width를 한 공간에서 고르면 고정 정책보다 나은가?</dd>
+              <dt>대상</dt><dd>Qwen2.5-VL 3B/7B 또는 InternVL 소형. 제조에서는 MMAD에서 VisA·Real-IAD로 잇는다.</dd>
+              <dt>비교군</dt><dd>Dynamic-LLaVA, SPEED-Q, CalibQuant, VisionSelector, MODE, Dynabits.</dd>
+              <dt>평가</dt><dd>정확도, prefill/decode latency, J/token, peak memory. GB10 실측을 차별점으로 둔다.</dd>
+              <dt>부수 기여</dt><dd>CalibQuant의 Triton 커널을 GB10에서 재현하는 것 자체가 공개 가치가 있다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-08" data-tags="priority-3 ready">
+            <div class="idea-top"><div><span class="pill p-amber">3순위 · 유지</span><h3>Augmentation-Robust NAS Predictor</h3></div><div class="idea-num">08</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>architecture predictor는 보지 못한 증강과 domain shift에서도 구조 순위를 보존하는가?</dd>
+              <dt>방법</dt><dd>그래프 동형 구조 증강, ONNX universal encoding, augmentation descriptor를 결합한다.</dd>
+              <dt>평가</dt><dd>leave-one-policy/domain/device-out Kendall τ, calibration error, sample efficiency.</dd>
+              <dt>비용</dt><dd>architecture full training이 거의 필요 없어 GB10에서 가장 저렴한 축이다.</dd>
+              <dt>관계</dt><dd>13이 이 질문을 흡수해 두 증강의 교차 실험으로 구체화한다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-11" data-tags="priority-3 new ready">
+            <div class="idea-top"><div><span class="pill p-violet">3순위 · 신규 · 저비용 완주형</span><h3>GB10 Deployment Profile</h3></div><div class="idea-num">11</div></div>
+            <dl class="idea-fields">
+              <dt>질문</dt><dd>공개 실측이 거의 없는 GB10에서 3B–8B VLM·VLA·world model의 정밀도별 비용을 표준화할 수 있는가?</dd>
+              <dt>내용</dt><dd>ARM64 커널 지원 매트릭스, FLOPs와 실제 latency 순위가 어긋나는 지점, 통합 메모리 측정법, seed·전력 로깅 규약.</dd>
+              <dt>비용</dt><dd>새 모델 학습 없이 90일 로드맵의 1–2주 작업을 산출물로 바꾼다.</dd>
+              <dt>가치</dt><dd>후속 제안의 GB10 latency 목적함수와 14의 검색 corpus를 동시에 만든다.</dd>
+              <dt>한계</dt><dd>에너지 계측 방법과 내부 전력계의 한계를 명시해야 한다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-05" data-tags="down">
+            <div class="idea-top"><div><span class="pill p-amber">흡수 권고</span><h3>Searchable PEFT for Foundation Models</h3></div><div class="idea-num">05</div></div>
+            <dl class="idea-fields">
+              <dt>충돌</dt><dd>VLM의 가변 LoRA rank NAS와 여러 LoRA 탐색 연구가 이미 있어 독립 주제가 포화됐다.</dd>
+              <dt>남은 질문</dt><dd>증강 정책에 따라 최적 rank·삽입층이 달라지는지, 양자화와 결합하면 어떤지가 남는다.</dd>
+              <dt>권고</dt><dd>독립 논문이 아니라 01의 ablation으로 흡수하거나 SAM 기반 few-shot 제조 결함 분할 응용으로 전환한다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-06" data-tags="hold">
+            <div class="idea-top"><div><span class="pill p-red">보류 · 장비 확보 조건부</span><h3>Cross-Device Latency Transfer NAS</h3></div><div class="idea-num">06</div></div>
+            <dl class="idea-fields">
+              <dt>충돌</dt><dd>DC-QFA가 device-conditioned 방식으로 기기별 재최적화 비용을 줄이는 주장을 이미 했다.</dd>
+              <dt>막힘</dt><dd>실제 target device 없이는 어떤 재구성으로도 주장을 세울 수 없다.</dd>
+              <dt>착수 조건</dt><dd>Jetson Orin·Thor 또는 Android 기기 한 대 이상과 전력 계측이 필요하다.</dd>
+              <dt>대안</dt><dd>그 전에는 11로 단일 기기 실측 자산을 먼저 쌓는다.</dd>
+            </dl>
+          </article>
+
+          <article class="card full proposal idea" id="idea-07" data-tags="down">
+            <div class="idea-top"><div><span class="pill p-grey">하향 · 도구로 격하</span><h3>LLM-Guided NAS with Anti-Bias Memory</h3></div><div class="idea-num">07</div></div>
+            <dl class="idea-fields">
+              <dt>충돌</dt><dd>2025–26년 LLM-guided NAS 논문이 20편 이상 확인돼 주제로서는 포화됐다.</dd>
+              <dt>권고</dt><dd>독립 논문 대신 01·03의 탐색기 구현 선택지로 쓴다. 외부 API 없이 로컬 8B–32B로 가능한 장점은 남는다.</dd>
+              <dt>주의</dt><dd>이전 판이 언급한 PEL-NAS는 withdrawn 상태이므로 근거로 사용하지 않는다.</dd>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <div class="section-kicker">Dependencies</div>
+        <h2>제안 간 의존 관계</h2>
+        <p>화살표는 아이디어의 유사성을 추정한 것이 아니라 원문이 직접 밝힌 자산·흡수·평가 규약 관계만 표시한다.</p>
+        <figure class="figure">
+          <svg class="dependency" viewBox="0 0 720 410" role="img" aria-labelledby="dep-title dep-desc">
+            <title id="dep-title">연구 제안 네 쌍의 의존 관계</title>
+            <desc id="dep-desc">11의 로그가 14의 검색 corpus가 되고, 08은 13으로 구체화되며, 10과 15는 평가 프로토콜을 공유하고, 05는 01의 ablation으로 흡수 권고된다.</desc>
+            <defs>
+              <marker id="arrow-mint" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--mint)"/></marker>
+              <marker id="arrow-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--amber)"/></marker>
+              <marker id="arrow-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="var(--cyan)"/></marker>
+            </defs>
+            <rect class="node" x="30" y="34" width="225" height="62" rx="12"/><text x="48" y="61"><tspan font-weight="800">11 · GB10 Profile</tspan><tspan x="48" dy="19" fill="var(--muted)">실측 로그 생산</tspan></text>
+            <rect class="node" x="465" y="34" width="225" height="62" rx="12"/><text x="483" y="61"><tspan font-weight="800">14 · RAAS</tspan><tspan x="483" dy="19" fill="var(--muted)">로그를 corpus로 검색</tspan></text>
+            <path class="edge" d="M255 65 H465" marker-end="url(#arrow-mint)"/><text x="360" y="54" text-anchor="middle" fill="var(--mint)">자산 공급</text>
+
+            <rect class="node" x="30" y="128" width="225" height="62" rx="12"/><text x="48" y="155"><tspan font-weight="800">08 · Robust Predictor</tspan><tspan x="48" dy="19" fill="var(--muted)">원래 질문</tspan></text>
+            <rect class="node" x="465" y="128" width="225" height="62" rx="12"/><text x="483" y="155"><tspan font-weight="800">13 · Doubly-Augmented</tspan><tspan x="483" dy="19" fill="var(--muted)">실행 설계로 구체화</tspan></text>
+            <path class="edge absorb" d="M255 159 H465" marker-end="url(#arrow-amber)"/><text x="360" y="148" text-anchor="middle" fill="var(--amber)">흡수·구체화</text>
+
+            <rect class="node" x="30" y="222" width="225" height="62" rx="12"/><text x="48" y="249"><tspan font-weight="800">10 · 정적 이미지 증강기</tspan><tspan x="48" dy="19" fill="var(--muted)">downstream 평가</tspan></text>
+            <rect class="node" x="465" y="222" width="225" height="62" rx="12"/><text x="483" y="249"><tspan font-weight="800">15 · 시간축 증강기</tspan><tspan x="483" dy="19" fill="var(--muted)">코드 재사용</tspan></text>
+            <path class="edge shared" d="M255 253 H465" marker-end="url(#arrow-cyan)"/><text x="360" y="242" text-anchor="middle" fill="var(--cyan)">평가 프로토콜 공유</text>
+
+            <rect class="node" x="30" y="316" width="225" height="62" rx="12"/><text x="48" y="343"><tspan font-weight="800">05 · Searchable PEFT</tspan><tspan x="48" dy="19" fill="var(--muted)">독립 주제 포화</tspan></text>
+            <rect class="node" x="465" y="316" width="225" height="62" rx="12"/><text x="483" y="343"><tspan font-weight="800">01 · Rank Inversion</tspan><tspan x="483" dy="19" fill="var(--muted)">ablation 절</tspan></text>
+            <path class="edge absorb" d="M255 347 H465" marker-end="url(#arrow-amber)"/><text x="360" y="336" text-anchor="middle" fill="var(--amber)">흡수 권고</text>
+          </svg>
+          <figcaption>실선은 자산이나 설계가 한쪽에서 다른 쪽으로 이동함을, 점선은 평가 규약을 공유함을 뜻한다.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>이 페이지가 주장하지 않는 것</h2>
+        <div class="callout bad">
+          <p><b>순위가 성공을 보장하지는 않는다.</b> 제안 12는 ADMM·primal-dual·penalty method로 재검색해야 하고, 제안 15는 rollout 10개 수동 검수 전에는 착수 여부조차 정할 수 없다. 06은 실제 target device 없이는 주장이 성립하지 않으며, 09는 시뮬레이터 성공률을 실제 로봇 안전성으로 확대하지 않는다.</p>
+          <p>또한 04의 제목·상태·내용은 원문에 없으므로 이 페이지가 보완하거나 추정하지 않았다.</p>
+        </div>
+      </section>
+
+      <section class="next-reading">
+        <h2>다음 읽을 곳</h2>
+        <div class="grid">
+          <a class="card wide" href="09-domains.html"><h3>적합 도메인</h3><p class="small">각 방법이 어느 현장 문제와 맞는지 이어서 본다.</p></a>
+          <a class="card wide" href="10-manufacturing.html"><h3>제조 데이터</h3><p class="small">추천 제안을 실제 공개 데이터 실험으로 내린다.</p></a>
+          <a class="card wide" href="11-feasibility.html"><h3>실행 가능성</h3><p class="small">현재 장비에서 가능한 범위와 병목을 확인한다.</p></a>
+        </div>
+      </section>
+
+      <nav class="page-nav" aria-label="페이지 이동">
+        <a href="07-semantics.html"><small>← 이전 글</small><span>augment 재해석</span></a>
+        <a href="09-domains.html"><small>다음 글 →</small><span>적합 도메인</span></a>
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="목차">
+      <details open>
+        <summary>이 페이지 목차</summary>
+        <ol></ol>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner wrap">
+      <p class="foot">출처: <a href="../full.html#ideas">full.html의 연구 제안 섹션</a></p>
+      <nav class="footer-nav" aria-label="보조 내비게이션"><a href="../index.html">허브</a><a href="../full.html">전체 보기</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+      const points = [...document.querySelectorAll(".scatter-point")];
+      const title = document.querySelector("[data-scatter-title]");
+      const summary = document.querySelector("[data-scatter-summary]");
+      const showPoint = (point) => {
+        points.forEach((item) => item.classList.toggle("is-active", item === point));
+        title.textContent = point.dataset.title;
+        summary.textContent = point.dataset.summary;
+      };
+      const openPoint = (point) => document.getElementById(point.dataset.target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      points.forEach((point) => {
+        point.addEventListener("mouseenter", () => showPoint(point));
+        point.addEventListener("focus", () => showPoint(point));
+        point.addEventListener("click", () => openPoint(point));
+        point.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openPoint(point);
+          }
+        });
+      });
+
+      const buttons = [...document.querySelectorAll("[data-filter]")];
+      const cards = [...document.querySelectorAll("[data-proposals] .proposal")];
+      buttons.forEach((button) => button.addEventListener("click", () => {
+        const filter = button.dataset.filter;
+        buttons.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        cards.forEach((card) => {
+          card.hidden = filter !== "all" && !card.dataset.tags.split(" ").includes(filter);
+        });
+      }));
+    })();
+  </script>
+</body>
+</html>

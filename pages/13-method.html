@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>조사 방법과 한계 — Augmentation × NAS</title>
+  <meta name="description" content="문헌과 서지를 확인한 API, 실패한 조회, 대체 경로, 검색 커버리지와 augment 재해석 절차의 한계를 공개한다.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
+  <style>
+    .signal-table { padding: 0; overflow: hidden; }
+    .signal-table table { min-width: 760px; }
+    .signal-table td:first-child { width: 22%; color: var(--text); font-weight: 750; }
+    .signal-table td:nth-child(2) { width: 20%; }
+    .signal-table tr.signal-ok { background: rgba(105, 231, 179, .055); }
+    .signal-table tr.signal-warn { background: rgba(255, 201, 107, .065); }
+    .signal-table tr.signal-bad { background: rgba(255, 129, 124, .075); }
+    .signal-table details > summary {
+      cursor: pointer; color: var(--soft-text); font-weight: 700; list-style: none;
+    }
+    .signal-table details > summary::-webkit-details-marker { display: none; }
+    .signal-table details > summary::after {
+      margin-left: .5rem; color: var(--muted); content: "＋ 상세"; font-size: .7rem;
+    }
+    .signal-table details[open] > summary::after { content: "－ 닫기"; }
+    .signal-detail { display: grid; grid-template-columns: 7rem 1fr; gap: .35rem .7rem; margin-top: .75rem; font-size: .78rem; }
+    .signal-detail dt { color: var(--mint); font-weight: 750; }
+    .signal-detail dd { margin: 0; }
+    .coverage-svg text, .flow-svg text { fill: var(--text); font: 600 14px system-ui, sans-serif; }
+    .coverage-svg .sub, .flow-svg .sub { fill: var(--muted); font-size: 12px; font-weight: 500; }
+    .coverage-svg .checked { fill: rgba(105, 231, 179, .12); stroke: var(--mint); stroke-width: 2; }
+    .coverage-svg .missed { fill: rgba(255, 129, 124, .17); stroke: var(--red); stroke-width: 3; }
+    .coverage-svg .warning { fill: var(--red); font-size: 16px; font-weight: 800; }
+    .flow-svg .step { fill: var(--panel2); stroke: var(--line); stroke-width: 2; }
+    .flow-svg .weak { fill: rgba(255, 201, 107, .08); stroke: var(--amber); stroke-width: 1.5; stroke-dasharray: 5 4; }
+    .flow-svg .arrow { fill: none; stroke: var(--mint); stroke-width: 2; }
+    .limit-list { margin: .65rem 0 0; padding-left: 1.2rem; }
+    .limit-list li + li { margin-top: .65rem; }
+    @media (max-width: 700px) {
+      .signal-detail { grid-template-columns: 1fr; }
+      .signal-detail dd { margin-bottom: .45rem; }
+      .coverage-svg text, .flow-svg text { font-size: 11px; }
+      .coverage-svg .sub, .flow-svg .sub { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner wrap">
+      <a class="site-title" href="../index.html">Augmentation × NAS Research Radar</a>
+      <div class="site-header__actions">
+        <nav class="global-nav" aria-label="전역 내비게이션"><a href="../index.html">허브</a><a href="../full.html">전체 보기</a></nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span><span class="theme-toggle__label">테마</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="crumb wrap" aria-label="현재 위치">
+    <a href="../index.html">허브</a><span aria-current="page">조사 방법과 한계</span>
+  </nav>
+
+  <main class="layout wrap">
+    <article>
+      <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Method &amp; limitations · 13</div>
+      <h1>무엇으로 확인했고, <em>무엇을 못 했나</em></h1>
+      <p class="lead">이 문서는 OpenAlex를 주력 검색 엔진으로 쓰고 Crossref·Elsevier·인증된 OpenReview로 서지와 venue를 교차 확인했다.
+        반면 Semantic Scholar·IEEE Xplore·Springer Nature는 인증 오류로 실패했고 arXiv API도 timeout과 429로 직접 조회하지 못했다.
+        실패는 대체 경로로 일부 보완했지만, 영어 검색과 색인 범위 밖의 문헌까지 확인했다는 뜻은 아니다.</p>
+
+      <section>
+        <h2>왜 이게 중요한가</h2>
+        <p>검색 결과는 검색 도구가 볼 수 있는 범위보다 넓을 수 없다. API(Application Programming Interface — 서비스의 데이터를
+          정해진 방식으로 조회하는 창구)가 실패했을 때 대체 경로를 밝히지 않으면 “확인”의 의미가 흐려진다.
+          이 페이지는 성공한 서비스뿐 아니라 실패 코드와 얻지 못한 정보도 함께 공개한다. 따라서 독자는 실존·서지 확인과
+          논문의 주장 재현을 구분해서 읽을 수 있다.</p>
+      </section>
+
+      <section>
+        <div class="section-kicker">API traffic lights</div>
+        <h2>API 상태 신호등</h2>
+        <p class="section-intro">초록은 정상 사용, 노랑은 제한 또는 우회, 빨강은 직접 조회 실패다.
+          각 행을 클릭하면 무엇에 썼는지, 왜 실패했는지, 무엇으로 대체했는지가 펼쳐진다.</p>
+        <div class="card full scroll signal-table">
+          <table>
+            <thead><tr><th>서비스</th><th>상태</th><th>용도 / 실제 사용</th></tr></thead>
+            <tbody>
+              <tr class="signal-warn">
+                <td>OpenAlex</td><td><span class="pill p-green">정상</span> <span class="pill p-amber">일일 예산 소진</span></td>
+                <td><details><summary>주력 검색 엔진</summary><dl class="signal-detail">
+                  <dt>무엇에 썼나</dt><dd>5개 주제군 × 다수 질의 후보 수집, arXiv DOI로 v1 인용 13건 실존 검증, abstract_inverted_index 복원.</dd>
+                  <dt>왜 막혔나</dt><dd>조사 후반 무료 일일 예산 소진.</dd>
+                  <dt>무엇으로 대체했나</dt><dd>마지막 식별자 확인은 Crossref로 대체. OPENALEX_API_KEY가 별도 예산으로 동작함을 확인했으므로 다음 조사에서는 처음부터 키 사용 권장.</dd>
+                </dl></details></td>
+              </tr>
+              <tr class="signal-ok">
+                <td>Crossref</td><td><span class="pill p-green">정상</span></td>
+                <td><details><summary>학회·저널 서지 교차검증</summary><dl class="signal-detail">
+                  <dt>무엇에 썼나</dt><dd>IJCNN/CVPR/ICCV/GECCO/CEC/ICASSP 등 proceedings 보완.</dd>
+                  <dt>왜 막혔나</dt><dd>원문에 실패 기록 없음.</dd>
+                  <dt>무엇으로 대체했나</dt><dd>대체 불필요.</dd>
+                </dl></details></td>
+              </tr>
+              <tr class="signal-ok">
+                <td>Elsevier</td><td><span class="pill p-green">정상</span></td>
+                <td><details><summary>기관 구독으로 초록·서지 취득</summary><dl class="signal-detail">
+                  <dt>무엇에 썼나</dt><dd>Ocean Engineering·Applied Soft Computing·Computers &amp; Industrial Engineering 3편의 전체 초록과 저자·권호 직접 취득.</dd>
+                  <dt>왜 막혔나</dt><dd>원문에 실패 기록 없음.</dd>
+                  <dt>무엇으로 대체했나</dt><dd>다른 API에서 비어 있던 초록을 Elsevier로 보완.</dd>
+                </dl></details></td>
+              </tr>
+              <tr class="signal-ok">
+                <td>OpenReview</td><td><span class="pill p-green">정상(인증)</span></td>
+                <td><details><summary>forum과 venue 확인</summary><dl class="signal-detail">
+                  <dt>무엇에 썼나</dt><dd>v1의 7개 forum ID 전수 확인, invitation 경로로 AutoML 2025 / ICLR 2025·2026 / ICML 2025 / NeurIPS 2025 venue 검증.</dd>
+                  <dt>왜 막혔나</dt><dd>비인증 조회는 403.</dd>
+                  <dt>무엇으로 대체했나</dt><dd><code>/login</code>으로 토큰을 발급받아 인증 조회.</dd>
+                </dl></details></td>
+              </tr>
+              <tr class="signal-bad">
+                <td>Semantic Scholar</td><td><span class="pill p-red">실패 403</span></td>
+                <td><details><summary>인용수 기반 영향력 순위 미확보</summary><dl class="signal-detail">
+                  <dt>무엇에 썼나</dt><dd>인용수 기반 영향력 순위 시도.</dd>
+                  <dt>왜 실패했나</dt><dd>제공된 키가 <code>Forbidden</code>, 무키 호출은 429. 키 재발급 필요.</dd>
+                  <dt>무엇으로 대체했나</dt><dd>OpenAlex의 cited_by_count.</dd>
+                </dl></details></td>
+              </tr>
+              <tr class="signal-bad">
+                <td>IEEE Xplore</td><td><span class="pill p-red">실패 403</span></td>
+                <td><details><summary>IEEE 초록 원문 미확보</summary><dl class="signal-detail">
+                  <dt>무엇에 썼나</dt><dd>Langvision‑LoRA‑NAS, PASTA 등 IEEE 논문 확인 시도.</dd>
+                  <dt>왜 실패했나</dt><dd><code>Developer Inactive</code>.</dd>
+                  <dt>무엇으로 대체했나</dt><dd>Crossref·OpenAlex 메타데이터로만 확인. 초록 원문은 확보하지 못함.</dd>
+                </dl></details></td>
+              </tr>
+              <tr class="signal-bad">
+                <td>Springer Nature</td><td><span class="pill p-red">실패 401</span></td>
+                <td><details><summary>Springer 직접 조회 실패</summary><dl class="signal-detail">
+                  <dt>무엇에 썼나</dt><dd>Springer 계열 서지 확인 시도.</dd>
+                  <dt>왜 실패했나</dt><dd><code>API key is invalid</code>.</dd>
+                  <dt>무엇으로 대체했나</dt><dd>Crossref 메타데이터.</dd>
+                </dl></details></td>
+              </tr>
+              <tr class="signal-warn">
+                <td>arXiv API</td><td><span class="pill p-amber">부분 실패</span></td>
+                <td><details><summary>직접 조회 불가, DOI 경로로 우회</summary><dl class="signal-detail">
+                  <dt>무엇에 썼나</dt><dd>arXiv 항목 직접 조회 시도.</dd>
+                  <dt>왜 실패했나</dt><dd>반복 timeout·429 rate limit.</dd>
+                  <dt>무엇으로 대체했나</dt><dd>OpenAlex의 arXiv DOI 경로로 우회해 검증 완료.</dd>
+                </dl></details></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="foot">원문의 <code>.env</code> 7개 서비스에 arXiv API를 더해 표시했다. 비밀값은 문서와 로그 어디에도 기록하지 않았다.</p>
+      </section>
+
+      <section>
+        <div class="section-kicker">Coverage</div>
+        <h2>조사 커버리지</h2>
+        <p class="section-intro">확인한 영역과 닿지 못한 영역은 겹치는 원이 아니다. 색인과 영어 표면형을 통과한 문헌을 여러 API로 확인했지만,
+          빨간 영역은 이번 절차가 구조적으로 놓칠 수 있는 범위다.</p>
+        <figure class="figure">
+          <svg class="coverage-svg" viewBox="0 0 860 500" role="img" aria-labelledby="coverage-title coverage-desc">
+            <title id="coverage-title">확인한 영역과 닿지 못한 영역의 조사 커버리지</title>
+            <desc id="coverage-desc">왼쪽 민트색 집합은 영어 제목과 초록 및 색인된 서지를 확인한 영역이고, 오른쪽 더 큰 빨간 집합은 비공개 산업 데이터셋, 한국어와 중국어 저널, 기준일 직전 며칠의 arXiv, 색인되지 않은 워크숍 논문을 담는다.</desc>
+            <ellipse class="checked" cx="300" cy="250" rx="245" ry="190"/>
+            <ellipse class="missed" cx="615" cy="250" rx="205" ry="218"/>
+            <text x="165" y="105">확인한 영역</text>
+            <text class="sub" x="135" y="145">영어 제목·초록 기반</text>
+            <text class="sub" x="120" y="178">5개 주제군 × 약 40개 질의</text>
+            <text class="sub" x="105" y="211">OpenAlex 후보와 인용수</text>
+            <text class="sub" x="100" y="244">Crossref·Elsevier·OpenReview 교차검증</text>
+            <text class="sub" x="125" y="277">DOI·forum·venue 확인</text>
+            <text class="warning" x="560" y="82">닿지 못한 영역</text>
+            <text x="515" y="145">비공개 산업 데이터셋</text>
+            <text x="515" y="205">한국어·중국어 저널</text>
+            <text x="500" y="265">기준일 직전 며칠의 arXiv</text>
+            <text x="495" y="325">색인되지 않은 워크숍 논문</text>
+            <text class="sub" x="500" y="385">누락 가능성을 성공 조회가 없애지 않는다</text>
+            <path d="M453 90 L475 70 L497 90" fill="none" stroke="var(--red)" stroke-width="4"/>
+          </svg>
+          <figcaption>“0건”은 부재의 증명이 아니다. 같은 아이디어가 다른 이름으로 존재하거나 OpenAlex에 색인되지 않았다면 이 조사에 잡히지 않는다.</figcaption>
+        </figure>
+        <div class="callout warn">
+          축 D(VLA, Vision-Language-Action — 시각·언어 입력을 행동으로 잇는 모델의 양자화)는 2026년 상반기에만 최소 4편이 등장한 초고속 변화 구역이다.
+          제안 09를 착수한다면 주간 arXiv 모니터링을 연구 계획에 포함해야 한다.
+        </div>
+      </section>
+
+      <section>
+        <div class="section-kicker">Augment reinterpretation</div>
+        <h2><code>augment</code> 재해석 절의 조사 절차</h2>
+        <p class="section-intro">단어를 먼저 열 가지 뜻으로 나눈 뒤 질의와 서지 확인으로 좁혀 갔다.
+          각 단계 아래의 점선 상자는 그 단계에서 생기는 약점을 표시한다.</p>
+        <p class="small">ADMM(Alternating Direction Method of Multipliers)은 제약 문제를 나누어 번갈아 푸는 최적화 방법이고,
+          augmented Lagrangian은 제약 위반을 목적함수에 벌점과 승수로 더하는 방식이다.</p>
+        <figure class="figure">
+          <svg class="flow-svg" viewBox="0 0 980 610" role="img" aria-labelledby="flow-title flow-desc">
+            <title id="flow-title">augment 재해석 절을 만든 다섯 단계</title>
+            <desc id="flow-desc">뜻을 열 갈래로 나누고, 42개 영어 구문 질의를 수행하고, 건수와 상위 6건을 수집하고, 대표 20건 DOI를 20건 모두 재확인하고, 상위 결과를 읽어 상태를 판정했다. 각 단계에는 약점이 붙어 있다.</desc>
+            <defs>
+              <marker id="flow-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="var(--mint)"/>
+              </marker>
+            </defs>
+            <path class="arrow" d="M180 110 H220" marker-end="url(#flow-arrow)"/>
+            <path class="arrow" d="M370 110 H410" marker-end="url(#flow-arrow)"/>
+            <path class="arrow" d="M560 110 H600" marker-end="url(#flow-arrow)"/>
+            <path class="arrow" d="M750 110 H790" marker-end="url(#flow-arrow)"/>
+            <g><rect class="step" x="20" y="55" width="160" height="110" rx="14"/><text x="100" y="92" text-anchor="middle">① 뜻을 열 갈래로</text><text class="sub" x="100" y="120" text-anchor="middle">augment의 대상을</text><text class="sub" x="100" y="140" text-anchor="middle">먼저 분리</text>
+              <rect class="weak" x="20" y="195" width="160" height="105" rx="12"/><text class="sub" x="100" y="225" text-anchor="middle">약점</text><text class="sub" x="100" y="252" text-anchor="middle">갈래를 나누는 판단이</text><text class="sub" x="100" y="272" text-anchor="middle">연구자에게 의존</text></g>
+            <g><rect class="step" x="220" y="55" width="150" height="110" rx="14"/><text x="295" y="92" text-anchor="middle">② 42개 질의</text><text class="sub" x="295" y="120" text-anchor="middle">OpenAlex</text><text class="sub" x="295" y="140" text-anchor="middle">title_and_abstract.search</text>
+              <rect class="weak" x="220" y="195" width="150" height="105" rx="12"/><text class="sub" x="295" y="225" text-anchor="middle">약점</text><text class="sub" x="295" y="252" text-anchor="middle">영어 표면형과</text><text class="sub" x="295" y="272" text-anchor="middle">색인 범위에 의존</text></g>
+            <g><rect class="step" x="410" y="55" width="150" height="110" rx="14"/><text x="485" y="92" text-anchor="middle">③ 건수·상위 6건</text><text class="sub" x="485" y="120" text-anchor="middle">제목·연도·venue</text><text class="sub" x="485" y="140" text-anchor="middle">·인용수 수집</text>
+              <rect class="weak" x="410" y="195" width="150" height="105" rx="12"/><text class="sub" x="485" y="225" text-anchor="middle">약점</text><text class="sub" x="485" y="252" text-anchor="middle">상위 6건만 읽으므로</text><text class="sub" x="485" y="272" text-anchor="middle">전수 조사가 아님</text></g>
+            <g><rect class="step" x="600" y="55" width="150" height="110" rx="14"/><text x="675" y="92" text-anchor="middle">④ 대표 20건</text><text class="sub" x="675" y="120" text-anchor="middle">DOI 재조회</text><text class="sub" x="675" y="140" text-anchor="middle">20/20 확인</text>
+              <rect class="weak" x="600" y="195" width="150" height="105" rx="12"/><text class="sub" x="675" y="225" text-anchor="middle">약점</text><text class="sub" x="675" y="252" text-anchor="middle">대표 문헌만</text><text class="sub" x="675" y="272" text-anchor="middle">서지를 확정</text></g>
+            <g><rect class="step" x="790" y="55" width="170" height="110" rx="14"/><text x="875" y="92" text-anchor="middle">⑤ 결합 상태 판정</text><text class="sub" x="875" y="120" text-anchor="middle">상위 결과를 읽고</text><text class="sub" x="875" y="140" text-anchor="middle">해석별 상태 판단</text>
+              <rect class="weak" x="790" y="195" width="170" height="105" rx="12"/><text class="sub" x="875" y="225" text-anchor="middle">약점</text><text class="sub" x="875" y="252" text-anchor="middle">정성 판정이며</text><text class="sub" x="875" y="272" text-anchor="middle">부재의 증명이 아님</text></g>
+            <rect class="weak" x="105" y="360" width="770" height="190" rx="16"/>
+            <text x="490" y="400" text-anchor="middle">표면형 검색이 놓친 실제 사례</text>
+            <text class="sub" x="490" y="440" text-anchor="middle">“augmented Lagrangian” + compression → 0건</text>
+            <text class="sub" x="490" y="475" text-anchor="middle">같은 방법은 ADMM이라는 이름으로 165회 인용 논문이 존재</text>
+            <text class="sub" x="490" y="510" text-anchor="middle">제안 12·14 착수 전: 동의어 사전을 만들고 재검색해야 함</text>
+          </svg>
+          <figcaption>ADMM은 augmented Lagrangian과 연결되지만, 영어 구문 하나만으로는 같은 계열을 찾지 못했다.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>이 페이지가 주장하지 않는 것</h2>
+        <div class="callout bad">
+          <b>이 리포트가 주장하지 않는 것.</b>
+          <ol class="limit-list">
+            <li>논문 수치는 모두 <b>각 저자의 보고값</b>이며 재현하지 않았다.</li>
+            <li>“v2 신규” 항목 중 preprint(특히 SSRN·Research Square)는 peer review를 통과하지 않았으므로 증거 강도가 낮다 —
+              Architecture-Dependent Precision Robustness와 When More Data Hurts가 여기 해당하며 <b>보조 인용으로만</b> 써야 한다.</li>
+            <li>일부 신규 항목은 제목·연도·venue만 확인하고 초록을 얻지 못했다(IEEE·Springer 키 실패 영향).</li>
+            <li>로컬 실행 가능성은 실측 하드웨어 + 공개 요구사항에 근거한 <b>공학적 추정</b>이며, 실제 throughput은 구현과 커널에 따라 달라진다.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section>
+        <h2>다음 읽을 곳</h2>
+        <ul>
+          <li><a href="14-sources.html">출처</a> — 확인된 서지와 원문 링크를 직접 점검한다.</li>
+          <li><a href="11-feasibility.html">실행 가능성</a> — 공학적 추정의 적용 범위를 확인한다.</li>
+          <li><a href="05-literature.html">문헌 지도</a> — 이 방법으로 분류한 경쟁 지형을 읽는다.</li>
+        </ul>
+      </section>
+
+      <nav class="page-nav" aria-label="페이지 이동">
+        <a href="12-roadmap.html"><small>← 이전 글</small><span>90일 로드맵</span></a>
+        <a href="14-sources.html"><small>다음 글 →</small><span>출처</span></a>
+      </nav>
+    </article>
+    <aside class="toc" aria-label="이 페이지 목차"><details open><summary>이 페이지 목차</summary><ol></ol></details></aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner wrap"><span>Augmentation × NAS Research Radar</span>
+      <nav class="footer-nav" aria-label="푸터 내비게이션"><a href="../index.html">허브</a><a href="../full.html">전체 보기</a></nav>
+    </div>
+  </footer>
+  <script>
+    (() => {
+      document.querySelectorAll(".signal-table tbody tr").forEach((row) => {
+        const details = row.querySelector("details");
+        if (!details) return;
+        row.tabIndex = 0;
+        row.setAttribute("aria-expanded", String(details.open));
+        const toggle = () => { details.open = !details.open; };
+        row.addEventListener("click", (event) => {
+          if (event.target.closest("a, summary")) return;
+          toggle();
+        });
+        row.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggle();
+          }
+        });
+        details.addEventListener("toggle", () => row.setAttribute("aria-expanded", String(details.open)));
+      });
+    })();
+  </script>
+</body>
+</html>

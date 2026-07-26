@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>출처 — Augmentation × NAS</title>
+  <meta name="description" content="리포트의 검증 문헌, 데이터셋, 도구와 장비 문서를 검색·분류하고 원문 링크로 직접 확인한다.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
+  <style>
+    .source-tools {
+      display: grid; gap: 1rem; margin: 1.5rem 0; padding: 1rem;
+      border: 1px solid var(--line); border-radius: 14px; background: var(--panel);
+    }
+    .source-search {
+      width: 100%; padding: .8rem 1rem; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--code-bg); color: var(--text);
+    }
+    .filter-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .filter-button {
+      padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 999px;
+      background: var(--panel2); color: var(--muted); cursor: pointer; font-size: .78rem;
+    }
+    .filter-button:hover, .filter-button[aria-pressed="true"] { border-color: var(--mint); color: var(--text); }
+    .result-count { margin: 0; color: var(--soft-text); font-size: .84rem; }
+    .source-list { columns: 1; }
+    .source-list .ref {
+      position: relative; margin-bottom: 0; padding: 1rem 0 1rem 1rem;
+      border-left: 2px solid transparent;
+    }
+    .source-list .ref:hover { border-left-color: var(--mint); background: rgba(105, 231, 179, .035); }
+    .source-list .ref[hidden] { display: none; }
+    .source-group {
+      margin: 1.5rem 0 .25rem; padding: .65rem .8rem; border: 1px solid var(--line);
+      border-radius: 9px; background: var(--panel2); color: var(--mint); font-weight: 750;
+    }
+    .year-svg text { fill: var(--text); font: 600 13px system-ui, sans-serif; }
+    .year-svg .count { fill: var(--muted); font-weight: 500; }
+    .year-svg .axis { stroke: var(--line); }
+    .year-svg .bar { fill: var(--mint); opacity: .78; }
+    .year-svg .bar.latest { fill: var(--cyan); }
+    .empty-state { padding: 1rem; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner wrap">
+      <a class="site-title" href="../index.html">Augmentation × NAS Research Radar</a>
+      <div class="site-header__actions">
+        <nav class="global-nav" aria-label="전역 내비게이션"><a href="../index.html">허브</a><a href="../full.html">전체 보기</a></nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span><span class="theme-toggle__label">테마</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="crumb wrap" aria-label="현재 위치">
+    <a href="../index.html">허브</a><span aria-current="page">출처</span>
+  </nav>
+
+  <main class="layout wrap">
+    <article>
+      <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Evidence &amp; sources · 14</div>
+      <h1>근거를 직접 확인하려면 <em>어디로 가나</em></h1>
+      <p class="lead">이 페이지는 리포트에 사용한 문헌·데이터셋·도구·장비 문서를 한곳에 모아 DOI, arXiv,
+        OpenReview, 공식 저장소와 문서로 바로 확인하게 한다. 제목이나 저자를 검색하거나 검증 상태와 자료 유형으로 좁힐 수 있으며,
+        원문에 적힌 서지 정보와 링크는 생략하지 않았다.</p>
+
+      <section>
+        <h2>왜 이게 중요한가</h2>
+        <p>요약은 근거를 대신하지 않는다. 같은 제목이라도 preprint(학술지나 학회 심사 전 공개본)인지, 정식 venue(논문이 발표된 학회·저널)인지,
+          데이터셋이나 도구인지에 따라 독자가 확인해야 할 지점이 다르다. DOI(Digital Object Identifier, 논문을 지속적으로 식별하는 주소)와
+          공식 링크를 나란히 두면 실존·서지 확인에서 주장 내용의 검토로 바로 넘어갈 수 있다.</p>
+        <div class="callout info"><b>[검증]</b>은 실존과 서지가 확인됐다는 뜻이며, 주장의 옳음을 보증하지 않는다.</div>
+      </section>
+
+      <section>
+        <div class="section-kicker">Year distribution</div>
+        <h2>연도별 분포</h2>
+        <p class="section-intro">각 참고문헌 항목의 본문에서 처음 명시된 연도를 한 번만 세었다. 연도가 적히지 않은 항목은 제외했다.</p>
+        <figure class="figure">
+          <svg class="year-svg" viewBox="0 0 780 405" role="img" aria-labelledby="year-title year-desc">
+            <title id="year-title">참고문헌의 연도별 분포</title>
+            <desc id="year-desc">2018년 1건, 2019년 1건, 2020년 1건, 2021년 2건, 2023년 4건, 2024년 6건, 2025년 31건, 2026년 32건이다.</desc>
+            <line class="axis" x1="95" y1="20" x2="95" y2="380"/>
+            <g><text x="75" y="52" text-anchor="end">2018</text><rect class="bar" x="95" y="34" width="14" height="24" rx="4"/><text class="count" x="119" y="52">1</text></g>
+            <g><text x="75" y="96" text-anchor="end">2019</text><rect class="bar" x="95" y="78" width="14" height="24" rx="4"/><text class="count" x="119" y="96">1</text></g>
+            <g><text x="75" y="140" text-anchor="end">2020</text><rect class="bar" x="95" y="122" width="14" height="24" rx="4"/><text class="count" x="119" y="140">1</text></g>
+            <g><text x="75" y="184" text-anchor="end">2021</text><rect class="bar" x="95" y="166" width="28" height="24" rx="4"/><text class="count" x="133" y="184">2</text></g>
+            <g><text x="75" y="228" text-anchor="end">2023</text><rect class="bar" x="95" y="210" width="56" height="24" rx="4"/><text class="count" x="161" y="228">4</text></g>
+            <g><text x="75" y="272" text-anchor="end">2024</text><rect class="bar" x="95" y="254" width="84" height="24" rx="4"/><text class="count" x="189" y="272">6</text></g>
+            <g><text x="75" y="316" text-anchor="end">2025</text><rect class="bar latest" x="95" y="298" width="434" height="24" rx="4"/><text class="count" x="539" y="316">31</text></g>
+            <g><text x="75" y="360" text-anchor="end">2026</text><rect class="bar latest" x="95" y="342" width="448" height="24" rx="4"/><text class="count" x="553" y="360">32</text></g>
+          </svg>
+          <figcaption>총 89개 참고문헌 단락 중 연도가 명시된 78개를 직접 셌다. 연도 미기재 항목은 제외했고, 한 항목에 연도가 둘 이상이면 본문에서 처음 나온 연도를 사용했다.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <div class="section-kicker">Searchable bibliography</div>
+        <h2>검색·필터 가능한 문헌 목록</h2>
+        <p class="section-intro">검색은 입력과 동시에 적용된다. 분류 버튼은 원문에 붙은 <code>[검증]</code> 표시,
+          명시적인 preprint 표기, 데이터셋·도구, augment 재해석에서 추가한 첫 20건을 기준으로 한다.</p>
+        <div class="source-tools" role="search">
+          <label for="source-search"><b>제목·저자 검색</b></label>
+          <input class="source-search" id="source-search" type="search" autocomplete="off" placeholder="예: CalibQuant, Chen, world model">
+          <div class="filter-row" aria-label="문헌 분류">
+            <button class="filter-button" type="button" data-filter="all" aria-pressed="true">전체</button>
+            <button class="filter-button" type="button" data-filter="verified" aria-pressed="false">[검증]만</button>
+            <button class="filter-button" type="button" data-filter="preprint" aria-pressed="false">preprint</button>
+            <button class="filter-button" type="button" data-filter="resource" aria-pressed="false">데이터셋·도구</button>
+            <button class="filter-button" type="button" data-filter="augment" aria-pressed="false">augment 추가 20건</button>
+          </div>
+          <p class="result-count" aria-live="polite"><b data-result-count>89</b>개 결과</p>
+        </div>
+
+        <div class="refs source-list" data-source-list>
+          <div class="source-group">augment 재해석 절에서 새로 검증한 문헌 (20건 · DOI 재조회 20/20 확인)</div>
+          <p class="ref" data-source data-augment><b>[검증] Homogeneous Architecture Augmentation for Neural Predictor.</b> Liu, Tang, Sun.
+            <b>ICCV 2021</b> · 인용 36. <a href="https://doi.org/10.1109/iccv48922.2021.01203">DOI</a></p>
+          <p class="ref" data-source data-augment><b>[검증] Architecture Augmentation for Performance Predictor via Graph Isomorphism.</b> Xie, Sun, Liu.
+            <b>IEEE Trans. Cybernetics</b>, 2023-04-27 · 인용 19. <a href="https://doi.org/10.1109/tcyb.2023.3267109">DOI</a></p>
+          <p class="ref" data-source data-augment><b>[검증] PINAT: A Permutation INvariance Augmented Transformer for NAS Predictor.</b> Lu, Hu, Wang.
+            <b>AAAI 2023</b> · 인용 17. <a href="https://doi.org/10.1609/aaai.v37i7.26076">DOI</a></p>
+          <p class="ref" data-source data-augment><b>[검증] Homogeneous Architecture Augmentation and Confidence Prediction for Evolutionary NAS.</b>
+            Jiang, Xue, Neri. <b>IEEE CEC 2025</b>, 2025-06-08. <a href="https://doi.org/10.1109/cec65147.2025.11043091">DOI</a></p>
+          <p class="ref" data-source data-augment><b>[검증] Data-Augmented Curriculum Graph NAS under Distribution Shifts.</b> Yao, Wang, Qin.
+            <b>AAAI 2024</b> · 인용 15. <a href="https://doi.org/10.1609/aaai.v38i15.29580">DOI</a></p>
+          <p class="ref" data-source data-augment><b>[검증] ADMM‑NN.</b> Ren, Zhang, Ye et al. <b>ASPLOS 2019</b> · 인용 165.
+            <b>제약 증강(augmented Lagrangian) 계열의 대표 압축 연구.</b>
+            <a href="https://doi.org/10.1145/3297858.3304076">DOI</a></p>
+          <p class="ref" data-source data-augment><b>[검증] A Unified Framework of DNN Weight Pruning and Weight Clustering/Quantization Using ADMM.</b>
+            Ye, Zhang, Zhang. 2018-11-05 · 인용 43. <a href="https://doi.org/10.48550/arxiv.1811.01907">arXiv</a></p>
+          <p class="ref" data-source data-augment><b>[검증] Non-Structured DNN Weight Pruning — Is It Beneficial in Any Platform?</b> Ma, Lin, Ye.
+            <b>IEEE TNNLS</b>, 2021-03-18 · 인용 96. <a href="https://doi.org/10.1109/tnnls.2021.3063265">DOI</a></p>
+          <p class="ref" data-source data-augment data-preprint><b>[검증] RAISE: RAG Design as an Architecture Search Problem.</b> Chen, Liu, Xie.
+            2026-05-28 · <b>preprint · 무인용</b>. <a href="https://doi.org/10.48550/arxiv.2605.30029">arXiv</a></p>
+          <p class="ref" data-source data-augment data-preprint><b>[검증] RAGSmith: Optimal Composition of Retrieval-Augmented Generation Methods.</b>
+            2025-11-03 · <b>preprint</b>. <a href="https://doi.org/10.48550/arxiv.2511.01386">arXiv</a></p>
+          <p class="ref" data-source data-augment data-preprint><b>[검증] Beyond Model Base Retrieval: Weaving Knowledge to Master Fine-grained Neural Network Design.</b>
+            Wang, Liu, Di. 2025-07-21 · <b>preprint</b>. <a href="https://doi.org/10.48550/arxiv.2507.15336">arXiv</a></p>
+          <p class="ref" data-source data-augment><b>[검증] Grounding Robot Generalization in Training Data via Retrieval-Augmented VLMs.</b>
+            Gao, Sadigh, Huang. 2026-03-12. <a href="https://doi.org/10.48550/arxiv.2603.11426">arXiv</a></p>
+          <p class="ref" data-source data-augment><b>[검증] Semantically Controllable Augmentations for Generalizable Robot Learning.</b>
+            Chen, Mandi, Bharadhwaj. <b>Int'l Journal of Robotics Research</b>, 2024-11.
+            <a href="https://doi.org/10.1177/02783649241273686">DOI</a></p>
+          <p class="ref" data-source data-augment><b>[검증] GenAug: Retargeting behaviors to unseen situations via Generative Augmentation.</b>
+            Chen, Kiami, Gupta. 2023-02-13. <a href="https://doi.org/10.48550/arxiv.2302.06671">arXiv</a></p>
+          <p class="ref" data-source data-augment><b>[검증] RoboAug: One Annotation to Hundreds of Scenes via Region-Contrastive Data Augmentation.</b>
+            2026-02-15. <a href="https://doi.org/10.48550/arxiv.2602.14032">arXiv</a></p>
+          <p class="ref" data-source data-augment><b>[검증] RoboDream: Compositional World Models for Scalable Robot Data Synthesis.</b>
+            Ye, Xue, Van Hoorick. 2026-06-01. <a href="https://doi.org/10.48550/arxiv.2606.02577">arXiv</a></p>
+          <p class="ref" data-source data-augment><b>[검증] EcoTTA: Memory-Efficient Continual Test-Time Adaptation.</b> Song, Lee, Kweon.
+            <b>CVPR 2023</b> · 인용 52. <a href="https://doi.org/10.1109/cvpr52729.2023.01147">DOI</a></p>
+          <p class="ref" data-source data-augment><b>[검증] ARCap: High-quality Human Demonstrations with Augmented Reality Feedback.</b>
+            Chen, Wang, Nguyen. 2024-10-11. <a href="https://doi.org/10.48550/arxiv.2410.08464">arXiv</a></p>
+          <p class="ref" data-source data-augment><b>[검증] ARCADE: Demonstration Collection and Generation via Augmented Reality.</b>
+            Yang, Ikeda, Bertasius. <b>IROS 2024</b>. <a href="https://doi.org/10.1109/iros58592.2024.10801810">DOI</a></p>
+          <p class="ref" data-source data-augment><b>[검증] Retrieval-augmented generation enhanced LLM for industrial anomaly detection.</b>
+            Chen. <b>Discover Applied Sciences</b>, 2026-05-02. <a href="https://doi.org/10.1007/s42452-026-08750-7">DOI</a></p>
+
+          <div class="source-group">이전 판에서 검증한 문헌과 공식 자료</div>
+          <p class="ref" data-source><b>[검증] Pareto-aware NAS for few-shot multimodal data augmentation.</b> Chen, Liang, Li, Xie.
+            Ocean Engineering 363:126487, 2026-08. <a href="https://doi.org/10.1016/j.oceaneng.2026.126487">DOI</a></p>
+          <p class="ref" data-source><b>[검증] EG‑ENAS.</b> AutoML 2025 Methods Track. <a href="https://openreview.net/forum?id=3YWElIrU8a">OpenReview</a></p>
+          <p class="ref" data-source><b>[검증] Joint Search of Data Augmentation Policies and Network Architectures.</b> 2020-12-17. <a href="https://arxiv.org/abs/2012.09407">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] On the fragility of neural architecture search.</b> Frontiers in AI, 2026-07-22. <a href="https://doi.org/10.3389/frai.2026.1869820">DOI</a></p>
+          <p class="ref" data-source><b>[검증] JAQ.</b> AAAI 2025. <a href="https://doi.org/10.1609/aaai.v39i20.35415">DOI</a></p>
+          <p class="ref" data-source><b>[검증] AMQ.</b> EMNLP 2025 Main. <a href="https://doi.org/10.18653/v1/2025.emnlp-main.1799">DOI</a></p>
+          <p class="ref" data-source><b>[검증] QA‑LDARTS.</b> Applied Soft Computing, 2026-10. <a href="https://doi.org/10.1016/j.asoc.2026.115774">DOI</a></p>
+          <p class="ref" data-source><b>[검증] SONATA.</b> GECCO 2026. <a href="https://doi.org/10.1145/3795095.3805189">DOI</a></p>
+          <p class="ref" data-source><b>[검증] MODNAS.</b> ICLR 2025 (Submission5914). <a href="https://openreview.net/forum?id=9mjZ800m7Y">OpenReview</a></p>
+          <p class="ref" data-source><b>[검증] ConNAS.</b> ICLR 2026 (Submission18728). <a href="https://openreview.net/forum?id=fcKMFIiNFQ">OpenReview</a></p>
+          <p class="ref" data-source><b>[검증] Prior Knowledge Guided Neural Architecture Generation.</b> ICML 2025 (Submission9493). <a href="https://openreview.net/forum?id=5QU8dAnLgO">OpenReview</a></p>
+          <p class="ref" data-source><b>[검증] PhaseNAS.</b> 2025-07-28. <a href="https://arxiv.org/abs/2507.20592">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] L‑SWAG.</b> CVPR 2025. <a href="https://doi.org/10.1109/cvpr52734.2025.00419">DOI</a></p>
+          <p class="ref" data-source><b>[검증] Subnet-Aware Dynamic Supernet Training.</b> CVPR 2025. <a href="https://doi.org/10.1109/cvpr52734.2025.02805">DOI</a></p>
+          <p class="ref" data-source><b>[검증] NAS‑HPO‑Bench‑II‑Plus.</b> IEEE Access 2026. <a href="https://doi.org/10.1109/access.2026.3712818">DOI</a></p>
+          <p class="ref" data-source><b>[검증] Dynamic‑LLaVA.</b> ICLR 2025 (Submission4573). <a href="https://openreview.net/forum?id=hzVpZDrW73">OpenReview</a></p>
+          <p class="ref" data-source><b>[검증] SPEED‑Q.</b> 2025-11-12. <a href="https://arxiv.org/abs/2511.08914">arXiv</a> · <a href="https://github.com/antgroup/SPEED-Q">GitHub</a></p>
+          <p class="ref" data-source><b>[검증] CalibQuant.</b> ICML 2025 Workshop LCFM (Submission37). <a href="https://openreview.net/forum?id=etOMfHWlPP">OpenReview</a></p>
+          <p class="ref" data-source><b>[검증] LiteVLM.</b> 2025-06-09. <a href="https://arxiv.org/abs/2506.07416">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] VisionSelector.</b> 2025-10-18. <a href="https://arxiv.org/abs/2510.16598">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] MODE.</b> 2026-06-15. <a href="https://arxiv.org/abs/2606.17118">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] Langvision‑LoRA‑NAS.</b> IEEE ICIP 2025. <a href="https://doi.org/10.1109/icip55913.2025.11084278">DOI</a></p>
+          <p class="ref" data-source><b>[검증] DA‑PTQ.</b> 2026-04-13. <a href="https://arxiv.org/abs/2604.11572">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] ActQuant.</b> 2026-05-19. <a href="https://doi.org/10.48550/arxiv.2605.24011">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] DC‑QFA (Device-Conditioned NAS for Robotic Manipulation).</b> 2026-04-11. <a href="https://arxiv.org/abs/2604.10170">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] SQIL.</b> ICCV 2025. <a href="https://doi.org/10.1109/iccv51701.2025.01221">DOI</a> · <a href="https://arxiv.org/abs/2505.15304">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] AugVLA‑3D.</b> 2026-02-11. <a href="https://arxiv.org/abs/2602.10698">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] StableVLA (IB‑Adapter).</b> 2026-05-18. <a href="https://doi.org/10.48550/arxiv.2605.18287">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] Eva‑VLA.</b> 2025-09-23. <a href="https://arxiv.org/abs/2509.18953">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] IA‑VLA.</b> 2025-09-29. <a href="https://arxiv.org/abs/2509.24768">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] NORA.</b> 3B open VLA, 2025-04-28. <a href="https://arxiv.org/abs/2504.19854">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] VLA‑0.</b> 2025-10-15. <a href="https://arxiv.org/abs/2510.13054">arXiv</a> · <a href="https://github.com/NVlabs/vla0">GitHub</a></p>
+          <p class="ref" data-source><b>[검증] An Empirical Study of World Model Quantization.</b> 2026-02-02. <a href="https://arxiv.org/abs/2602.02110">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] SANA‑WM.</b> 2026-05-14. <a href="https://arxiv.org/abs/2605.15178">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] NAS‑LoRA.</b> 2025-12-03. <a href="https://arxiv.org/abs/2512.03499">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] DNAS‑VA (예방정비 zero-cost DNAS).</b> Computers &amp; Industrial Engineering, 2025-10. <a href="https://doi.org/10.1016/j.cie.2025.111412">DOI</a></p>
+          <p class="ref" data-source><b>[검증] MCL‑DNAS (결함검출 curriculum NAS).</b> IJCNN 2025. <a href="https://doi.org/10.1109/ijcnn64981.2025.11228890">DOI</a></p>
+          <p class="ref" data-source><b>[검증] PASTA.</b> IEEE TETCI, <b>2024-12-09</b>. <a href="https://doi.org/10.1109/tetci.2024.3508845">DOI</a></p>
+          <p class="ref" data-source><b>[검증] GenAU.</b> 2026-07-01. <a href="https://doi.org/10.48550/arxiv.2607.01049">arXiv</a></p>
+          <p class="ref" data-source data-resource><b>[검증] SteelBench.</b> 2026-07-06 · 1,345 clips / 149h. <a href="https://arxiv.org/abs/2607.05264">arXiv</a></p>
+          <p class="ref" data-source data-resource><b>[검증] UniPCB.</b> 2026-01-27. <a href="https://arxiv.org/abs/2601.19222">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] SynSur.</b> 2026-04-29. <a href="https://arxiv.org/abs/2604.26633">arXiv</a></p>
+          <p class="ref" data-source><b>[검증] NoisyRollout.</b> NeurIPS 2025 (Submission13009). <a href="https://openreview.net/forum?id=9zD2i7YRot">OpenReview</a></p>
+          <p class="ref" data-source><b>[검증] Homogeneous Architecture Augmentation for Evolutionary NAS.</b> IEEE CEC 2025. <a href="https://doi.org/10.1109/cec65147.2025.11043091">DOI</a></p>
+          <p class="ref" data-source><b>[검증] Dynabits.</b> ICASSP 2026. <a href="https://doi.org/10.1109/icassp55912.2026.11461750">DOI</a></p>
+          <p class="ref" data-source><b>[검증] Efficient MLLM via Dynamic KV Cache Quantization.</b> AAAI 2026. <a href="https://doi.org/10.1609/aaai.v40i25.39241">DOI</a></p>
+          <p class="ref" data-source><b>[검증] Energy and Carbon Footprint of VLA Model Inference for Edge Robotic Systems.</b> ACM Int'l Green &amp; Sustainable Computing 2026. <a href="https://doi.org/10.1145/3797248.3815411">DOI</a></p>
+          <p class="ref" data-source data-resource><b>[검증] lm‑Meter.</b> ACM/IEEE Symposium on Edge Computing 2025. <a href="https://doi.org/10.1145/3769102.3770614">DOI</a></p>
+          <p class="ref" data-source><b>[검증] QaRL.</b> Findings of ACL 2026. <a href="https://doi.org/10.18653/v1/2026.findings-acl.841">DOI</a></p>
+          <p class="ref" data-source><b>[검증] Mix‑QSAM.</b> CVPR <b>Workshops</b> 2025. <a href="https://doi.org/10.1109/cvprw67362.2025.00310">DOI</a></p>
+          <p class="ref" data-source><b>[검증] VLAbot.</b> Robotics and Computer-Integrated Manufacturing, 2026. <a href="https://doi.org/10.1016/j.rcim.2026.103268">DOI</a></p>
+          <p class="ref" data-source><b>[검증] Applicability Boundaries of Time-Series Foundation Models.</b> IEEE Access 2026. <a href="https://doi.org/10.1109/access.2026.3690553">DOI</a></p>
+          <p class="ref" data-source data-preprint><b>[검증] Architecture-Dependent Precision Robustness.</b> SSRN preprint 2026 (<b>미심사</b>). <a href="https://doi.org/10.2139/ssrn.7135542">DOI</a></p>
+          <p class="ref" data-source data-preprint><b>[검증] When More Data Hurts.</b> SSRN preprint 2026 (<b>미심사</b>). <a href="https://doi.org/10.2139/ssrn.6448800">DOI</a></p>
+          <p class="ref" data-source data-resource><b>[검증] Real‑IAD.</b> 2024-03-19. <a href="https://arxiv.org/abs/2403.12580">arXiv</a></p>
+          <p class="ref" data-source data-resource><b>[검증] Real‑IAD Variety.</b> arXiv 2025-11-01 · Pattern Recognition 2026-03. <a href="https://arxiv.org/abs/2511.00540">arXiv</a></p>
+          <p class="ref" data-source data-resource><b>[검증] MMAD.</b> ICLR 2025 · arXiv 원문 2024-10-12 (제목·날짜 확인, arXiv ID 미확보). <a href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/d91ffbe9c126765755ff52d36b715683-Abstract-Conference.html">ICLR Proceedings</a></p>
+          <p class="ref" data-source data-resource><b>MVTec AD 2.</b> 고해상도 8,000+장, unseen lighting. <a href="https://www.mvtec.com/research-teaching/datasets/mvtec-ad-2">공식</a></p>
+          <p class="ref" data-source data-resource><b>VisA.</b> 10,821장, 12 classes, CC BY 4.0. <a href="https://registry.opendata.aws/visa/">AWS Open Data</a></p>
+          <p class="ref" data-source data-resource><b>MSDD.</b> Photometric stereo 금속 표면 결함. <a href="https://www.nature.com/articles/s41597-025-04454-6">Sci Data</a></p>
+          <p class="ref" data-source data-resource><b>IMDD‑1M.</b> CVPR 2026 산업 image-text 데이터셋. <a href="https://ninaneon.github.io/projectpage/">프로젝트 페이지</a></p>
+          <p class="ref" data-source data-resource><b>NASA C‑MAPSS.</b> <a href="https://c3.ndc.nasa.gov/dashlink/resources/139/">DASHlink</a> · <b>SECOM.</b> <a href="https://archive.ics.uci.edu/dataset/179/secom">UCI</a></p>
+          <p class="ref" data-source data-resource><b>SKAB.</b> <a href="https://github.com/waico/SKAB">GitHub</a> · <b>MIMII.</b> CC BY‑SA 4.0. <a href="https://zenodo.org/records/3384388">Zenodo</a></p>
+          <p class="ref" data-source data-resource><b>Nano World Model.</b> <a href="https://github.com/simchowitzlabpublic/nano-world-model">GitHub</a> ·
+            <b>Stable WorldModel</b> (DINO‑WM 재현·planning solver). <a href="https://github.com/galilai-group/stable-worldmodel">GitHub</a></p>
+          <p class="ref" data-source data-resource><b>OpenVLA.</b> 공식 저장소·LIBERO 레시피. <a href="https://github.com/openvla/openvla">GitHub</a></p>
+          <p class="ref" data-source data-resource><b>DGX Spark system overview.</b> 128GB 통합 메모리, 20-core ARM. <a href="https://docs.nvidia.com/dgx/dgx-spark/system-overview.html">NVIDIA Docs</a></p>
+          <p class="ref" data-source data-resource><b>DGX Spark specifications.</b> 1 PFLOP FP4, 273GB/s, 4TB NVMe. <a href="https://www.nvidia.com/en-in/products/workstations/dgx-spark/">NVIDIA</a></p>
+          <p class="ref" data-source data-resource><b>DGX Spark performance.</b> 3B full FT, 8B LoRA, 70B QLoRA. <a href="https://developer.nvidia.com/blog/how-nvidia-dgx-sparks-performance-enables-intensive-ai-tasks/">NVIDIA Blog</a></p>
+          <p class="ref" data-source data-resource><b>DGX Spark porting guide.</b> ARM64 · cc 12.1 빌드 지침. <a href="https://docs.nvidia.com/dgx/dgx-spark-porting-guide/porting/compilation.html">NVIDIA Docs</a></p>
+          <p class="empty-state" data-empty hidden>조건에 맞는 항목이 없다.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>이 페이지가 주장하지 않는 것</h2>
+        <div class="callout bad">이 목록은 논문 수치를 재현한 결과가 아니며, 링크가 존재한다고 해서 논문의 결론이 옳다는 뜻도 아니다.
+          특히 preprint와 미심사 항목은 증거 강도가 낮고, 일부 항목은 제목·연도·venue만 확인했으며 초록을 확보하지 못했다.</div>
+      </section>
+
+      <section>
+        <h2>다음 읽을 곳</h2>
+        <ul>
+          <li><a href="13-method.html">조사 방법과 한계</a> — 각 링크를 어떤 서비스로 확인했는지 본다.</li>
+          <li><a href="05-literature.html">문헌 지도</a> — 출처가 경쟁 지형에서 어디에 놓이는지 읽는다.</li>
+          <li><a href="11-feasibility.html">실행 가능성</a> — 장비 문서가 공학적 판정에 어떻게 쓰였는지 본다.</li>
+        </ul>
+      </section>
+
+      <p class="foot">본 문서는 연구 기획을 위한 기술 조사다. 논문 수치는 각 저자의 보고값이며 재현하지 않았다.
+        장비 사양은 2026-07-25 세션에서 직접 측정했고(DGX OS 7.2.3, CUDA 13.0, Driver 580.159.03, GB10, 121GiB, 3.5TiB 여유),
+        실행 가능성 판정은 그 실측과 공개 요구사항에 근거한 공학적 추정이다.
+        이전 두 판은 <code>archive/</code>에 원문 그대로 보존했고, 이후 갱신은 <b>파일명 버전 대신 git 커밋 이력</b>으로 추적한다.
+        최종 갱신: 2026-07-25 — <b>augment 재해석 절과 제안 12·13·14·15 추가</b>.</p>
+
+      <nav class="page-nav" aria-label="페이지 이동">
+        <a href="13-method.html"><small>← 이전 글</small><span>조사 방법과 한계</span></a>
+        <a href="../index.html"><small>다음 글 →</small><span>허브로 돌아가기</span></a>
+      </nav>
+    </article>
+    <aside class="toc" aria-label="이 페이지 목차"><details open><summary>이 페이지 목차</summary><ol></ol></details></aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner wrap"><span>Augmentation × NAS Research Radar</span>
+      <nav class="footer-nav" aria-label="푸터 내비게이션"><a href="../index.html">허브</a><a href="../full.html">전체 보기</a></nav>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const input = document.querySelector("#source-search");
+      const items = [...document.querySelectorAll("[data-source]")];
+      const buttons = [...document.querySelectorAll("[data-filter]")];
+      const count = document.querySelector("[data-result-count]");
+      const empty = document.querySelector("[data-empty]");
+      let activeFilter = "all";
+
+      const normalize = (value) => value.toLocaleLowerCase("ko").normalize("NFKC");
+      const matchesCategory = (item) => {
+        if (activeFilter === "all") return true;
+        if (activeFilter === "verified") return item.textContent.trim().startsWith("[검증]");
+        if (activeFilter === "preprint") return item.hasAttribute("data-preprint");
+        if (activeFilter === "resource") return item.hasAttribute("data-resource");
+        if (activeFilter === "augment") return item.hasAttribute("data-augment");
+        return true;
+      };
+      const update = () => {
+        const query = normalize(input.value.trim());
+        let visible = 0;
+        items.forEach((item) => {
+          const matchesText = !query || normalize(item.textContent).includes(query);
+          const show = matchesText && matchesCategory(item);
+          item.hidden = !show;
+          if (show) visible += 1;
+        });
+        count.textContent = String(visible);
+        empty.hidden = visible !== 0;
+      };
+      input.addEventListener("input", update);
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => {
+          activeFilter = button.dataset.filter;
+          buttons.forEach((candidate) => candidate.setAttribute("aria-pressed", String(candidate === button)));
+          update();
+        });
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
