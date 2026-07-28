@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Augmentation Research — Augmentation × NAS</title>
+  <meta name="description" content="데이터 증강 연구가 어떤 순서로 무엇을 해결하며 발전했는지, 대표 논문 52편(PDF 확보 51편)을 근거로 여섯 시대와 열 개 범주로 정리한 survey.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
+  <style>
+    .aug-hero { padding-top: 18px; }
+
+    /* --- 시대 연표 (인라인 SVG) --- */
+    .era-figure text { fill: var(--text); font-family: inherit; }
+    .era-figure .era-axis { stroke: var(--line); stroke-width: 1; }
+    .era-figure .era-year { fill: var(--muted); font-size: 12px; text-anchor: middle; }
+    .era-figure .era-lane { fill: color-mix(in srgb, var(--panel) 80%, transparent); }
+    .era-figure .era-label { font-size: 13px; font-weight: 700; }
+    .era-figure .era-sub { fill: var(--muted); font-size: 11px; }
+    .era-figure .era-dot { stroke: var(--bg); stroke-width: 2; }
+    .era-figure .era-tick { fill: var(--muted); font-size: 10.5px; text-anchor: middle; }
+
+    /* --- 범주 표 --- */
+    .taxo { width: 100%; border-collapse: collapse; margin: 18px 0 6px; font-size: .87rem; }
+    .taxo th, .taxo td { border-bottom: 1px solid var(--line); padding: 10px 12px; text-align: left; vertical-align: top; }
+    .taxo th { color: var(--mint); font-weight: 700; white-space: nowrap; }
+    .taxo td:first-child { font-weight: 700; white-space: nowrap; }
+    .taxo tbody tr:hover { background: color-mix(in srgb, var(--panel) 60%, transparent); }
+    .taxo-scroll { overflow-x: auto; }
+
+    /* --- 시대 카드 --- */
+    .era-card {
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--cyan);
+      border-radius: 14px;
+      background: var(--card-gradient);
+      padding: 18px 20px;
+      margin: 16px 0;
+    }
+    .era-card h3 { margin: 0 0 4px; }
+    .era-card__span { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+    .era-card__q { color: var(--mint); font-weight: 700; margin: 10px 0 6px; font-size: .9rem; }
+    .era-card p:last-child { margin-bottom: 0; }
+
+    /* --- 흐름 3가지 --- */
+    .current-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
+    .current {
+      border-top: 2px solid var(--mint);
+      background: color-mix(in srgb, var(--panel) 70%, transparent);
+      padding: 16px 16px 18px;
+    }
+    .current strong { display: block; color: var(--mint); margin-bottom: 6px; }
+    .current p { margin: 0; color: var(--card-text); font-size: .86rem; }
+
+    /* --- 탐색비용 붕괴 막대 --- */
+    .cost-figure .cost-bar { fill: var(--cyan); }
+    .cost-figure .cost-bar--free { fill: var(--mint); }
+    .cost-figure text { fill: var(--text); font-family: inherit; font-size: 12px; }
+    .cost-figure .cost-name { font-weight: 700; }
+    .cost-figure .cost-val { fill: var(--muted); font-size: 11.5px; }
+
+    /* --- 참고문헌 --- */
+    .refgroup { margin: 22px 0; }
+    .refgroup h3 { margin-bottom: 6px; }
+    .refgroup .count { color: var(--muted); font-weight: 400; font-size: .8rem; }
+
+    @media (max-width: 760px) {
+      .current-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner wrap">
+      <a class="site-title" href="../index.html">Augmentation × NAS Research Radar</a>
+      <div class="site-header__actions">
+        <nav class="global-nav" aria-label="전역 내비게이션">
+          <a href="../index.html">허브</a>
+          <a href="../full.html">전체 보기</a>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="theme-toggle__label">테마</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="crumb wrap" aria-label="현재 위치">
+    <a href="../index.html">허브</a><span aria-current="page">Augmentation Research</span>
+  </div>
+
+  <main class="layout wrap">
+    <article>
+      <header class="aug-hero">
+        <div class="kicker">15 · Augmentation research</div>
+        <h1>Augmentation Research — <em>데이터 증강은 어떻게 발전했나</em></h1>
+        <p class="lead">데이터 증강은 25년 동안 세 번 성격을 바꿨다. 처음에는 사람이 아는 불변성을 손으로 넣는 전처리였고,
+          다음에는 정규화 이론의 한 항이 되었으며, 지금은 학습 목적함수 자체이자 데이터를 만들어 내는 생성 절차다.
+          이 페이지는 그 경로를 <b>대표 논문 52편</b>을 근거로 여섯 시대와 열 개 범주로 정리한다.</p>
+        <div class="meta" aria-label="문서 정보">
+          <span class="tag">대표 논문 52편 · PDF 51편</span>
+          <span class="tag">6개 시대 · 10개 범주</span>
+          <span class="tag">인용수 S2 · OpenAlex 재확인</span>
+        </div>
+      </header>
+
+      <section>
+        <h2 id="basis">이 정리의 근거</h2>
+        <p>이 페이지의 서술은 추측이 아니라 <b>손에 있는 논문</b>에서 나왔다. 저장소의 수집기가
+          Semantic Scholar · OpenAlex · arXiv로 대표 논문 52편을 찾아 오픈액세스 PDF 51편을 내려받았고,
+          각 논문의 연도 · 게재처 · 인용수를 Semantic Scholar와 OpenAlex <b>양쪽에서</b> 다시 조회해 확인했다.
+          받지 못한 1편은 Simard 외(2003)로, 2003년 IEEE 논문이라 오픈액세스 사본이 없다.
+          본문에서 이 논문을 인용할 때는 그 사실을 밝혔다.</p>
+        <p class="note">인용수는 2026-07-28 조회 기준이며, <b>Semantic Scholar와 OpenAlex 중 큰 값</b>을 적었다.
+          두 색인 모두 같은 논문을 프리프린트와 게재본으로 쪼개는 일이 있어 한쪽만 보면 실제보다 작게 나온다.
+          실제로 Manifold Mixup은 S2에서 39, OpenAlex에서 477이었고, mixup은 반대로 S2가 12,111, OpenAlex가 4,774였다.
+          그래서 이 숫자는 <b>참값이 아니라 하한</b>으로 읽어야 하며, 순위가 아니라 자릿수만 의미가 있다.
+          연도는 <b>정식 게재 연도</b>를 쓴다. mixup은 arXiv 2017이지만 ICLR 2018로 적었다.</p>
+        <p>수집 절차와 한계는 <a href="https://github.com/hopo55/augmentation-nas-research-radar/blob/main/docs/harvester.md">수집기 문서</a>에,
+          이 저장소가 인용을 어떻게 검증하는지는 <a href="02-verification.html">02 검증 로그</a>에 있다.</p>
+      </section>
+
+      <section>
+        <h2 id="eras">한눈에 보기 — 여섯 시대</h2>
+        <p class="section-intro">시대는 끊어지지 않고 겹친다. 새 흐름이 나타나도 앞 흐름이 사라지지 않고,
+          오늘의 학습 코드에는 여섯 시대의 산물이 동시에 들어 있다. 그래서 하나의 축이 아니라 여섯 개의 레인으로 그렸다.</p>
+
+        <figure class="figure">
+          <svg class="era-figure" viewBox="0 0 980 400" role="img"
+               aria-label="2002년부터 2023년까지 데이터 증강 연구의 여섯 흐름을 가로 레인으로 나타낸 연표. 각 레인은 왼쪽에 이름이 있고 오른쪽 시간축 위에 대표 논문이 점으로 찍혀 있다.">
+            <title>데이터 증강 연구의 여섯 시대</title>
+            <desc>왼쪽 열은 여섯 흐름의 이름이고, 오른쪽은 2002년에서 2024년까지의 시간축이다.
+              막대는 그 흐름의 대표 논문이 분포한 구간이고 점은 게재 연도다.
+              막대들이 시간적으로 겹치는 것은 흐름이 서로를 대체하지 않고 누적되었음을 뜻한다.</desc>
+
+            <line class="era-axis" x1="320" y1="46" x2="965" y2="46"></line>
+            <g class="era-year">
+              <text x="320" y="36">2002</text>
+              <text x="436" y="36">2006</text>
+              <text x="553" y="36">2010</text>
+              <text x="669" y="36">2014</text>
+              <text x="785" y="36">2018</text>
+              <text x="844" y="36">2020</text>
+              <text x="902" y="36">2022</text>
+              <text x="960" y="36">2024</text>
+            </g>
+            <g class="era-axis" opacity="0.4">
+              <line x1="320" y1="46" x2="320" y2="368"></line>
+              <line x1="436" y1="46" x2="436" y2="368"></line>
+              <line x1="553" y1="46" x2="553" y2="368"></line>
+              <line x1="669" y1="46" x2="669" y2="368"></line>
+              <line x1="785" y1="46" x2="785" y2="368"></line>
+              <line x1="844" y1="46" x2="844" y2="368"></line>
+              <line x1="902" y1="46" x2="902" y2="368"></line>
+              <line x1="960" y1="46" x2="960" y2="368"></line>
+            </g>
+
+            <!-- 1 · 불변성을 손으로 넣다 -->
+            <text class="era-label" x="20" y="80">1 · 불변성을 손으로 넣다</text>
+            <text class="era-sub" x="20" y="95">SMOTE · elastic distortion · crop/flip</text>
+            <rect class="era-lane" x="310" y="66" width="311" height="24" rx="12"></rect>
+            <circle class="era-dot" cx="320" cy="78" r="6" fill="var(--muted)"></circle>
+            <text class="era-tick" x="320" y="62">SMOTE</text>
+            <circle class="era-dot" cx="349" cy="78" r="6" fill="var(--muted)"></circle>
+            <circle class="era-dot" cx="611" cy="78" r="7" fill="var(--muted)"></circle>
+            <text class="era-tick" x="611" y="62">AlexNet</text>
+
+            <!-- 2 · 정규화 이론과 만나다 -->
+            <text class="era-label" x="20" y="132">2 · 정규화 이론과 만나다</text>
+            <text class="era-sub" x="20" y="147">Dropout · Cutout · Random Erasing</text>
+            <rect class="era-lane" x="659" y="118" width="195" height="24" rx="12"></rect>
+            <circle class="era-dot" cx="669" cy="130" r="6" fill="var(--blue)"></circle>
+            <text class="era-tick" x="669" y="114">Dropout</text>
+            <circle class="era-dot" cx="756" cy="130" r="6" fill="var(--blue)"></circle>
+            <text class="era-tick" x="756" y="114">Cutout</text>
+            <circle class="era-dot" cx="785" cy="130" r="6" fill="var(--blue)"></circle>
+            <circle class="era-dot" cx="844" cy="130" r="6" fill="var(--blue)"></circle>
+
+            <!-- 3 · 표본을 섞다 -->
+            <text class="era-label" x="20" y="184">3 · 표본을 섞다</text>
+            <text class="era-sub" x="20" y="199">mixup · CutMix · Manifold Mixup</text>
+            <rect class="era-lane" x="775" y="170" width="108" height="24" rx="12"></rect>
+            <circle class="era-dot" cx="785" cy="182" r="7" fill="var(--violet)"></circle>
+            <text class="era-tick" x="785" y="166">mixup</text>
+            <circle class="era-dot" cx="815" cy="182" r="6" fill="var(--violet)"></circle>
+            <circle class="era-dot" cx="844" cy="182" r="6" fill="var(--violet)"></circle>
+            <circle class="era-dot" cx="873" cy="182" r="6" fill="var(--violet)"></circle>
+
+            <!-- 4 · 정책을 탐색하고, 곧 버리다 -->
+            <text class="era-label" x="20" y="236">4 · 정책을 탐색하고, 곧 버리다</text>
+            <text class="era-sub" x="20" y="251">AutoAugment → RandAugment → TrivialAugment</text>
+            <rect class="era-lane" x="805" y="222" width="107" height="24" rx="12"></rect>
+            <circle class="era-dot" cx="815" cy="234" r="7" fill="var(--cyan)"></circle>
+            <text class="era-tick" x="815" y="204">AutoAugment</text>
+            <circle class="era-dot" cx="844" cy="234" r="6" fill="var(--cyan)"></circle>
+            <circle class="era-dot" cx="873" cy="234" r="7" fill="var(--cyan)"></circle>
+            <text class="era-tick" x="873" y="218">TrivialAugment</text>
+            <circle class="era-dot" cx="902" cy="234" r="6" fill="var(--cyan)"></circle>
+
+            <!-- 5 · 증강이 학습 목적이 되다 -->
+            <text class="era-label" x="20" y="288">5 · 증강이 학습 목적이 되다</text>
+            <text class="era-sub" x="20" y="303">UDA · FixMatch · SimCLR · MoCo · BYOL</text>
+            <rect class="era-lane" x="805" y="274" width="49" height="24" rx="12"></rect>
+            <circle class="era-dot" cx="815" cy="286" r="6" fill="var(--mint)"></circle>
+            <circle class="era-dot" cx="844" cy="286" r="7" fill="var(--mint)"></circle>
+            <text class="era-tick" x="844" y="270">SimCLR · FixMatch</text>
+
+            <!-- 6 · 생성 모델이 증강기가 되다 -->
+            <text class="era-label" x="20" y="340">6 · 생성 모델이 증강기가 되다</text>
+            <text class="era-sub" x="20" y="355">DiffAugment · ADA · diffusion · Self-Instruct</text>
+            <rect class="era-lane" x="834" y="326" width="107" height="24" rx="12"></rect>
+            <circle class="era-dot" cx="844" cy="338" r="6" fill="var(--red)"></circle>
+            <text class="era-tick" x="844" y="322">DiffAugment</text>
+            <circle class="era-dot" cx="931" cy="338" r="7" fill="var(--red)"></circle>
+            <text class="era-tick" x="931" y="322">diffusion 합성</text>
+
+            <text class="era-sub" x="20" y="392">점 = 대표 논문의 게재 연도 · 막대가 겹치는 것은 흐름이 대체가 아니라 누적임을 뜻한다.</text>
+          </svg>
+          <figcaption class="legend">여섯 흐름의 등장 시점과 겹침. 점의 위치는 게재 연도이고,
+            레인 길이는 이 저장소가 수집한 대표 논문이 분포한 구간이다. 분야 전체의 시작·종료가 아니다.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2 id="timeline">시대별로 읽기</h2>
+
+        <div class="era-card">
+          <h3>1 · 불변성을 손으로 넣다</h3>
+          <div class="era-card__span">2002 – 2012</div>
+          <p class="era-card__q">해결하려던 문제: 데이터가 모자란다.</p>
+          <p>출발점은 두 갈래였다. 하나는 <b>클래스 불균형</b>이다. SMOTE(2002)는 소수 클래스 표본 사이를 보간해
+            새 표본을 만들었다. 이 논문의 인용수는 오늘까지도 이 목록에서 가장 큰 축에 속하는데,
+            증강이 이미지 이전에 일반 표 형태 데이터에서 먼저 실용화되었음을 보여 준다.</p>
+          <p>다른 하나는 <b>사람이 아는 불변성</b>이다. 필기 숫자는 조금 휘어도 같은 숫자이므로,
+            Simard 외(2003)는 elastic distortion으로 그 사실을 데이터에 직접 써넣었다.
+            <span class="small">(이 논문은 오픈액세스 사본이 없어 이 저장소에 PDF가 없다.)</span>
+            AlexNet(2012)은 이 발상을 딥러닝의 표준 절차로 만들었다 — 무작위 crop과 좌우 반전, 그리고 PCA 색상 변형.
+            논문은 이 증강이 없었다면 신경망이 심하게 과적합했을 것이라고 명시했다.</p>
+          <p>이 시기 증강의 정의는 분명했다. <b>라벨을 바꾸지 않는 변환을 골라 입력에만 적용한다.</b>
+            이 “라벨 보존” 가정은 15년 뒤에 깨진다.</p>
+        </div>
+
+        <div class="era-card">
+          <h3>2 · 정규화 이론과 만나다</h3>
+          <div class="era-card__span">2014 – 2019</div>
+          <p class="era-card__q">해결하려던 문제: 왜 효과가 있는지 설명할 수 없다.</p>
+          <p>Dropout(2014)은 증강 논문이 아니지만 이 흐름의 문법을 만들었다. 학습 중 무작위로 정보를 지우면
+            망이 특정 경로에 의존하지 못한다는 것 — 이 논리가 입력 쪽으로 옮겨온 결과가
+            Cutout(2017)과 Random Erasing(2020, arXiv 2017)이다. 둘은 거의 같은 시기에 독립적으로
+            “입력의 사각 영역을 지운다”는 같은 결론에 도달했다.</p>
+          <p>지우는 대상을 정교하게 고르는 변형이 이어졌다. Hide-and-Seek(2017)은 약지도 국소화를 위해 패치를 가렸고,
+            DropBlock(2018)은 무작위 픽셀 대신 <b>인접한 블록</b>을 지워야 합성곱에서 실제로 정보가 사라진다는 점을 지적했으며,
+            GridMask(2020)는 지움의 밀도를 격자로 통제했다. 같은 시기 label smoothing 연구(2019)는
+            정답 라벨 자체를 무르게 만드는 것도 같은 계열의 정규화임을 보였다.</p>
+          <p>이 시기에 증강은 <b>전처리 기법에서 정규화 항으로</b> 승격했다. 다만 여전히 라벨은 건드리지 않았다.</p>
+        </div>
+
+        <div class="era-card">
+          <h3>3 · 표본을 섞다 — 라벨 보존을 포기하다</h3>
+          <div class="era-card__span">2018 – 2021</div>
+          <p class="era-card__q">해결하려던 문제: 변환의 종류가 사람의 상상력에 갇혀 있다.</p>
+          <p>mixup(ICLR 2018)은 이 분야에서 가장 크게 방향을 튼 논문이다. 두 이미지를 선형 보간하고
+            <b>라벨도 같은 비율로 보간했다.</b> 결과 이미지는 사람 눈에 무의미하지만, 모델은 표본 사이 구간에서
+            선형적으로 행동하도록 강제된다. 이로써 “라벨을 보존하는 변환만 쓴다”는 20년짜리 가정이 깨졌다.</p>
+          <p>CutMix(ICCV 2019)는 보간 대신 <b>잘라 붙이기</b>를 택했다. 한 이미지의 사각 영역을 다른 이미지로 채우고
+            라벨은 면적 비율로 나눈다. 흐릿한 mixup 이미지와 달리 국소 특징이 살아 있어 국소화 성능까지 좋아졌다.
+            Manifold Mixup(ICML 2019)은 섞는 위치를 입력이 아니라 <b>은닉 표현</b>으로 옮겼다.</p>
+          <p>이후 연구는 “무엇을 섞을지”를 고르는 문제로 좁혀졌다. Puzzle Mix(ICML 2020),
+            SaliencyMix·Co-Mixup(ICLR 2021)은 saliency를 이용해 정보가 있는 영역이 잘려 나가지 않게 했다.
+            SamplePairing(2018)은 라벨을 섞지 않고 평균만 낸 초기 시도로, 대조군으로 읽을 만하다.</p>
+        </div>
+
+        <div class="era-card">
+          <h3>4 · 정책을 탐색하고, 곧 버리다</h3>
+          <div class="era-card__span">2019 – 2022</div>
+          <p class="era-card__q">해결하려던 문제: 어떤 변환을 얼마나 세게 쓸지 사람이 손으로 고른다.</p>
+          <p>AutoAugment(CVPR 2019)는 증강 정책 자체를 탐색 대상으로 만들었다. 변환 종류·확률·강도의 조합을
+            강화학습으로 찾았고, 데이터셋마다 최적 정책이 다르다는 것을 보였다. 이 저장소의 주제인
+            NAS와 문제 구조가 같다 — 이산 공간에서 조합을 탐색하고, 평가가 비싸다.</p>
+          <p>그래서 이후 3년은 <b>탐색 비용을 깎는 경주</b>였다. Fast AutoAugment(NeurIPS 2019)는 밀도 매칭으로
+            재학습을 없앴고, Population Based Augmentation(ICML 2019)은 고정 정책 대신 <b>스케줄</b>을 찾았으며,
+            Faster AutoAugment와 DADA(둘 다 ECCV 2020)는 탐색을 미분 가능하게 만들었다.
+            Adversarial AutoAugment(ICLR 2020)는 정책을 적대적으로 학습시켰다.</p>
+          <p>그리고 결론이 뒤집혔다. RandAugment(NeurIPS 2020)는 탐색을 거의 없애고
+            <b>하이퍼파라미터 두 개</b>(변환 개수 N, 강도 M)만 남겼는데도 AutoAugment에 필적했다.
+            TrivialAugment(ICCV 2021)는 한 걸음 더 나가 <b>탐색을 완전히 버리고</b> 변환 하나를 균등 무작위로
+            뽑아 쓰는 것만으로 동등하거나 더 나은 결과를 얻었다. UniformAugment(2020)도 같은 방향이었다.</p>
+          <p>이것이 이 분야에서 가장 값진 음성 결과다. <b>정교한 탐색이 준 이득의 상당 부분은 “충분히 다양한 변환을
+            충분히 세게 쓴다”는 것만으로 재현된다.</b> Deep AutoAugment(ICLR 2022)는 이 비판을 받아
+            사람이 정한 기본 변환에 기대지 않는 완전 탐색으로 되돌아갔다.</p>
+        </div>
+
+        <div class="era-card">
+          <h3>5 · 증강이 학습 목적이 되다</h3>
+          <div class="era-card__span">2019 – 2021</div>
+          <p class="era-card__q">해결하려던 문제: 라벨이 없는 데이터를 쓸 수 없다.</p>
+          <p>여기서 증강의 지위가 근본적으로 바뀐다. 전처리가 아니라 <b>손실함수의 일부</b>가 된 것이다.
+            같은 입력을 서로 다르게 증강한 두 결과가 같은 예측을 내야 한다는 요구 — 일관성(consistency) —
+            자체가 라벨 없이 쓸 수 있는 학습 신호다.</p>
+          <p>준지도 학습에서 UDA(NeurIPS 2020)는 <b>증강의 품질이 곧 성능</b>임을 보였다. 단순 노이즈 대신
+            RandAugment 같은 강한 증강을 쓰자 결과가 크게 달라졌다. MixMatch(NeurIPS 2019)와
+            ReMixMatch(ICLR 2020)는 여기에 mixup과 분포 정렬을 결합했고, FixMatch(NeurIPS 2020)는
+            <b>약한 증강의 예측을 강한 증강의 타깃으로 쓴다</b>는 한 문장으로 이 계열을 단순화했다.
+            Noisy Student(CVPR 2020)는 학생 모델 쪽에만 강한 증강을 넣어 자기학습을 확장했다.</p>
+          <p>자기지도 학습에서는 더 극단적이다. SimCLR(ICML 2020)은 같은 이미지의 두 증강 뷰를 positive pair로 삼는데,
+            논문의 핵심 발견은 <b>증강 조합의 선택이 표현 품질을 좌우한다</b>는 것이었다(특히 crop과 color jitter의 결합).
+            MoCo(CVPR 2020)와 BYOL(NeurIPS 2020)이 같은 전제를 공유한다.
+            이 지점에서 <b>증강 설계 = 모델에 넣고 싶은 불변성 설계</b>가 되었다.</p>
+          <p>강건성 쪽에서는 AugMix(ICLR 2020)가 여러 증강 체인을 합성하고 일관성 손실을 걸어
+            분포 이동에서의 정확도와 불확실성 보정을 동시에 개선했고,
+            AdvProp(CVPR 2020)은 적대적 예제를 <b>추가 증강</b>으로 쓰되 배치 정규화를 분리해
+            깨끗한 데이터의 정확도까지 올렸다.</p>
+        </div>
+
+        <div class="era-card">
+          <h3>6 · 생성 모델이 증강기가 되다</h3>
+          <div class="era-card__span">2020 – 2023</div>
+          <p class="era-card__q">해결하려던 문제: 변환으로는 새로운 내용을 만들 수 없다.</p>
+          <p>먼저 증강이 생성 모델을 <b>돕는</b> 방향이 나왔다. 데이터가 적으면 GAN 판별자가 과적합하는데,
+            DiffAugment(NeurIPS 2020)와 StyleGAN2-ADA(NeurIPS 2020)는 생성자와 판별자 양쪽에
+            미분 가능한 증강을 걸어 이 문제를 풀었다. ADA는 과적합 정도를 보고 증강 강도를 <b>적응적으로</b> 조절했다.</p>
+          <p>그다음 방향이 뒤집혀, 생성 모델이 <b>증강기 자체</b>가 되었다.
+            “Is synthetic data ready?”(ICLR 2023)는 확산 모델로 만든 합성 이미지가 실제로 분류 성능을 올리는
+            조건과 한계를 정리했고, Azizi 외(TMLR 2023)는 대규모 확산 합성 데이터로 ImageNet 성능을 끌어올렸다.
+            언어 쪽에서는 Self-Instruct(ACL 2023)가 모델 자신의 출력으로 명령어 데이터를 만들어
+            <b>증강과 데이터 생성의 경계를 지웠다.</b></p>
+          <p>이 시기의 미해결 문제는 성능이 아니라 <b>검증</b>이다. 합성 데이터의 분포 이동, 원본 저작권,
+            그리고 “합성 데이터로 학습한 모델을 무엇으로 평가할 것인가”가 열려 있다.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 id="taxonomy">범주 분류 — 열 개의 축</h2>
+        <p class="section-intro">시대순 서술은 “언제”를 말하지만 “무엇이 다른가”는 말해 주지 않는다.
+          같은 논문들을 <b>무엇을 바꾸는가</b>와 <b>라벨을 어떻게 처리하는가</b>로 다시 나누면 아래와 같다.
+          라벨 처리 열이 특히 중요하다. 이 분야의 분기점이 대부분 그 칸에서 일어났다.</p>
+
+        <div class="taxo-scroll">
+          <table class="taxo">
+            <caption class="small" style="text-align:left; color:var(--muted); padding-bottom:8px;">
+              증강 기법의 열 개 범주. 대표 논문은 이 저장소가 수집한 52편 중에서만 골랐다.</caption>
+            <thead>
+              <tr><th>범주</th><th>무엇을 바꾸나</th><th>라벨 처리</th><th>대표 논문</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>기하 · 광도 변환</td><td>입력 픽셀</td><td>보존</td><td>AlexNet(crop/flip), Simard(elastic)</td></tr>
+              <tr><td>정보 삭제</td><td>입력의 일부를 지움</td><td>보존</td><td>Cutout, Random Erasing, GridMask, Hide-and-Seek</td></tr>
+              <tr><td>내부 표현 정규화</td><td>은닉 활성값</td><td>보존</td><td>Dropout, DropBlock</td></tr>
+              <tr><td>표본 혼합</td><td>두 표본을 합성</td><td><b>섞음</b></td><td>mixup, CutMix, SamplePairing</td></tr>
+              <tr><td>saliency 기반 혼합</td><td>섞을 영역을 선택</td><td><b>섞음</b></td><td>Puzzle Mix, SaliencyMix, Co-Mixup</td></tr>
+              <tr><td>표현 공간 혼합</td><td>은닉 표현을 보간</td><td><b>섞음</b></td><td>Manifold Mixup</td></tr>
+              <tr><td>정책 탐색</td><td>변환의 조합 · 강도 · 스케줄</td><td>보존</td><td>AutoAugment, Fast AA, PBA, RandAugment, TrivialAugment</td></tr>
+              <tr><td>일관성 · 대조 학습</td><td>증강을 손실함수로</td><td><b>라벨 불필요</b></td><td>UDA, FixMatch, SimCLR, MoCo, BYOL, AugMix</td></tr>
+              <tr><td>객체 단위 합성</td><td>객체를 옮겨 붙임</td><td>재계산</td><td>Copy-Paste, YOLOv4(Mosaic), 검출 정책 탐색</td></tr>
+              <tr><td>생성 증강</td><td>새 표본을 합성</td><td>생성</td><td>DiffAugment, StyleGAN2-ADA, 확산 합성, Self-Instruct</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">불균형 보정(SMOTE)은 표 형태 데이터의 소수 클래스 보간이라 위 축 어디에도 딱 맞지 않지만,
+          “표본 사이를 보간해 새 표본을 만든다”는 점에서 mixup의 직접적 선조다. 15년 앞섰다.</p>
+      </section>
+
+      <section>
+        <h2 id="currents">관통하는 세 가지 흐름</h2>
+        <p class="section-intro">52편을 시대와 범주로 나눠 놓고 보면, 서로 다른 하위 분야에서
+          같은 일이 반복해서 일어났다. 세 가지가 특히 뚜렷하다.</p>
+
+        <div class="current-grid">
+          <div class="current">
+            <strong>① 탐색 비용의 붕괴</strong>
+            <p>정교한 탐색으로 얻은 이득의 상당 부분은 “다양한 변환을 충분히 세게” 쓰는 것만으로 재현된다.
+              AutoAugment의 대규모 강화학습 탐색은 3년 만에 하이퍼파라미터 두 개(RandAugment)로,
+              다시 탐색 없음(TrivialAugment)으로 대체됐다.</p>
+          </div>
+          <div class="current">
+            <strong>② 라벨 보존 가정의 폐기</strong>
+            <p>20년 동안 증강의 정의는 “라벨을 바꾸지 않는 변환”이었다. mixup이 입력과 라벨을 함께 보간하면서
+              그 정의가 깨졌고, 이후 CutMix·Manifold Mixup·Co-Mixup은 모두 <b>라벨을 어떻게 나눌지</b>를 설계했다.</p>
+          </div>
+          <div class="current">
+            <strong>③ 전처리에서 목적함수로</strong>
+            <p>증강은 데이터를 손보는 단계에서 <b>학습 신호를 만드는 단계</b>로 옮겨 갔다.
+              FixMatch와 SimCLR에서 증강은 더 이상 부수 절차가 아니라, 모델에 심고 싶은 불변성을 적는 언어다.</p>
+          </div>
+        </div>
+
+        <figure class="figure">
+          <svg class="cost-figure" viewBox="0 0 900 250" role="img"
+               aria-label="증강 정책 탐색 방식이 AutoAugment의 대규모 탐색에서 RandAugment의 두 하이퍼파라미터를 거쳐 TrivialAugment의 탐색 없음으로 줄어드는 과정을 나타낸 막대 그림.">
+            <title>탐색 비용의 붕괴</title>
+            <desc>네 방법의 탐색 부담을 정성적으로 비교한다. AutoAugment는 데이터셋마다 별도의 대규모 탐색이 필요하고,
+              Fast AutoAugment와 DADA는 그 비용을 줄였으며, RandAugment는 하이퍼파라미터 두 개만 남기고,
+              TrivialAugment는 탐색을 하지 않는다. 막대 길이는 실측 시간이 아니라 상대적 부담을 나타낸다.</desc>
+
+            <g transform="translate(0,20)">
+              <text class="cost-name" x="20" y="16">AutoAugment · CVPR 2019</text>
+              <rect class="cost-bar" x="300" y="2" width="560" height="18" rx="4"></rect>
+              <text class="cost-val" x="300" y="36">데이터셋마다 별도의 대규모 정책 탐색 (강화학습)</text>
+            </g>
+            <g transform="translate(0,84)">
+              <text class="cost-name" x="20" y="16">Fast AA · DADA · 2019–2020</text>
+              <rect class="cost-bar" x="300" y="2" width="230" height="18" rx="4"></rect>
+              <text class="cost-val" x="300" y="36">밀도 매칭 · 미분 가능 탐색으로 재학습 제거</text>
+            </g>
+            <g transform="translate(0,148)">
+              <text class="cost-name" x="20" y="16">RandAugment · NeurIPS 2020</text>
+              <rect class="cost-bar" x="300" y="2" width="80" height="18" rx="4"></rect>
+              <text class="cost-val" x="300" y="36">하이퍼파라미터 2개 (N, M) — 격자 탐색으로 충분</text>
+            </g>
+            <g transform="translate(0,212)">
+              <text class="cost-name" x="20" y="16">TrivialAugment · ICCV 2021</text>
+              <rect class="cost-bar cost-bar--free" x="300" y="2" width="10" height="18" rx="4"></rect>
+              <text class="cost-val" x="316" y="16">탐색 없음 — 변환 하나를 균등 무작위로</text>
+            </g>
+          </svg>
+          <figcaption class="legend">막대 길이는 <b>측정값이 아니라 상대적 탐색 부담에 대한 정성 판정</b>이다.
+            각 논문이 보고한 정확도는 데이터셋과 백본에 따라 달라지므로 여기에 함께 그리지 않았다.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2 id="domains">도메인으로 퍼지다</h2>
+        <p>영상에서 정리된 발상은 거의 그대로 다른 양식으로 옮겨 갔고, 옮겨 갈 때마다
+          <b>그 양식에서 무엇이 라벨을 보존하는가</b>를 다시 정의해야 했다.</p>
+        <p><b>언어.</b> 역번역(Sennrich 외, ACL 2016)은 단일 언어 말뭉치를 기계번역 학습 데이터로 바꿔
+          NLP 증강의 표준이 되었다. EDA(EMNLP 2019)는 동의어 교체·삽입·교환·삭제라는 네 가지 단순 연산만으로
+          소규모 데이터에서 성능이 오름을 보였다. Feng 외의 서베이(ACL 2021)가 이 시기를 정리했고,
+          Self-Instruct(ACL 2023)에서 증강은 생성으로 넘어갔다.</p>
+        <p><b>음성.</b> SpecAugment(INTERSPEECH 2019)는 파형이 아니라 <b>스펙트로그램</b>에 시간·주파수 마스킹을 걸었다.
+          영상의 Cutout과 발상이 같지만, 음성에서 무엇이 의미를 보존하는 마스킹인지를 다시 물은 결과다.</p>
+        <p><b>검출 · 분할.</b> 분류와 달리 기하 변환이 <b>박스와 마스크를 함께 바꾸므로</b> 증강이 라벨 갱신을 수반한다.
+          Zoph 외(ECCV 2019)는 검출 전용 증강 정책을 탐색했고, YOLOv4(2020)의 Mosaic은 네 이미지를 한 장으로 이어 붙여
+          작은 객체 표본을 늘렸으며, Copy-Paste(CVPR 2021)는 인스턴스를 잘라 다른 이미지에 붙이는 단순한 방법이
+          분할에서 강력함을 보였다. Bag of Freebies(2019)는 이런 “학습 시점에만 비용이 드는” 기법들을 묶어 정리했다.</p>
+      </section>
+
+      <section>
+        <h2 id="open">아직 열려 있는 문제</h2>
+        <p class="section-intro">수집한 52편이 <b>다루지 않은</b> 것에서 남은 질문이 드러난다.</p>
+        <ul>
+          <li><b>정책의 전이성.</b> AutoAugment 계열은 데이터셋마다 정책이 다르다는 것을 보였지만,
+            어떤 성질이 정책을 전이 가능하게 만드는지는 정리되지 않았다.</li>
+          <li><b>증강과 아키텍처의 결합.</b> 정책 탐색과 NAS는 문제 구조가 같은데도 대체로 따로 다뤄졌다.
+            이 저장소가 겨냥하는 빈 구역이며, <a href="07-semantics.html">07 augment 재해석</a>과
+            <a href="08-ideas.html">08 연구 제안</a>에서 이어 다룬다.</li>
+          <li><b>평가 프로토콜.</b> 증강의 이득은 학습 예산 · 정규화 강도 · 학습률 스케줄과 얽혀 있다.
+            TrivialAugment가 준 교훈의 절반은 “비교가 공정하지 않았다”는 것이다.</li>
+          <li><b>합성 데이터의 검증.</b> 확산 모델 증강은 성능은 보였지만 분포 이동 · 저작권 · 평가 기준이 열려 있다.</li>
+          <li><b>강한 증강과 라벨 노이즈.</b> 일관성 학습은 강한 증강을 전제하는데,
+            라벨이 잡음이 섞인 실제 데이터에서 그 전제가 언제 깨지는지는 덜 연구됐다.</li>
+        </ul>
+      </section>
+
+      <section data-toc-exclude>
+        <h2 id="refs">참고문헌 — 대표 논문 52편</h2>
+        <p class="section-intro">이 저장소가 수집한 논문 전체다. <b>[검증]</b>은 PDF를 실제로 받은 51편, <b>[미확보]</b>는 오픈액세스 사본이 없어 서지만 확인한 1편이다. 인용수는 2026-07-28 기준 S2 · OpenAlex 중 큰 값이고,
+          연도는 정식 게재 연도다. PDF는 로컬 <code>papers/landmark/</code>에 있으며 저장소에는 포함하지 않는다
+          (대용량 바이너리이므로 <code>.gitignore</code> 대상이다).</p>
+        <div class="refs">
+        <div class="refgroup">
+          <h3>기초와 전사 <span class="count">· 6편 · 불변성을 손으로 넣던 시기와 정규화 이론</span></h3>
+          <p class="ref"><b>[검증] SMOTE: Synthetic Minority Over-sampling Technique.</b> Chawla, Bowyer, Hall 외. <b>JAIR 2002</b> · 인용 31,644. <a href="https://arxiv.org/abs/1106.1813">arXiv</a> · <a href="https://doi.org/10.1613/jair.953">DOI</a></p>
+          <p class="ref"><b>[미확보] Best practices for convolutional neural networks applied to visual document analysis.</b> Simard, Steinkraus, Platt. <b>ICDAR 2003</b> · 인용 3,058. <a href="https://doi.org/10.1109/icdar.2003.1227801">DOI</a> <b>오픈액세스 사본 없음 — 이 저장소에 PDF가 없다.</b></p>
+          <p class="ref"><b>[검증] ImageNet classification with deep convolutional neural networks.</b> Krizhevsky, Sutskever, Hinton. <b>NeurIPS 2012</b> · 인용 130,454. <a href="https://doi.org/10.1145/3065386">DOI</a></p>
+          <p class="ref"><b>[검증] Dropout: a simple way to prevent neural networks from overfitting.</b> Srivastava, Hinton, Krizhevsky 외. <b>JMLR 2014</b> · 인용 43,834. <a href="https://doi.org/10.5555/2627435.2670313">DOI</a></p>
+          <p class="ref"><b>[검증] DropBlock: A regularization method for convolutional networks.</b> Ghiasi, Lin, Le. <b>NeurIPS 2018</b> · 인용 1,055. <a href="https://arxiv.org/abs/1810.12890">arXiv</a></p>
+          <p class="ref"><b>[검증] When Does Label Smoothing Help?.</b> Müller, Kornblith, Hinton. <b>NeurIPS 2019</b> · 인용 2,436. <a href="https://arxiv.org/abs/1906.02629">arXiv</a></p>
+        </div>
+        <div class="refgroup">
+          <h3>정보 삭제 <span class="count">· 4편 · 입력의 일부를 지워 의존을 끊는다</span></h3>
+          <p class="ref"><b>[검증] Improved Regularization of Convolutional Neural Networks with Cutout.</b> DeVries, Taylor. <b>arXiv 2017</b> · 인용 4,346. <a href="https://arxiv.org/abs/1708.04552">arXiv</a></p>
+          <p class="ref"><b>[검증] Hide-and-Seek: Forcing a Network to be Meticulous for Weakly-Supervised Object and Action Localization.</b> Singh, Lee. <b>ICCV 2017</b> · 인용 739. <a href="https://arxiv.org/abs/1704.04232">arXiv</a> · <a href="https://doi.org/10.1109/iccv.2017.381">DOI</a></p>
+          <p class="ref"><b>[검증] Random Erasing Data Augmentation.</b> Zhong, Zheng, Kang 외. <b>AAAI 2020</b> · 인용 4,248. <a href="https://arxiv.org/abs/1708.04896">arXiv</a> · <a href="https://doi.org/10.1609/aaai.v34i07.7000">DOI</a></p>
+          <p class="ref"><b>[검증] GridMask Data Augmentation.</b> Chen, Liu, Zhao 외. <b>arXiv 2020</b> · 인용 382. <a href="https://arxiv.org/abs/2001.04086">arXiv</a></p>
+        </div>
+        <div class="refgroup">
+          <h3>표본 혼합 <span class="count">· 7편 · 라벨 보존 가정을 버린 계열</span></h3>
+          <p class="ref"><b>[검증] mixup: Beyond Empirical Risk Minimization.</b> Zhang, Cissé, Dauphin 외. <b>ICLR 2018</b> · 인용 12,111. <a href="https://arxiv.org/abs/1710.09412">arXiv</a></p>
+          <p class="ref"><b>[검증] Data Augmentation by Pairing Samples for Images Classification.</b> Inoue. <b>arXiv 2018</b> · 인용 470. <a href="https://arxiv.org/abs/1801.02929">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.1801.02929">DOI</a></p>
+          <p class="ref"><b>[검증] CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features.</b> Yun, Han, Chun 외. <b>ICCV 2019</b> · 인용 6,091. <a href="https://arxiv.org/abs/1905.04899">arXiv</a> · <a href="https://doi.org/10.1109/iccv.2019.00612">DOI</a></p>
+          <p class="ref"><b>[검증] Manifold Mixup: Better Representations by Interpolating Hidden States.</b> Verma, Lamb, Beckham 외. <b>ICML 2019</b> · 인용 477. <a href="https://arxiv.org/abs/1806.05236">arXiv</a></p>
+          <p class="ref"><b>[검증] Puzzle Mix: Exploiting Saliency and Local Statistics for Optimal Mixup.</b> Kim, Choo, Song. <b>ICML 2020</b> · 인용 474. <a href="https://arxiv.org/abs/2009.06962">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.2009.06962">DOI</a></p>
+          <p class="ref"><b>[검증] SaliencyMix: A Saliency Guided Data Augmentation Strategy for Better Regularization.</b> Uddin, Monira, Shin 외. <b>ICLR 2021</b> · 인용 287. <a href="https://arxiv.org/abs/2006.01791">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.2006.01791">DOI</a></p>
+          <p class="ref"><b>[검증] Co-Mixup: Saliency Guided Joint Mixup with Supermodular Diversity.</b> Kim, Choo, Jeong 외. <b>ICLR 2021</b> · 인용 217. <a href="https://arxiv.org/abs/2102.03065">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.2102.03065">DOI</a></p>
+        </div>
+        <div class="refgroup">
+          <h3>정책 탐색 <span class="count">· 11편 · 증강 정책을 찾고, 곧 버리는 과정</span></h3>
+          <p class="ref"><b>[검증] AutoAugment: Learning Augmentation Policies from Data.</b> Cubuk, Zoph, Mané 외. <b>CVPR 2019</b> · 인용 1,986. <a href="https://arxiv.org/abs/1805.09501">arXiv</a></p>
+          <p class="ref"><b>[검증] Fast AutoAugment.</b> Lim, Kim, Kim 외. <b>NeurIPS 2019</b> · 인용 662. <a href="https://arxiv.org/abs/1905.00397">arXiv</a></p>
+          <p class="ref"><b>[검증] Learning Data Augmentation Strategies for Object Detection.</b> Zoph, Cubuk, Ghiasi 외. <b>ECCV 2019</b> · 인용 607. <a href="https://arxiv.org/abs/1906.11172">arXiv</a> · <a href="https://doi.org/10.1007/978-3-030-58583-9_34">DOI</a></p>
+          <p class="ref"><b>[검증] Population Based Augmentation: Efficient Learning of Augmentation Policy Schedules.</b> Ho, Liang, Stoica 외. <b>ICML 2019</b> · 인용 444. <a href="https://arxiv.org/abs/1905.05393">arXiv</a></p>
+          <p class="ref"><b>[검증] RandAugment: Practical automated data augmentation with a reduced search space.</b> Cubuk, Zoph, Shlens 외. <b>NeurIPS 2020</b> · 인용 4,310. <a href="https://arxiv.org/abs/1909.13719">arXiv</a> · <a href="https://doi.org/10.1109/cvprw50498.2020.00359">DOI</a></p>
+          <p class="ref"><b>[검증] Faster AutoAugment: Learning Augmentation Strategies using Backpropagation.</b> Hataya, Zdenek, Yoshizoe 외. <b>ECCV 2020</b> · 인용 238. <a href="https://arxiv.org/abs/1911.06987">arXiv</a> · <a href="https://doi.org/10.1007/978-3-030-58595-2_1">DOI</a></p>
+          <p class="ref"><b>[검증] Adversarial AutoAugment.</b> Zhang, Wang, Zhang 외. <b>ICLR 2020</b> · 인용 215. <a href="https://arxiv.org/abs/1912.11188">arXiv</a></p>
+          <p class="ref"><b>[검증] DADA: Differentiable Automatic Data Augmentation.</b> Li, Hu, Wang 외. <b>ECCV 2020</b> · 인용 118. <a href="https://arxiv.org/abs/2003.03780">arXiv</a> · <a href="https://doi.org/10.1007/978-3-030-58542-6_35">DOI</a></p>
+          <p class="ref"><b>[검증] UniformAugment: A Search-free Probabilistic Data Augmentation Approach.</b> LingChen, Khonsari, Lashkari 외. <b>arXiv 2020</b> · 인용 62. <a href="https://arxiv.org/abs/2003.14348">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.2003.14348">DOI</a></p>
+          <p class="ref"><b>[검증] TrivialAugment: Tuning-free Yet State-of-the-Art Data Augmentation.</b> Müller, Hutter. <b>ICCV 2021</b> · 인용 406. <a href="https://arxiv.org/abs/2103.10158">arXiv</a> · <a href="https://doi.org/10.1109/iccv48922.2021.00081">DOI</a></p>
+          <p class="ref"><b>[검증] Deep AutoAugment.</b> Zheng, Zhang, Yan 외. <b>ICLR 2022</b> · 인용 32. <a href="https://arxiv.org/abs/2203.06172">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.2203.06172">DOI</a></p>
+        </div>
+        <div class="refgroup">
+          <h3>일관성 · 자기지도 <span class="count">· 10편 · 증강이 손실함수가 된다</span></h3>
+          <p class="ref"><b>[검증] MixMatch: A Holistic Approach to Semi-Supervised Learning.</b> Berthelot, Carlini, Goodfellow 외. <b>NeurIPS 2019</b> · 인용 3,594. <a href="https://arxiv.org/abs/1905.02249">arXiv</a></p>
+          <p class="ref"><b>[검증] A Simple Framework for Contrastive Learning of Visual Representations.</b> Chen, Kornblith, Norouzi 외. <b>ICML 2020</b> · 인용 25,385. <a href="https://arxiv.org/abs/2002.05709">arXiv</a></p>
+          <p class="ref"><b>[검증] Momentum Contrast for Unsupervised Visual Representation Learning.</b> He, Fan, Wu 외. <b>CVPR 2020</b> · 인용 15,394. <a href="https://arxiv.org/abs/1911.05722">arXiv</a> · <a href="https://doi.org/10.1109/cvpr42600.2020.00975">DOI</a></p>
+          <p class="ref"><b>[검증] Bootstrap your own latent: A new approach to self-supervised Learning.</b> Grill, Strub, Altché 외. <b>NeurIPS 2020</b> · 인용 8,820. <a href="https://arxiv.org/abs/2006.07733">arXiv</a></p>
+          <p class="ref"><b>[검증] FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence.</b> Sohn, Berthelot, Li 외. <b>NeurIPS 2020</b> · 인용 4,887. <a href="https://arxiv.org/abs/2001.07685">arXiv</a></p>
+          <p class="ref"><b>[검증] Self-training with Noisy Student improves ImageNet classification.</b> Xie, Luong, Hovy 외. <b>CVPR 2020</b> · 인용 2,816. <a href="https://arxiv.org/abs/1911.04252">arXiv</a> · <a href="https://doi.org/10.1109/cvpr42600.2020.01070">DOI</a></p>
+          <p class="ref"><b>[검증] Unsupervised Data Augmentation for Consistency Training.</b> Xie, Dai, Hovy 외. <b>NeurIPS 2020</b> · 인용 2,711. <a href="https://arxiv.org/abs/1904.12848">arXiv</a></p>
+          <p class="ref"><b>[검증] AugMix: A Simple Data Processing Method to Improve Robustness and Uncertainty.</b> Hendrycks, Mu, Cubuk 외. <b>ICLR 2020</b> · 인용 1,621. <a href="https://arxiv.org/abs/1912.02781">arXiv</a></p>
+          <p class="ref"><b>[검증] ReMixMatch: Semi-Supervised Learning with Distribution Alignment and Augmentation Anchoring.</b> Berthelot, Carlini, Cubuk 외. <b>ICLR 2020</b> · 인용 796. <a href="https://arxiv.org/abs/1911.09785">arXiv</a></p>
+          <p class="ref"><b>[검증] Adversarial Examples Improve Image Recognition.</b> Xie, Tan, Gong 외. <b>CVPR 2020</b> · 인용 626. <a href="https://arxiv.org/abs/1911.09665">arXiv</a> · <a href="https://doi.org/10.1109/cvpr42600.2020.00090">DOI</a></p>
+        </div>
+        <div class="refgroup">
+          <h3>검출 · 분할 <span class="count">· 3편 · 라벨을 함께 갱신해야 하는 증강</span></h3>
+          <p class="ref"><b>[검증] Bag of Freebies for Training Object Detection Neural Networks.</b> Zhang, He, Zhang 외. <b>arXiv 2019</b> · 인용 203. <a href="https://arxiv.org/abs/1902.04103">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.1902.04103">DOI</a></p>
+          <p class="ref"><b>[검증] YOLOv4: Optimal Speed and Accuracy of Object Detection.</b> Bochkovskiy, Wang, Liao. <b>arXiv 2020</b> · 인용 15,906. <a href="https://arxiv.org/abs/2004.10934">arXiv</a></p>
+          <p class="ref"><b>[검증] Simple Copy-Paste is a Strong Data Augmentation Method for Instance Segmentation.</b> Ghiasi, Cui, Srinivas 외. <b>CVPR 2021</b> · 인용 1,323. <a href="https://arxiv.org/abs/2012.07177">arXiv</a> · <a href="https://doi.org/10.1109/cvpr46437.2021.00294">DOI</a></p>
+        </div>
+        <div class="refgroup">
+          <h3>언어 <span class="count">· 4편 · 역번역에서 자기생성까지</span></h3>
+          <p class="ref"><b>[검증] Improving Neural Machine Translation Models with Monolingual Data.</b> Sennrich, Haddow, Birch. <b>ACL 2016</b> · 인용 2,982. <a href="https://arxiv.org/abs/1511.06709">arXiv</a> · <a href="https://doi.org/10.18653/v1/p16-1009">DOI</a></p>
+          <p class="ref"><b>[검증] EDA: Easy Data Augmentation Techniques for Boosting Performance on Text Classification Tasks.</b> Wei, Zou. <b>EMNLP 2019</b> · 인용 2,365. <a href="https://arxiv.org/abs/1901.11196">arXiv</a> · <a href="https://doi.org/10.18653/v1/d19-1670">DOI</a></p>
+          <p class="ref"><b>[검증] A Survey of Data Augmentation Approaches for NLP.</b> Feng, Gangal, Wei 외. <b>ACL 2021</b> · 인용 1,001. <a href="https://arxiv.org/abs/2105.03075">arXiv</a> · <a href="https://doi.org/10.18653/v1/2021.findings-acl.84">DOI</a></p>
+          <p class="ref"><b>[검증] Self-Instruct: Aligning Language Models with Self-Generated Instructions.</b> Wang, Kordi, Mishra 외. <b>ACL 2023</b> · 인용 3,463. <a href="https://arxiv.org/abs/2212.10560">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.2212.10560">DOI</a></p>
+        </div>
+        <div class="refgroup">
+          <h3>음성 <span class="count">· 1편 · 스펙트로그램 마스킹</span></h3>
+          <p class="ref"><b>[검증] SpecAugment: A Simple Data Augmentation Method for Automatic Speech Recognition.</b> Park, Chan, Zhang 외. <b>INTERSPEECH 2019</b> · 인용 4,139. <a href="https://arxiv.org/abs/1904.08779">arXiv</a> · <a href="https://doi.org/10.21437/interspeech.2019-2680">DOI</a></p>
+        </div>
+        <div class="refgroup">
+          <h3>생성 증강 <span class="count">· 4편 · 생성 모델을 돕다가, 생성 모델이 증강기가 되다</span></h3>
+          <p class="ref"><b>[검증] Training Generative Adversarial Networks with Limited Data.</b> Karras, Aittala, Hellsten 외. <b>NeurIPS 2020</b> · 인용 2,291. <a href="https://arxiv.org/abs/2006.06676">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.2006.06676">DOI</a></p>
+          <p class="ref"><b>[검증] Differentiable Augmentation for Data-Efficient GAN Training.</b> Zhao, Liu, Lin 외. <b>NeurIPS 2020</b> · 인용 695. <a href="https://arxiv.org/abs/2006.10738">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.2006.10738">DOI</a></p>
+          <p class="ref"><b>[검증] Synthetic Data from Diffusion Models Improves ImageNet Classification.</b> Azizi, Kornblith, Saharia 외. <b>TMLR 2023</b> · 인용 454. <a href="https://arxiv.org/abs/2304.08466">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.2304.08466">DOI</a></p>
+          <p class="ref"><b>[검증] Is synthetic data from generative models ready for image recognition?.</b> He, Sun, Yu 외. <b>ICLR 2023</b> · 인용 425. <a href="https://arxiv.org/abs/2210.07574">arXiv</a> · <a href="https://doi.org/10.48550/arxiv.2210.07574">DOI</a></p>
+        </div>
+        <div class="refgroup">
+          <h3>서베이 <span class="count">· 2편 · 분야 전체를 정리한 문헌</span></h3>
+          <p class="ref"><b>[검증] A survey on Image Data Augmentation for Deep Learning.</b> Shorten, Khoshgoftaar. <b>Journal of Big Data 2019</b> · 인용 12,640. <a href="https://doi.org/10.1186/s40537-019-0197-0">DOI</a></p>
+          <p class="ref"><b>[검증] A Comprehensive Survey of Image Augmentation Techniques for Deep Learning.</b> Xu, Yoon, Fuentes 외. <b>Pattern Recognition 2023</b> · 인용 646. <a href="https://arxiv.org/abs/2205.01491">arXiv</a> · <a href="https://doi.org/10.1016/j.patcog.2023.109347">DOI</a></p>
+        </div>
+        </div>
+      </section>
+
+      <nav class="page-nav" aria-label="페이지 이동">
+        <a href="../index.html"><small>← 이전</small><span>허브</span></a>
+        <a href="01-summary.html"><small>다음 →</small><span>01 · 결론 요약</span></a>
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="이 페이지 목차">
+      <details open>
+        <summary>이 페이지 목차</summary>
+        <ol></ol>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner wrap">
+      <p class="foot">Augmentation × NAS Research Radar · Augmentation Research</p>
+      <nav class="footer-nav" aria-label="보조 내비게이션">
+        <a href="../index.html">허브</a>
+        <a href="../full.html">전체 보기</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
