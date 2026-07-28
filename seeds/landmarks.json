@@ -2,12 +2,13 @@
   "_comment": [
     "Augmentation 분야 대표(landmark) 논문 시드 목록.",
     "arxiv 필드는 확신하는 경우에만 기입했고, 없으면 제목으로 S2/OpenAlex/arXiv에서 해석한다.",
+    "pdf 필드는 arXiv 이전 시대 고전처럼 DOI가 ACM 스텁이라 자동 해석이 실패하는 경우에만 쓴다(직접 확인한 공식 OA URL).",
     "group은 저장 디렉터리 분류에 사용된다."
   ],
   "papers": [
-    {"group": "01_foundations", "title": "ImageNet Classification with Deep Convolutional Neural Networks", "year": 2012, "venue": "NeurIPS"},
+    {"group": "01_foundations", "title": "ImageNet Classification with Deep Convolutional Neural Networks", "year": 2012, "venue": "NeurIPS", "pdf": "https://papers.nips.cc/paper_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf"},
     {"group": "01_foundations", "title": "Best Practices for Convolutional Neural Networks Applied to Visual Document Analysis", "year": 2003, "venue": "ICDAR"},
-    {"group": "01_foundations", "title": "Dropout: A Simple Way to Prevent Neural Networks from Overfitting", "year": 2014, "venue": "JMLR"},
+    {"group": "01_foundations", "title": "Dropout: A Simple Way to Prevent Neural Networks from Overfitting", "year": 2014, "venue": "JMLR", "pdf": "https://jmlr.org/papers/volume15/srivastava14a/srivastava14a.pdf"},
     {"group": "01_foundations", "title": "SMOTE: Synthetic Minority Over-sampling Technique", "year": 2002, "venue": "JAIR", "doi": "10.1613/jair.953"},
     {"group": "01_foundations", "title": "When Does Label Smoothing Help?", "year": 2019, "venue": "NeurIPS", "arxiv": "1906.02629"},
     {"group": "01_foundations", "title": "DropBlock: A regularization method for convolutional networks", "year": 2018, "venue": "NeurIPS", "arxiv": "1810.12890"},

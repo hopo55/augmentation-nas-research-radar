@@ -31,6 +31,21 @@ python3 -m radar.harvest recent --years 2025-2026 --out papers
 python3 -m radar.harvest all --out papers --max-recent 500
 ```
 
+1차 실행에서 실패한 논문은 두 개의 회수 패스로 다시 시도한다. 순서대로 돌린다
+(동시에 돌리면 arXiv API에서 429를 받는다):
+
+```bash
+python3 -m radar.rescue       --out papers   # 제목으로 arXiv 재검색
+python3 -m radar.proceedings  --out papers   # CVF(CVPR/ICCV/WACV) 공식 목차 매칭
+```
+
+- **`radar.rescue`** — 페이월 저널 논문은 저자가 arXiv에 프리프린트를 올려두고도 출판사
+  메타데이터에 그 링크가 없는 경우가 많다. 제목으로 arXiv를 검색하되 **정규화 제목이
+  완전히 일치할 때만** 채택한다(부분 일치는 다른 논문일 위험이 크다).
+- **`radar.proceedings`** — S2/OpenAlex가 CVF 링크를 놓친 CVPR/ICCV 논문을 회수한다.
+  `openaccess.thecvf.com`의 venue-year 목차를 **한 번만** 받아 제목으로 매칭하므로,
+  논문마다 조회하는 것보다 훨씬 싸다.
+
 | 옵션 | 기본값 | 설명 |
 |---|---|---|
 | `--out` | `$PAPERS_DIR` 또는 `papers` | PDF 저장 루트 |
@@ -95,3 +110,28 @@ S2 `search/match` → OpenAlex → arXiv 순으로 해석하되, 정규화한 �
 ## 재실행
 
 이미 받은 PDF는 건너뛴다(파일 존재 + 최소 크기 확인). 실패분만 다시 시도하려면 같은 명령을 다시 실행하면 된다.
+
+`write_index()`는 기존 `index.json`과 **병합**한다. 따라서 `landmarks`만 다시 돌려도 앞서 모은
+`recent` 기록이 날아가지 않는다. 재실행 때 DOI가 새로 해석되면 식별자 키가 바뀌므로,
+병합은 식별자와 정규화 제목 **양쪽**으로 대조해 같은 논문이 중복 등록되지 않게 한다.
+
+## 첫 수집 결과 (2026-07-28)
+
+| 구분 | 확보 | 전체 | 비율 |
+|---|---|---|---|
+| landmark | 51 | 52 | 98% |
+| recent (2025–2026) | 266 | 430 | 62% |
+| **합계** | **317** | **482** | **66%** |
+
+미확보 165건은 대부분 **오픈액세스 사본이 존재하지 않는** 논문이다:
+Pattern Recognition·TPAMI·TNNLS·TIP·Medical Image Analysis 등 Elsevier/IEEE 저널이 148건을 차지한다.
+`.env`에 기관 구독 키(`ELSEVIER_API_KEY`, `IEEE_API_KEY`, `SPRINGER_API_KEY`)가 있으므로
+**구독 범위 안에서** 별도 경로를 붙이면 이 중 상당수를 받을 수 있다. 이 수집기는 그 경로를 쓰지 않는다.
+
+### 알려진 데이터 품질 이슈
+
+- 일부 레코드의 venue 연도가 소스에서 잘못 붙어 있다. 예: `ICCV 2026` 5건 —
+  ICCV는 홀수 해에만 열리므로 실제로는 존재하지 않는 조합이다(대개 "ICCV 투고/게재 예정"
+  프리프린트가 그렇게 색인된 것). CVF 목차 조회는 0건을 반환하므로 자동으로 걸러진다.
+- `relevance=1`(초록에서만 augmentation 언급) 레코드에는 augmentation이 주제가 아닌
+  논문이 섞여 있다. 정밀한 선별이 필요하면 `index.csv`에서 `relevance=2`만 쓰면 된다.

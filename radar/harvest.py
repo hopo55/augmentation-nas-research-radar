@@ -134,6 +134,11 @@ def resolve_landmark(entry: dict, s2: SemanticScholar, oa: OpenAlex, ax: ArXiv) 
     if not rec.get("doi") and entry.get("doi"):
         rec["doi"] = entry["doi"]
 
+    # arXiv 이전 시대 고전은 DOI가 ACM 스텁이라 자동 해석이 실패한다.
+    # 시드에 공식 OA URL을 직접 적어 둔 경우 그것을 최우선으로 쓴다.
+    if entry.get("pdf"):
+        rec["pdf_hints"] = [entry["pdf"], *(rec.get("pdf_hints") or [])]
+
     rec["group"] = entry.get("group", "misc")
     rec["seed_title"] = entry["title"]
     rec["venue"] = entry.get("venue") or rec.get("venue_raw") or "unknown"
@@ -242,8 +247,32 @@ INDEX_COLS = [
 ]
 
 
-def write_index(root: Path, records: list[dict]) -> None:
+def write_index(root: Path, records: list[dict], *, merge_existing: bool = True) -> None:
+    """인덱스를 쓴다. 기존 index.json이 있으면 병합한다.
+
+    `landmarks`만 재실행해도 앞서 수집한 `recent` 기록이 날아가지 않도록,
+    같은 논문은 새 레코드로 갱신하고 나머지는 보존한다.
+    """
     root.mkdir(parents=True, exist_ok=True)
+
+    if merge_existing:
+        prev_path = root / "index.json"
+        if prev_path.is_file():
+            try:
+                previous = json.loads(prev_path.read_text(encoding="utf-8"))
+            except (ValueError, OSError):
+                previous = []
+            # 재실행 때 DOI가 새로 해석되면 dedupe_key가 바뀌므로, 식별자와
+            # 정규화 제목 양쪽으로 대조해야 같은 논문이 중복 등록되지 않는다.
+            fresh_ids = {dedupe_key(r) for r in records}
+            fresh_titles = {norm_title(r.get("title", "")) for r in records if r.get("title")}
+            keep = [
+                r for r in previous
+                if dedupe_key(r) not in fresh_ids
+                and norm_title(r.get("title", "")) not in fresh_titles
+            ]
+            records = keep + records
+
     rows = []
     for r in sorted(records, key=lambda x: (x.get("kind", ""), x.get("group", ""), -(x.get("year") or 0))):
         rows.append({
