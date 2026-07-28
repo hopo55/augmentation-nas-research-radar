@@ -9,3 +9,8 @@ __pycache__/
 .venv/
 venv/
 .DS_Store
+
+# 다운로드한 논문 PDF (대용량 바이너리, git 추적 제외)
+papers/
+*.pdf
+*.pyc

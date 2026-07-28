@@ -1,0 +1,70 @@
+{
+  "_comment": [
+    "Augmentation 분야 대표(landmark) 논문 시드 목록.",
+    "arxiv 필드는 확신하는 경우에만 기입했고, 없으면 제목으로 S2/OpenAlex/arXiv에서 해석한다.",
+    "group은 저장 디렉터리 분류에 사용된다."
+  ],
+  "papers": [
+    {"group": "01_foundations", "title": "ImageNet Classification with Deep Convolutional Neural Networks", "year": 2012, "venue": "NeurIPS"},
+    {"group": "01_foundations", "title": "Best Practices for Convolutional Neural Networks Applied to Visual Document Analysis", "year": 2003, "venue": "ICDAR"},
+    {"group": "01_foundations", "title": "Dropout: A Simple Way to Prevent Neural Networks from Overfitting", "year": 2014, "venue": "JMLR"},
+    {"group": "01_foundations", "title": "SMOTE: Synthetic Minority Over-sampling Technique", "year": 2002, "venue": "JAIR", "doi": "10.1613/jair.953"},
+    {"group": "01_foundations", "title": "When Does Label Smoothing Help?", "year": 2019, "venue": "NeurIPS", "arxiv": "1906.02629"},
+    {"group": "01_foundations", "title": "DropBlock: A regularization method for convolutional networks", "year": 2018, "venue": "NeurIPS", "arxiv": "1810.12890"},
+
+    {"group": "02_mixing", "title": "mixup: Beyond Empirical Risk Minimization", "year": 2018, "venue": "ICLR", "arxiv": "1710.09412"},
+    {"group": "02_mixing", "title": "CutMix: Regularization Strategy to Train Strong Classifiers with Localizable Features", "year": 2019, "venue": "ICCV", "arxiv": "1905.04899"},
+    {"group": "02_mixing", "title": "Manifold Mixup: Better Representations by Interpolating Hidden States", "year": 2019, "venue": "ICML", "arxiv": "1806.05236"},
+    {"group": "02_mixing", "title": "Puzzle Mix: Exploiting Saliency and Local Statistics for Optimal Mixup", "year": 2020, "venue": "ICML"},
+    {"group": "02_mixing", "title": "Co-Mixup: Saliency Guided Joint Mixup with Supermodular Diversity", "year": 2021, "venue": "ICLR"},
+    {"group": "02_mixing", "title": "SaliencyMix: A Saliency Guided Data Augmentation Strategy for Better Regularization", "year": 2021, "venue": "ICLR"},
+    {"group": "02_mixing", "title": "Data Augmentation by Pairing Samples for Images Classification", "year": 2018, "venue": "arXiv"},
+
+    {"group": "03_erasing", "title": "Improved Regularization of Convolutional Neural Networks with Cutout", "year": 2017, "venue": "arXiv", "arxiv": "1708.04552"},
+    {"group": "03_erasing", "title": "Random Erasing Data Augmentation", "year": 2020, "venue": "AAAI", "arxiv": "1708.04896"},
+    {"group": "03_erasing", "title": "GridMask Data Augmentation", "year": 2020, "venue": "arXiv", "arxiv": "2001.04086"},
+    {"group": "03_erasing", "title": "Hide-and-Seek: Forcing a Network to be Meticulous for Weakly-supervised Object and Action Localization", "year": 2017, "venue": "ICCV"},
+
+    {"group": "04_policy_search", "title": "AutoAugment: Learning Augmentation Strategies from Data", "year": 2019, "venue": "CVPR", "arxiv": "1805.09501"},
+    {"group": "04_policy_search", "title": "Fast AutoAugment", "year": 2019, "venue": "NeurIPS", "arxiv": "1905.00397"},
+    {"group": "04_policy_search", "title": "Population Based Augmentation: Efficient Learning of Augmentation Policy Schedules", "year": 2019, "venue": "ICML", "arxiv": "1905.05393"},
+    {"group": "04_policy_search", "title": "RandAugment: Practical automated data augmentation with a reduced search space", "year": 2020, "venue": "NeurIPS", "arxiv": "1909.13719"},
+    {"group": "04_policy_search", "title": "Adversarial AutoAugment", "year": 2020, "venue": "ICLR", "arxiv": "1912.11188"},
+    {"group": "04_policy_search", "title": "Faster AutoAugment: Learning Augmentation Strategies using Backpropagation", "year": 2020, "venue": "ECCV"},
+    {"group": "04_policy_search", "title": "DADA: Differentiable Automatic Data Augmentation", "year": 2020, "venue": "ECCV"},
+    {"group": "04_policy_search", "title": "TrivialAugment: Tuning-free Yet State-of-the-Art Data Augmentation", "year": 2021, "venue": "ICCV", "arxiv": "2103.10158"},
+    {"group": "04_policy_search", "title": "Deep AutoAugment", "year": 2022, "venue": "ICLR"},
+    {"group": "04_policy_search", "title": "UniformAugment: A Search-free Probabilistic Data Augmentation Approach", "year": 2020, "venue": "arXiv"},
+    {"group": "04_policy_search", "title": "Learning Data Augmentation Strategies for Object Detection", "year": 2019, "venue": "ECCV", "arxiv": "1906.11172"},
+
+    {"group": "05_consistency_ssl", "title": "A Simple Framework for Contrastive Learning of Visual Representations", "year": 2020, "venue": "ICML", "arxiv": "2002.05709"},
+    {"group": "05_consistency_ssl", "title": "Momentum Contrast for Unsupervised Visual Representation Learning", "year": 2020, "venue": "CVPR", "arxiv": "1911.05722"},
+    {"group": "05_consistency_ssl", "title": "Bootstrap your own latent: A new approach to self-supervised Learning", "year": 2020, "venue": "NeurIPS", "arxiv": "2006.07733"},
+    {"group": "05_consistency_ssl", "title": "MixMatch: A Holistic Approach to Semi-Supervised Learning", "year": 2019, "venue": "NeurIPS", "arxiv": "1905.02249"},
+    {"group": "05_consistency_ssl", "title": "ReMixMatch: Semi-Supervised Learning with Distribution Alignment and Augmentation Anchoring", "year": 2020, "venue": "ICLR", "arxiv": "1911.09785"},
+    {"group": "05_consistency_ssl", "title": "FixMatch: Simplifying Semi-Supervised Learning with Consistency and Confidence", "year": 2020, "venue": "NeurIPS", "arxiv": "2001.07685"},
+    {"group": "05_consistency_ssl", "title": "Unsupervised Data Augmentation for Consistency Training", "year": 2020, "venue": "NeurIPS", "arxiv": "1904.12848"},
+    {"group": "05_consistency_ssl", "title": "Self-training with Noisy Student improves ImageNet classification", "year": 2020, "venue": "CVPR", "arxiv": "1911.04252"},
+    {"group": "05_consistency_ssl", "title": "AugMix: A Simple Data Processing Method to Improve Robustness and Uncertainty", "year": 2020, "venue": "ICLR", "arxiv": "1912.02781"},
+    {"group": "05_consistency_ssl", "title": "Adversarial Examples Improve Image Recognition", "year": 2020, "venue": "CVPR", "arxiv": "1911.09665"},
+
+    {"group": "06_detection_seg", "title": "Simple Copy-Paste is a Strong Data Augmentation Method for Instance Segmentation", "year": 2021, "venue": "CVPR", "arxiv": "2012.07177"},
+    {"group": "06_detection_seg", "title": "YOLOv4: Optimal Speed and Accuracy of Object Detection", "year": 2020, "venue": "arXiv", "arxiv": "2004.10934"},
+    {"group": "06_detection_seg", "title": "Bag of Freebies for Training Object Detection Neural Networks", "year": 2019, "venue": "arXiv"},
+
+    {"group": "07_nlp", "title": "EDA: Easy Data Augmentation Techniques for Boosting Performance on Text Classification Tasks", "year": 2019, "venue": "EMNLP", "arxiv": "1901.11196"},
+    {"group": "07_nlp", "title": "Improving Neural Machine Translation Models with Monolingual Data", "year": 2016, "venue": "ACL", "arxiv": "1511.06709"},
+    {"group": "07_nlp", "title": "A Survey of Data Augmentation Approaches for NLP", "year": 2021, "venue": "ACL", "arxiv": "2105.03075"},
+    {"group": "07_nlp", "title": "Self-Instruct: Aligning Language Models with Self-Generated Instructions", "year": 2023, "venue": "ACL", "arxiv": "2212.10560"},
+
+    {"group": "08_speech", "title": "SpecAugment: A Simple Data Augmentation Method for Automatic Speech Recognition", "year": 2019, "venue": "INTERSPEECH", "arxiv": "1904.08779"},
+
+    {"group": "09_generative", "title": "Synthetic Data from Diffusion Models Improves ImageNet Classification", "year": 2023, "venue": "TMLR", "arxiv": "2304.08466"},
+    {"group": "09_generative", "title": "Is synthetic data from generative models ready for image recognition?", "year": 2023, "venue": "ICLR", "arxiv": "2210.07574"},
+    {"group": "09_generative", "title": "Differentiable Augmentation for Data-Efficient GAN Training", "year": 2020, "venue": "NeurIPS"},
+    {"group": "09_generative", "title": "Training Generative Adversarial Networks with Limited Data", "year": 2020, "venue": "NeurIPS"},
+
+    {"group": "10_surveys", "title": "A survey on Image Data Augmentation for Deep Learning", "year": 2019, "venue": "Journal of Big Data", "doi": "10.1186/s40537-019-0197-0"},
+    {"group": "10_surveys", "title": "A Comprehensive Survey of Image Augmentation Techniques for Deep Learning", "year": 2023, "venue": "Pattern Recognition"}
+  ]
+}
