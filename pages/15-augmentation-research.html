@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Augmentation Research — Augmentation × NAS</title>
+  <title>Augmentation Research — 데이터 증강 연구는 어떻게 발전했나</title>
   <meta name="description" content="데이터 증강 연구가 어떤 순서로 무엇을 해결하며 발전했는지, 대표 논문 52편(PDF 확보 51편)을 근거로 여섯 시대와 열 개 범주로 정리한 survey.">
   <link rel="stylesheet" href="../assets/style.css">
   <script src="../assets/app.js" defer></script>
@@ -72,11 +72,11 @@
 <body>
   <header class="site-header">
     <div class="site-header__inner wrap">
-      <a class="site-title" href="../index.html">Augmentation × NAS Research Radar</a>
+      <a class="site-title" href="../index.html">Augmentation Research</a>
       <div class="site-header__actions">
         <nav class="global-nav" aria-label="전역 내비게이션">
-          <a href="../index.html">허브</a>
-          <a href="../full.html">전체 보기</a>
+          <a href="../index.html">홈</a>
+          <a href="https://github.com/hopo55/augmentation-nas-research-radar">GitHub</a>
         </nav>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
           <span class="theme-toggle__icon" aria-hidden="true">☾</span>
@@ -87,7 +87,7 @@
   </header>
 
   <div class="crumb wrap" aria-label="현재 위치">
-    <a href="../index.html">허브</a><span aria-current="page">Augmentation Research</span>
+    <a href="../index.html">홈</a><span aria-current="page">데이터 증강은 어떻게 발전했나</span>
   </div>
 
   <main class="layout wrap">
@@ -118,7 +118,7 @@
           그래서 이 숫자는 <b>참값이 아니라 하한</b>으로 읽어야 하며, 순위가 아니라 자릿수만 의미가 있다.
           연도는 <b>정식 게재 연도</b>를 쓴다. mixup은 arXiv 2017이지만 ICLR 2018로 적었다.</p>
         <p>수집 절차와 한계는 <a href="https://github.com/hopo55/augmentation-nas-research-radar/blob/main/docs/harvester.md">수집기 문서</a>에,
-          이 저장소가 인용을 어떻게 검증하는지는 <a href="02-verification.html">02 검증 로그</a>에 있다.</p>
+          각 논문을 어떤 식별자로 조회하고 무엇을 대조했는지는 그 문서의 “Landmark 시드” 절에 적어 두었다.</p>
       </section>
 
       <section>
@@ -442,8 +442,8 @@
           <li><b>정책의 전이성.</b> AutoAugment 계열은 데이터셋마다 정책이 다르다는 것을 보였지만,
             어떤 성질이 정책을 전이 가능하게 만드는지는 정리되지 않았다.</li>
           <li><b>증강과 아키텍처의 결합.</b> 정책 탐색과 NAS는 문제 구조가 같은데도 대체로 따로 다뤄졌다.
-            이 저장소가 겨냥하는 빈 구역이며, <a href="07-semantics.html">07 augment 재해석</a>과
-            <a href="08-ideas.html">08 연구 제안</a>에서 이어 다룬다.</li>
+            증강 정책 탐색과 아키텍처 탐색은 둘 다 이산 조합 공간에서 비싼 평가를 반복하는데,
+            둘을 하나의 탐색 문제로 세운 연구는 이 목록에 없다.</li>
           <li><b>평가 프로토콜.</b> 증강의 이득은 학습 예산 · 정규화 강도 · 학습률 스케줄과 얽혀 있다.
             TrivialAugment가 준 교훈의 절반은 “비교가 공정하지 않았다”는 것이다.</li>
           <li><b>합성 데이터의 검증.</b> 확산 모델 증강은 성능은 보였지만 분포 이동 · 저작권 · 평가 기준이 열려 있다.</li>
@@ -544,8 +544,8 @@
       </section>
 
       <nav class="page-nav" aria-label="페이지 이동">
-        <a href="../index.html"><small>← 이전</small><span>허브</span></a>
-        <a href="01-summary.html"><small>다음 →</small><span>01 · 결론 요약</span></a>
+        <a href="../index.html"><small>← 돌아가기</small><span>홈</span></a>
+        <a href="https://github.com/hopo55/augmentation-nas-research-radar"><small>저장소 →</small><span>GitHub</span></a>
       </nav>
     </article>
 
@@ -559,10 +559,10 @@
 
   <footer class="site-footer">
     <div class="site-footer__inner wrap">
-      <p class="foot">Augmentation × NAS Research Radar · Augmentation Research</p>
+      <p class="foot">Augmentation Research · 데이터 증강 연구는 어떻게 발전했나</p>
       <nav class="footer-nav" aria-label="보조 내비게이션">
-        <a href="../index.html">허브</a>
-        <a href="../full.html">전체 보기</a>
+        <a href="../index.html">홈</a>
+        <a href="https://github.com/hopo55/augmentation-nas-research-radar">GitHub</a>
       </nav>
     </div>
   </footer>

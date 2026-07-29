@@ -1,91 +1,89 @@
-# Augmentation × NAS — Research Radar
+# Augmentation Research
 
-**📄 [리포트 읽기 (GitHub Pages)](https://hopo55.github.io/augmentation-nas-research-radar/)**
+**📄 [읽기 (GitHub Pages)](https://hopo55.github.io/augmentation-nas-research-radar/)**
 
-Augmentation과 Neural Architecture Search의 교차 지점을 VLA · VLM · World Model · Foundation Model ·
-양자화 · on-device AI로 확장해 정리한 연구 지도다. 판정 기준 장비는 **NVIDIA DGX Spark (GB10) 단일 노드**다.
+데이터 증강 연구가 어떤 순서로 무엇을 해결하며 발전했는지를 **대표 논문 52편**을 근거로
+여섯 시대와 열 개 범주로 정리한 survey다. 논문 목록은 손으로 고른 것이 아니라
+저장소의 수집기가 실제로 찾아 내려받은 것이다.
 
 ## 이 문서가 다른 점
 
-- **인용을 전수 검증했다.** 모든 서지 항목을 OpenAlex · Crossref · Elsevier · OpenReview API로 재조회해
-  실존과 연도·venue를 확인했고, 확인한 항목만 `[검증]`으로 표기했다. 확인하지 못한 것은 그렇다고 적었다.
-- **`augment`를 열 가지로 다시 읽었다.** 데이터 증강 해석은 이미 포화 상태다.
-  같은 키워드를 유지한 채 해석만 바꿨을 때 무엇이 비어 있는지를 42개 구문 질의로 직접 세어 정리했다.
-  → 리포트의 [augment 재해석](https://hopo55.github.io/augmentation-nas-research-radar/#semantics) 절
-- **빈 구역에서 제안을 도출했다.** 특히 세 가지가 비어 있었다.
+- **손에 있는 논문만 근거로 삼았다.** 수집기가 Semantic Scholar · OpenAlex · arXiv로
+  대표 논문 52편을 찾아 오픈액세스 PDF 51편을 내려받았다. 받지 못한 1편(Simard 외, 2003)은
+  참고문헌에서 `[미확보]`로 구분해, 서지만 확인하고 본문은 읽지 못했음을 밝혔다.
+- **인용수를 두 색인에서 교차 확인했다.** Semantic Scholar와 OpenAlex 모두 같은 논문을
+  프리프린트와 게재본으로 쪼개는 일이 있어 한쪽만 보면 실제보다 작게 나온다.
+  실제로 Manifold Mixup은 S2에서 39, OpenAlex에서 477이었고 mixup은 반대로 S2가 더 컸다.
+  둘 중 큰 값을 쓰되 **참값이 아니라 하한**임을 본문에 적어 두었다.
+- **연도는 정식 게재 연도를 쓴다.** mixup은 arXiv 2017이지만 ICLR 2018로 적었다.
+  원래의 프리프린트 연도는 수집 메타데이터에 `arxiv_year`로 남는다.
 
-| 발견 | 내용 | 파생 제안 |
+## 무엇을 정리했나
+
+시대는 끊어지지 않고 겹친다. 새 흐름이 나타나도 앞 흐름이 사라지지 않고,
+오늘의 학습 코드에는 여섯 시대의 산물이 동시에 들어 있다.
+
+| 시대 | 무엇을 풀려 했나 | 대표 |
 |---|---|---|
-| 제약 증강 | ADMM은 augmented Lagrangian 계열로 압축에서 표준(ADMM‑NN 165회 인용)인데, NAS의 하드웨어 제약은 여전히 가중합 스칼라화다 | **12** Augmented‑Lagrangian NAS |
-| 구조 증강 × 데이터 증강 | 두 문헌이 같은 단어를 쓰면서 한 번도 교차하지 않았다 | **13** Doubly‑Augmented NAS Predictor |
-| 검색 증강의 역방향 | RAG를 탐색 *대상*으로 본 연구(RAISE, 2026‑05)는 나왔으나, 탐색기를 retrieval로 보강한 연구는 0건 | **14** Retrieval‑Augmented Architecture Search |
-| 생성 증강 | world model을 증강기로 쓰는 흐름(RoboDream 2026‑06)은 있으나 탐색 문제로 세운 적이 없다 | **15** World‑Model‑as‑Augmenter |
+| 1 · 불변성을 손으로 넣다 | 데이터가 모자란다 | SMOTE, elastic distortion, AlexNet |
+| 2 · 정규화 이론과 만나다 | 왜 효과가 있는지 설명할 수 없다 | Dropout, Cutout, Random Erasing |
+| 3 · 표본을 섞다 | 변환이 사람의 상상력에 갇혀 있다 | mixup, CutMix, Manifold Mixup |
+| 4 · 정책을 탐색하고, 곧 버리다 | 무엇을 얼마나 세게 쓸지 손으로 고른다 | AutoAugment → RandAugment → TrivialAugment |
+| 5 · 증강이 학습 목적이 되다 | 라벨 없는 데이터를 못 쓴다 | UDA, FixMatch, SimCLR, MoCo, BYOL |
+| 6 · 생성 모델이 증강기가 되다 | 변환으로는 새 내용을 못 만든다 | DiffAugment, StyleGAN2-ADA, 확산 합성, Self-Instruct |
 
-항목별 페이지로 재구성했고, 모든 그림은 외부 의존 없는 인라인 SVG로 만들었다.
+범주는 `무엇을 바꾸나` × `라벨을 어떻게 처리하나`로 나눴다.
+이 분야의 분기점이 대부분 라벨 열에서 일어났기 때문이다.
+
+관통하는 세 흐름은 **① 탐색 비용의 붕괴 ② 라벨 보존 가정의 폐기 ③ 전처리에서 목적함수로의 이동**이다.
 
 ## 구조
 
-한 장짜리 문서는 밀도가 너무 높아 읽기 어려웠다. **항목별 페이지 14개**로 나누고,
-각 페이지가 **질문 하나**만 답하도록 재구성했다. 전문용어는 처음 나올 때 그 자리에서 풀어 쓴다.
-
 ```
-index.html        # 허브 — 핵심 결론 + 인터랙티브 연구 지도 + 14개 항목 카드
-full.html         # 전체 보기 (인쇄·PDF용 한 장)
-pages/
-  01-summary.html        결론 요약        무엇이 유효하고 무엇이 바뀌었나
-  02-verification.html   검증 로그        인용을 어떻게 전수 확인했나
-  03-machine.html        장비 한계        GB10으로 어디까지 가능한가
-  04-signals.html        트렌드 신호      2025-2026에 실제로 바뀐 여덟 가지
-  05-literature.html     문헌 지도        7개 축으로 나눈 경쟁 지형
-  06-collision.html      신규성 충돌      어떤 아이디어가 이미 선점됐나
-  07-semantics.html      augment 재해석   같은 단어의 열 가지 뜻과 빈 구역  (핵심)
-  08-ideas.html          연구 제안        15건의 제안과 우선순위
-  09-domains.html        적합 도메인      어떤 방법이 어디에 맞나
-  10-manufacturing.html  제조 데이터      실제로 쓸 수 있는 데이터셋
-  11-feasibility.html    실행 가능성      이 장비에서 어디까지
-  12-roadmap.html        90일 로드맵      무엇을 먼저 하나
-  13-method.html         조사 방법과 한계 무엇을 확인했고 못 했나
-  14-sources.html        출처             검증 상태를 표기한 참고문헌
-assets/style.css  # 공통 디자인 시스템 (라이트/다크, 인쇄 대응)
-assets/app.js     # 테마 토글 · 목차 자동 생성 · 스크롤 스파이 · 읽기 진행 바
-archive/          # 이전 두 판을 원문 그대로 보존
+index.html                            # 표지 — 세 가지 흐름 · 목차 · 근거
+pages/15-augmentation-research.html   # 본문 (8개 절)
+assets/style.css                      # 디자인 시스템 (라이트/다크, 인쇄 대응)
+assets/app.js                         # 테마 토글 · 목차 자동 생성 · 스크롤 스파이
+
+radar/                                # 논문 수집기 (아래 참조)
+seeds/landmarks.json                  # 대표 논문 시드
+docs/harvester.md                     # 수집기 문서
 ```
 
-파일명에 버전을 붙이지 않는다. **판 관리는 git 커밋 이력이 담당**한다.
+모든 그림은 외부 라이브러리·CDN 없이 **손으로 쓴 인라인 SVG**이고,
+색은 CSS 변수를 참조하므로 테마 전환에 자동으로 따라간다.
 
-### 시각자료
+> 이전 판(Augmentation × NAS Research Radar의 허브와 14개 항목 페이지, 인쇄용 `full.html`,
+> `archive/`의 초기 두 판)은 이 판에서 제거했다. 원문은 **git 이력에 그대로 남아 있다.**
 
-모든 그림은 **손으로 쓴 인라인 SVG**이고 외부 라이브러리·CDN을 쓰지 않는다.
-색은 CSS 변수를 그대로 참조하므로 테마 전환에 자동으로 따라간다.
-인터랙티브 요소는 마우스와 **키보드 양쪽**으로 조작할 수 있고, JS 없이도 정적으로 읽힌다.
+## 논문 수집기
 
-- `index.html` — augment의 열 가지 해석과 NAS 결합 상태를 펼친 인터랙티브 방사형 연구 지도
-- `pages/03-machine.html` — GB10의 통합 메모리 121 GiB 중 116 GiB 가용, 저장공간 전체 3.7 TiB 중 3.5 TiB 여유를 그린 리소스 막대
-- `pages/04-signals.html` — 2025–2026년 여덟 가지 연구 신호를 선택해 설명을 보는 인터랙티브 타임라인
-- `pages/05-literature.html` — 문헌 축 A–G의 경쟁 밀도를 원문 서술에 따라 나타낸 정성 막대
-- `pages/07-semantics.html` — 정확 구문 검색 0건과 ADMM‑NN 165회 인용의 이름 불일치를 보여 주는 겹침 그림
-- `pages/08-ideas.html` — 정보가 있는 14개 연구 제안의 우선순위와 착수 난이도를 배치한 정성 산점도
-- `pages/10-manufacturing.html` — 네 제조 실험과 탐색·검증 데이터셋 사이의 연결도
-- `pages/12-roadmap.html` — 계측 기반부터 확장까지 1–13주의 선후 관계를 표시한 인터랙티브 간트 차트
+`radar/`는 이 survey의 근거가 되는 논문 코퍼스를 만든다.
 
-> 정성 판정에 근거한 그림(경쟁 밀도, 우선순위 산점도 등)은
-> **측정값이 아님을 각 그림의 범례와 캡션에 명시**했다.
+```bash
+python3 -m radar.harvest all --out papers          # 대표 논문 + 2025년 이후 top-tier
+python3 -m radar.rescue      --out papers          # 실패분을 제목으로 arXiv 재검색
+python3 -m radar.proceedings --out papers          # CVF 공식 목차로 회수
+```
+
+**오픈액세스 경로만 쓴다** (arXiv → S2/OpenAlex OA 링크 → Unpaywall → OpenReview → CVF).
+페이월 우회는 하지 않으므로 `.env`의 출판사 키는 사용하지 않는다.
+자세한 사용법과 한계는 [`docs/harvester.md`](docs/harvester.md)에 있다.
+
+수집 결과는 `papers/index.csv`에 남는다. PDF는 대용량 바이너리라 저장소에 포함하지 않는다(`.gitignore`).
 
 ## 재현
 
-인용 검증은 공개 API로 수행했다. 키는 `.env`에 두며 저장소에 포함하지 않는다 —
-필요한 키 이름은 [`.env.example`](.env.example)에 있다.
+API 키는 `.env`에 두며 저장소에 포함하지 않는다 — 필요한 키 이름은 [`.env.example`](.env.example)에 있다.
 OpenAlex와 Crossref는 키 없이도(메일 주소만으로) 대부분의 조회가 가능하다.
 
 ## 한계
 
-리포트 본문의 **조사 방법과 한계** 절에 무엇을 확인했고 무엇을 못 했는지 그대로 적어 두었다. 요약하면:
-
-- 논문 수치는 **각 저자의 보고값**이며 재현하지 않았다.
-- 구문 검색의 **“0건”은 부재의 증명이 아니다.** 같은 개념이 다른 이름으로 존재할 수 있으며,
-  실제로 제약 증강(ADMM)이 그 사례였다. 착수 전 동의어 재검색이 필요하다.
-- 실행 가능성 판정은 GB10 실측과 공개 요구사항에 근거한 **공학적 추정**이다.
-- 일부 preprint(SSRN·Research Square)는 peer review를 통과하지 않았으므로 보조 인용으로만 쓴다.
+- **논문 수치는 각 저자의 보고값이며 재현하지 않았다.** 이 문서는 문헌을 정리한 것이지 실험을 한 것이 아니다.
+- **인용수는 하한이다.** 색인이 레코드를 쪼개므로 순위가 아니라 자릿수만 의미가 있다.
+- **52편은 분야 전체가 아니다.** 시대·범주를 대표하도록 고른 표본이고, 특히 영상 분야에 치우쳐 있다.
+  연표의 레인 길이도 분야의 시작·종료가 아니라 이 표본이 분포한 구간이다.
+- **오픈액세스 사본이 없는 논문은 본문을 읽지 못했다.** 해당 1편은 `[미확보]`로 표시했다.
 
 ## 라이선스
 
