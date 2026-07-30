@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>2025–2026 최신 트렌드 — Augmentation Research</title>
+  <meta name="description" content="2025-2026년 top-tier 학회·저널의 데이터 증강 논문 253편을 두 개의 LLM으로 독립 분석하고 교차 검증해 정리한 최신 연구 트렌드.">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
+  <style>
+    .tr-hero { padding-top: 18px; }
+
+    .fg text { fill: var(--text); font-family: inherit; }
+    .fg .fg-label { font-size: 12.5px; font-weight: 650; }
+    .fg .fg-num { fill: var(--muted); font-size: 11.5px; }
+    .fg .fg-axis { stroke: var(--line); stroke-width: 1; }
+
+    .method {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 20px 0 8px;
+    }
+    .method div {
+      padding: 16px 18px;
+      border-top: 2px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 70%, transparent);
+    }
+    .method b { display: block; font-size: 1.6rem; color: var(--mint); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .method span { color: var(--muted); font-size: .82rem; }
+
+    .trend {
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--cyan);
+      border-radius: 14px;
+      background: var(--card-gradient);
+      padding: 20px 22px;
+      margin: 18px 0;
+    }
+    .trend__head { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .trend__num {
+      font-size: 1.15rem; font-weight: 800; color: var(--mint);
+      font-variant-numeric: tabular-nums; padding-top: 2px;
+    }
+    .trend__head h3 { margin: 0 0 7px; }
+    .trend__meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .trend__claim { margin: 14px 0 10px; font-size: .95rem; }
+    .trend__why { color: var(--card-text); font-size: .87rem; margin: 0 0 12px; }
+    .trend__why b { color: var(--mint); }
+    .codex-echo {
+      margin: 0 0 14px; padding: 12px 14px;
+      border-left: 2px solid var(--violet);
+      background: color-mix(in srgb, var(--panel) 60%, transparent);
+      font-size: .85rem; color: var(--card-text);
+    }
+    .codex-echo b { color: var(--violet); }
+    .codex-echo .ov { color: var(--muted); font-size: .78rem; }
+    .trend__ev > b { font-size: .82rem; color: var(--muted); }
+    .ev { margin: 8px 0 0; padding-left: 0; list-style: none; }
+    .ev li {
+      font-size: .82rem; color: var(--card-text);
+      padding: 5px 0 5px 0; border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    }
+    .ev li:last-child { border-bottom: 0; }
+    .ev-venue {
+      display: inline-block; min-width: 92px; color: var(--muted);
+      font-size: .74rem; font-variant-numeric: tabular-nums;
+    }
+    .ev-more summary { cursor: pointer; color: var(--muted); font-size: .8rem; padding: 8px 0 0; }
+
+    @media (max-width: 760px) {
+      .method { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ev-venue { display: block; min-width: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner wrap">
+      <a class="site-title" href="../index.html">Augmentation Research</a>
+      <div class="site-header__actions">
+        <nav class="global-nav" aria-label="전역 내비게이션">
+          <a href="../index.html">홈</a>
+          <a href="15-augmentation-research.html">연구사</a>
+          <a href="https://github.com/hopo55/augmentation-nas-research-radar">GitHub</a>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="theme-toggle__label">테마</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="crumb wrap" aria-label="현재 위치">
+    <a href="../index.html">홈</a><span aria-current="page">2025–2026 최신 트렌드</span>
+  </div>
+
+  <main class="layout wrap">
+    <article>
+      <header class="tr-hero">
+        <div class="kicker">Recent trends · 2025–2026</div>
+        <h1>지금 <em>무엇이 바뀌고 있나</em></h1>
+        <p class="lead">2025–2026년 top-tier 학회·저널에 실린 데이터 증강 논문 <b>253편</b>을
+          서로 다른 두 모델이 <b>독립적으로</b> 분석했다. 두 결과를 코퍼스에 대조해
+          근거 논문이 실재하는지 확인하고, 양쪽이 함께 짚은 것과 한쪽만 짚은 것을 구분했다.
+          9개 트렌드 중 <b>7개가 양쪽 모두</b>에서 나왔다.</p>
+        <div class="meta" aria-label="문서 정보">
+          <span class="tag">논문 253편 · 2025–2026</span>
+          <span class="tag">Claude + Codex 교차 검증</span>
+          <span class="tag">근거 환각 0건</span>
+        </div>
+      </header>
+
+      <section>
+        <h2 id="method">이 분석을 어떻게 했나</h2>
+        <p>수집기가 모은 2025–2026년 top-tier 논문 중 초록이 있는 <b>253편</b>을 분야별 7개 묶음으로 나눴다.
+          <b>Claude</b>는 7개 묶음을 병렬 에이전트로 각각 분석한 뒤 하나로 종합했고,
+          <b>Codex CLI</b>(gpt-5.6)는 같은 코퍼스 전체를 한 번에 받아 <b>독립적으로</b> 분석했다.
+          서로의 결과를 보지 않았다.</p>
+        <p>두 결과에서 근거로 든 논문 제목을 코퍼스와 대조했다. 존재하지 않는 논문을 지어냈다면 여기서 걸린다.
+          <b>Claude 124건, Codex 50건 모두 코퍼스에서 확인됐고 환각은 0건이었다.</b>
+          그다음 두 결과의 근거 논문이 얼마나 겹치는지로 같은 현상을 본 것인지 판정했다.</p>
+        <div class="method">
+          <div><b>253</b><span>분석한 논문</span></div>
+          <div><b>130</b><span>근거로 인용된 논문</span></div>
+          <div><b>7/9</b><span>양쪽이 짚은 트렌드</span></div>
+          <div><b>0</b><span>환각 인용</span></div>
+        </div>
+        <p class="note">두 모델이 같은 현상을 짚었다는 것은 <b>그 현상이 코퍼스에 뚜렷하다</b>는 뜻이지
+          그 해석이 옳다는 보증은 아니다. 둘 다 같은 초록을 읽었으므로 코퍼스 자체의 편향은 공유한다.
+          한쪽만 짚은 트렌드(2건)는 틀렸다는 뜻이 아니라 <b>확증이 약하다</b>는 뜻으로 표시했다.</p>
+      </section>
+
+      <section>
+        <h2 id="overview">한눈에 보기</h2>
+        <p class="section-intro">근거 편수와 교차 확증 여부. 이름을 누르면 해당 항목으로 간다.</p>
+        <figure class="figure">
+          <svg class="fg" viewBox="0 0 880 358" role="img"
+               aria-label="트렌드 9개의 근거 논문 수를 나타낸 가로 막대 그림. 초록 막대는 Claude와 Codex 두 모델이 독립적으로 짚은 트렌드, 주황 막대는 Claude만 짚은 트렌드다.">
+            <title>트렌드별 근거 논문 수와 교차 확증 여부</title>
+            <desc>왼쪽은 트렌드 이름, 막대 길이는 코퍼스에서 확인된 근거 논문 수다.
+              초록은 두 모델이 독립적으로 같은 현상을 짚은 것, 주황은 한 모델만 짚은 것이다.</desc>
+            <line class="fg-axis" x1="330" y1="30" x2="330" y2="308"></line>
+            <text class="fg-label" x="14" y="58">무작위 mixup의 종말: 신호 기반 표적·조건화 증강</text>
+            <rect class="fg-bar" x="330" y="45" width="470" height="18" rx="4" fill="var(--mint)"></rect>
+            <text class="fg-num" x="808" y="58">16</text>
+            <text class="fg-label" x="14" y="88">생성 증강 엔진의 확산 모델 단일화와 &#x27;사실성 대신 …</text>
+            <rect class="fg-bar" x="330" y="75" width="441" height="18" rx="4" fill="var(--mint)"></rect>
+            <text class="fg-num" x="779" y="88">15</text>
+            <text class="fg-label" x="14" y="118">LLM/MLLM이 증강기 겸 검증자 — 기여점은 생성…</text>
+            <rect class="fg-bar" x="330" y="105" width="470" height="18" rx="4" fill="var(--mint)"></rect>
+            <text class="fg-num" x="808" y="118">16</text>
+            <text class="fg-label" x="14" y="148">증강 무대의 이동: 원시 입력에서 특징·잠재·구조 표…</text>
+            <rect class="fg-bar" x="330" y="135" width="382" height="18" rx="4" fill="var(--mint)"></rect>
+            <text class="fg-num" x="720" y="148">13</text>
+            <text class="fg-label" x="14" y="178">학습 전처리에서 추론 시점으로 — test-time …</text>
+            <rect class="fg-bar" x="330" y="165" width="352" height="18" rx="4" fill="var(--mint)"></rect>
+            <text class="fg-num" x="690" y="178">12</text>
+            <text class="fg-label" x="14" y="208">도메인 네이티브 재설계: 자연영상 레시피의 이식 실패</text>
+            <rect class="fg-bar" x="330" y="195" width="470" height="18" rx="4" fill="var(--mint)"></rect>
+            <text class="fg-num" x="808" y="208">16</text>
+            <text class="fg-label" x="14" y="238">증강의 목적함수화: 표본 증식에서 불변성·일관성 정규…</text>
+            <rect class="fg-bar" x="330" y="225" width="352" height="18" rx="4" fill="var(--mint)"></rect>
+            <text class="fg-num" x="690" y="238">12</text>
+            <text class="fg-label" x="14" y="268">증강 만능론의 붕괴: 부정 결과·조건부 효과·augm…</text>
+            <rect class="fg-bar" x="330" y="255" width="411" height="18" rx="4" fill="var(--amber)"></rect>
+            <text class="fg-num" x="749" y="268">14</text>
+            <text class="fg-label" x="14" y="298">증강의 이중 용도화: 공격·방어·언러닝의 1급 연산</text>
+            <rect class="fg-bar" x="330" y="285" width="294" height="18" rx="4" fill="var(--amber)"></rect>
+            <text class="fg-num" x="632" y="298">10</text>
+            <g transform="translate(330, 338)">
+              <rect x="0" y="-9" width="13" height="13" rx="3" fill="var(--mint)"></rect>
+              <text class="fg-num" x="20" y="2">양쪽 모델이 짚음</text>
+              <rect x="150" y="-9" width="13" height="13" rx="3" fill="var(--amber)"></rect>
+              <text class="fg-num" x="170" y="2">Claude만 짚음</text>
+            </g>
+          </svg>
+          <figcaption class="legend">막대 길이는 각 트렌드의 <b>대표 근거</b> 편수이지 해당 트렌드에 속한
+            논문의 전수가 아니다. 한 논문이 여러 트렌드에 중복으로 쓰인다.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2 id="trends">트렌드 9가지</h2>
+        <p class="section-intro">각 항목은 <b>무엇이 바뀌는가</b>를 한 문장으로 적고,
+          코퍼스에서 실제로 확인한 근거 논문을 붙였다.
+          두 모델이 함께 짚은 항목에는 Codex가 같은 현상을 어떻게 불렀는지 나란히 뒀다 —
+          표현이 다르면 그 차이 자체가 정보다.</p>
+        <article class="trend" id="t1">
+          <header class="trend__head">
+            <span class="trend__num">01</span>
+            <div>
+              <h3>무작위 mixup의 종말: 신호 기반 표적·조건화 증강</h3>
+              <span class="trend__meta"><span class="pill p-green">양쪽 확증</span>
+                <span class="pill p-blue">근거 16편</span>
+                <span class="pill p-grey">여러 분야</span>
+                <span class="tag">CV · AI · ML · 의료영상</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">7개 샤드 중 6개에서 동시에 나타난 최대 신호. 표본 쌍을 균등 난수로 고르고 λ를 Beta 난수로 뽑는 표준 mixup을 그대로 채택한 논문이 사실상 0편이고, &#x27;무엇을·얼마나·어디서 섞을지&#x27;를 human gaze(TdAttenMix), subgraph 불확실성(AGMixup), JSD(Denoising Mixup), pseudo-label 신뢰도와 calibration(On the Calibration of Image SSL Models), 클래스 쌍 gradient(GradMix), optimal transport 측지선, 동적 상보 마스크(M3HL)로 결정하는 조건화 변종이 자리를 대체했다. 같은 논리가 mixup 밖의 증강 강도·적용 영역 스케줄로도 확장되어, 탐색 없이 샘플 복잡도를 채점해 증강을 배분하는 SRA가 ImageNet ResNet-50 Top-1 78.31%를 얻고, hardness·uncertainty로 증강 세기를 실시간 조절하는 방식이 도메인 적응·의료 분할·RL 후처리에 공통 등장한다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> 증강의 설계 변수가 &#x27;연산 목록&#x27;에서 &#x27;조건화 신호&#x27;로 이동했다는 뜻이다. 즉 앞으로의 경쟁축은 새 변환을 발명하는 것이 아니라 각 샘플의 난이도·신뢰도·라벨 정합성을 어떤 대리 신호로 싸게 추정하느냐이며, 이는 라벨 노이즈 억제와 calibration까지 증강의 평가 지표로 끌어들인다.</p>
+            <p class="codex-echo"><b>Codex는 같은 현상을 이렇게 불렀다</b> <span class="ov">겹침 67%</span><br>“샘플 난이도와 학습 상태에 따른 동적 증강” — 고정된 전역 정책 대신 샘플 복잡도, 클래스 난이도, 현재 모델 성능, 그래디언트 유용성에 따라 증강 종류나 강도를 온라인으로 선택하는 방식이 확산되고 있다.</p>
+          <div class="trend__ev">
+            <b>코퍼스에서 확인한 근거</b>
+            <ul class="ev">
+              <li><span class="ev-venue">AAAI 2026</span>Denoising Mixup for Regression</li>
+              <li><span class="ev-venue">AAAI 2026</span>On the Calibration of Image Semi-Supervised Learning Models</li>
+              <li><span class="ev-venue">AAAI 2026</span>Improving Deepfake Detection with Reinforcement Learning-Based Adaptive Data Augmentation</li>
+              <li><span class="ev-venue">AAAI 2025</span>TdAttenMix: Top-Down Attention Guided Mixup</li>
+              <li><span class="ev-venue">AAAI 2025</span>AGMixup: Adaptive Graph Mixup for Semi-supervised Node Classification</li>
+              <li><span class="ev-venue">AAAI 2025</span>Revisiting Interpolation for Noisy Label Correction</li>
+            </ul>
+            <details class="ev-more"><summary>나머지 10편</summary>
+              <ul class="ev">
+                <li><span class="ev-venue">CVPR 2025</span>Optimal Transport-Guided Source-Free Adaptation for Face Anti-Spoofing</li>
+                <li><span class="ev-venue">IJCV 2025</span>Context Aware Grounded Teacher for Source Free Object Detection</li>
+                <li><span class="ev-venue">IJCV 2025</span>Sample-Aware RandAugment: Search-Free Automatic Data Augmentation for Effective Image Recognition</li>
+                <li><span class="ev-venue">KDD 2025</span>GradMix: Gradient-based Selective Mixup for Robust Data Augmentation in Class-Incremental Learning</li>
+                <li><span class="ev-venue">MICCAI 2025</span>M3HL: Mutual Mask Mix with High-Low Level Feature Consistency for Semi-Supervised Medical Image Segmentation</li>
+                <li><span class="ev-venue">TIP 2025</span>LGCOAMix: Local and Global Context-and-Object-Part-Aware Superpixel-Based Data Augmentation for Deep Visual Recognition</li>
+                <li><span class="ev-venue">TNNLS 2025</span>Adaptive Hardness-Driven Augmentation and Alignment Strategies for Multisource Domain Adaptations</li>
+                <li><span class="ev-venue">TNNLS 2025</span>FIESTA: Fourier-Based Semantic Augmentation With Uncertainty Guidance for Enhanced Domain Generalizability in Medical Image Segmentation</li>
+                <li><span class="ev-venue">TNNLS 2025</span>SCMix: Stochastic Compound Mixing for Open Compound Domain Adaptation in Semantic Segmentation</li>
+                <li><span class="ev-venue">TPAMI 2025</span>IPF-RDA: An Information-Preserving Framework for Robust Data Augmentation</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+        <article class="trend" id="t2">
+          <header class="trend__head">
+            <span class="trend__num">02</span>
+            <div>
+              <h3>생성 증강 엔진의 확산 모델 단일화와 &#x27;사실성 대신 조건 정합성&#x27;</h3>
+              <span class="trend__meta"><span class="pill p-green">양쪽 확증</span>
+                <span class="pill p-blue">근거 15편</span>
+                <span class="pill p-grey">여러 분야</span>
+                <span class="tag">CV · ML · 의료영상</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">CV·ML·의료영상 샤드에서 생성 기반 증강의 백본이 예외 없이 latent/conditional diffusion으로 통일되었고 GAN은 신규 제안이 0편이다(GAN은 재학습 비용과 낮은 품질 때문에 극복 대상 베이스라인으로만 언급됨). 동시에 생성물의 합격 기준이 이미지 사실성에서 &#x27;기존 주석을 그대로 재사용할 수 있는가&#x27;와 &#x27;조건 신호를 지켰는가&#x27;로 이동해, semantic mask·3D bounding box·metadata·치아 단위 속성·deformation field로 조건화된 편집/배치 도구로 쓰인다. 목적도 데이터 양이 아니라 과소대표 서브그룹과 특정 해부 구조·희소 전이(state transition)를 겨냥한 표적 합성이다. 단 AAAI/IJCAI 샤드와 NLP 샤드에서는 diffusion 증강이 0~2편으로 사실상 부재해 분야 간 격차가 크다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> &#x27;합성 데이터를 얼마나 잘 만드는가&#x27;가 아니라 &#x27;합성 데이터가 라벨·물리 제약과 정합하는가&#x27;가 병목이 되었다는 신호다. 조건 신호 설계와 주석 재사용 가능성이 곧 증강 파이프라인의 가치이며, 무조건부 생성기로 데이터를 불리는 접근은 top-tier에서 더 이상 통과되지 않는다.</p>
+            <p class="codex-echo"><b>Codex는 같은 현상을 이렇게 불렀다</b> <span class="ov">겹침 57%</span><br>“조건부 생성모델을 이용한 희소·편향 데이터 보충” — 확산모델과 기타 생성모델은 단순 이미지 수 증가보다 의미 라벨, 해부학적 마스크, 메타데이터, 장면 배치 또는 어려운 개념으로 생성을 제어하고 품질 필터링을 거쳐 희소 사례와 소수집단을 표적 보충하는 방향으로 사용되고 있다.</p>
+          <div class="trend__ev">
+            <b>코퍼스에서 확인한 근거</b>
+            <ul class="ev">
+              <li><span class="ev-venue">CVPR 2025</span>MonoPlace3D: Learning 3D-Aware Object Placement for 3D Monocular Detection</li>
+              <li><span class="ev-venue">CVPR 2025</span>BootPlace: Bootstrapped Object Placement with Detection Transformers</li>
+              <li><span class="ev-venue">CVPR 2025</span>BWFormer: Building Wireframe Reconstruction from Airborne LiDAR Point Cloud with Transformer</li>
+              <li><span class="ev-venue">ICCV 2025</span>SG-LDM: Semantic-Guided LiDAR Generation via Latent-Aligned Diffusion</li>
+              <li><span class="ev-venue">ICML 2025</span>Offline-to-Online Reinforcement Learning with Classifier-Free Diffusion Generation</li>
+              <li><span class="ev-venue">ICML 2025</span>Temporal Distance-aware Transition Augmentation for Offline Model-based Reinforcement Learning</li>
+            </ul>
+            <details class="ev-more"><summary>나머지 9편</summary>
+              <ul class="ev">
+                <li><span class="ev-venue">ICML 2025</span>Reducing Domain Gap with Diffusion-Based Domain Adaptation for Cell Counting</li>
+                <li><span class="ev-venue">MICCAI 2025</span>MeDi: Metadata-Guided Diffusion Models for Mitigating Biases in Tumor Classification</li>
+                <li><span class="ev-venue">MICCAI 2025</span>MedDiff-FT: Data-Efficient Diffusion Model Fine-tuning with Structural Guidance for Controllable Medical Image Synthesis</li>
+                <li><span class="ev-venue">MICCAI 2025</span>Tooth-Diffusion: Guided 3D CBCT Synthesis with Fine-Grained Tooth Conditioning</li>
+                <li><span class="ev-venue">MICCAI 2025</span>RL4Med-DDPO: Reinforcement Learning for Controlled Guidance Towards Diverse Medical Image Generation using Vision-Language Foundation Models</li>
+                <li><span class="ev-venue">MedIA 2026</span>Deformation-Recovery diffusion model (DRDM): Instance deformation for image manipulation and synthesis</li>
+                <li><span class="ev-venue">NeurIPS 2025</span>Off-policy Reinforcement Learning with Model-based Exploration Augmentation</li>
+                <li><span class="ev-venue">TNNLS 2025</span>Latent Code Augmentation Based on Stable Diffusion for Data-Free Substitute Attacks</li>
+                <li><span class="ev-venue">TPAMI 2025</span>HSIGene: A Foundation Model for Hyperspectral Image Generation</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+        <article class="trend" id="t3">
+          <header class="trend__head">
+            <span class="trend__num">03</span>
+            <div>
+              <h3>LLM/MLLM이 증강기 겸 검증자 — 기여점은 생성량이 아니라 품질 통제</h3>
+              <span class="trend__meta"><span class="pill p-green">양쪽 확증</span>
+                <span class="pill p-blue">근거 16편</span>
+                <span class="pill p-grey">여러 분야</span>
+                <span class="tag">AI · ML · NLP · CV · 의료영상 · 데이터마이닝</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">텍스트·대화·추천·표 형식·의료 QA·비전-언어 전 영역에서 증강기가 규칙 변환에서 LLM/MLLM 생성으로 전면 교체되었고, 논문의 핵심 기여는 생성 자체가 아니라 그 뒤에 붙는 필터·검증·정렬 장치(quality control 모듈, 코드 실행 검증, PRM 합의 채점, feature space 분포 정렬, fidelity 80-90% 정량 보고)로 옮겨갔다. 그 결과 &#x27;적은 양으로 많은 양을 이긴다&#x27;는 결과가 반복된다 — SIGMA는 30K 샘플로 590K 학습 모델을 상회하고, 시간 정규화 모델은 자신을 만든 LLM 부모를 넘어선다. 실패 모드를 정확히 상쇄하도록 대조쌍·오류쌍을 설계하는 방향(길이 편향, 환각, 오답 궤적 내 부분 정답 채굴)도 함께 굳었다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> 증강 연구의 병목이 &#x27;다양성 확보&#x27;에서 &#x27;검증 가능성&#x27;으로 옮겨갔음을 뜻한다. 생성기는 사실상 공짜가 되었으므로, 재현 가능한 필터·스코어러 설계와 생성물의 분포 정렬이 논문의 차별점이 된다.</p>
+            <p class="codex-echo"><b>Codex는 같은 현상을 이렇게 불렀다</b> <span class="ov">겹침 50%</span><br>“LLM 추론 데이터의 오류·분기·순서 기반 증강” — LLM 분야의 증강은 단순 문제 패러프레이즈보다 실패한 추론의 유용한 단계, 탐색 트리의 형제 분기, 오류 유형, 논리적으로 동치인 단계 순서와 난이도 구조를 재활용하는 방향에 집중되고 있다.</p>
+          <div class="trend__ev">
+            <b>코퍼스에서 확인한 근거</b>
+            <ul class="ev">
+              <li><span class="ev-venue">AAAI 2026</span>Semantic-Aware Data Augmentation for Sequential Recommendation</li>
+              <li><span class="ev-venue">AAAI 2025</span>ConvMix: A Mixed-Criteria Data Augmentation Framework for Conversational Dense Retrieval</li>
+              <li><span class="ev-venue">AAAI 2025</span>SocialSim: Towards Socialized Simulation of Emotional Support Conversation</li>
+              <li><span class="ev-venue">AAAI 2025</span>From Detection to Diagnosis: Advancing Hallucination Analysis with Automated Data Synthesis</li>
+              <li><span class="ev-venue">AAAI 2025</span>Mitigating Length Bias in RLHF through a Causal Lens</li>
+              <li><span class="ev-venue">ACL 2025</span>LACA: Improving Cross-lingual Aspect-Based Sentiment Analysis with LLM Data Augmentation</li>
+            </ul>
+            <details class="ev-more"><summary>나머지 10편</summary>
+              <ul class="ev">
+                <li><span class="ev-venue">ACL 2025</span>LEMMA: Learning from Errors for MatheMatical Advancement in LLMs</li>
+                <li><span class="ev-venue">CVPR 2025</span>Human-centered Interactive Learning via MLLMs for Text-to-Image Person Re-identification</li>
+                <li><span class="ev-venue">CVPR 2025</span>Chat-based Person Retrieval via Dialogue-Refined Cross-Modal Alignment</li>
+                <li><span class="ev-venue">EMNLP 2025</span>Unearthing Gems from Stones: Policy Optimization with Negative Sample Augmentation for LLM Reasoning</li>
+                <li><span class="ev-venue">ICML 2025</span>Contrastive Visual Data Augmentation</li>
+                <li><span class="ev-venue">IJCAI 2025</span>LEKA:LLM-Enhanced Knowledge Augmentation</li>
+                <li><span class="ev-venue">KDD 2025</span>Harnessing the Power of Reinforcement Learning for Language-Model-Based Information Retriever via Query-Document Co-Augmentation</li>
+                <li><span class="ev-venue">MICCAI 2025</span>Kvasir-VQA-x1: A Multimodal Dataset for Medical Reasoning and Robust MedVQA in Gastrointestinal Endoscopy</li>
+                <li><span class="ev-venue">NeurIPS 2025</span>SIGMA: Refining Large Language Model Reasoning via Sibling-Guided Monte Carlo Augmentation</li>
+                <li><span class="ev-venue">NeurIPS 2025</span>A Semantic Parsing Framework for End-to-End Time Normalization</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+        <article class="trend" id="t4">
+          <header class="trend__head">
+            <span class="trend__num">04</span>
+            <div>
+              <h3>증강 무대의 이동: 원시 입력에서 특징·잠재·구조 표현 공간으로</h3>
+              <span class="trend__meta"><span class="pill p-green">양쪽 확증</span>
+                <span class="pill p-blue">근거 13편</span>
+                <span class="pill p-grey">여러 분야</span>
+                <span class="tag">CV · AI · ML · NLP</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">증강 연산이 픽셀·원문에서 벗어나 프로토타입·토큰·frozen embedding·주파수 스펙트럼·쌍곡 접공간·태그 공간·의존성 그래프 위에서 수행된다. CV 후반 샤드에서는 36편 중 9편이 특징 공간 증강으로 단일 최대 군집을 이루고(원본 이미지를 저장·렌더링하지 않고 결정 경계 주변 표본 합성), 그래프 쪽은 엣지 삭제·노드 마스킹 같은 규칙 기반 위상 섭동을 버리고 임베딩 공간 복원이나 명시적 구조 수정 생략으로 옮겨갔으며, 도메인 일반화는 위상은 보존하고 진폭만 바꾸는 스펙트럼 증강을 쓴다. NLP에서도 raw text 프롬프팅 대신 중간 구조 표현 위 변형이 제어성과 속도를 얻는다(SPADA는 제약 위반 4% 감소, LLM baseline 대비 약 9,500배 빠른 생성).</p>
+          <p class="trend__why"><b>왜 중요한가</b> 증강 비용과 제어 가능성이 동시에 개선되는 경로다. 표현 공간 증강은 원본 저장 없이 프라이버시·메모리 제약을 우회할 수 있지만, 반대로 &#x27;증강된 것이 실제 데이터 분포에 존재하는가&#x27;라는 검증 수단이 사라져 타당성 논증이 새 숙제가 된다.</p>
+            <p class="codex-echo"><b>Codex는 같은 현상을 이렇게 불렀다</b> <span class="ov">겹침 50%</span><br>“Mixup의 구조·프로토타입·잠재공간 확장” — Mixup이 원시 이미지의 선형 보간을 넘어 서브그래프, 그래프 메시지, 클래스 프로토타입, 토큰 및 임베딩 공간에서 구조를 보존하며 가상 클래스나 잠재적 신규 클래스를 생성하는 도구로 재설계되고 있다.</p>
+          <div class="trend__ev">
+            <b>코퍼스에서 확인한 근거</b>
+            <ul class="ev">
+              <li><span class="ev-venue">AAAI 2026</span>Learning the Latent Structure: A Feature-Centric Approach to Graph Data Augmentation</li>
+              <li><span class="ev-venue">AAAI 2025</span>Supportive Negatives Spectral Augmentation for Source-Free Cross-Domain Segmentation</li>
+              <li><span class="ev-venue">AAAI 2025</span>DomCLP: Domain-wise Contrastive Learning with Prototype Mixup for Unsupervised Domain Generalization</li>
+              <li><span class="ev-venue">AAAI 2025</span>Fourier Guided Adaptive Adversarial Augmentation for Generalization in Visual Reinforcement Learning</li>
+              <li><span class="ev-venue">ACL 2025</span>TAG-INSTRUCT: Controlled Instruction Complexity Enhancement through Structure-based Augmentation</li>
+              <li><span class="ev-venue">CVPR 2025</span>Generalized Zero-Shot Classification via Semantics-Free Inter-Class Feature Generation</li>
+            </ul>
+            <details class="ev-more"><summary>나머지 7편</summary>
+              <ul class="ev">
+                <li><span class="ev-venue">EMNLP 2025</span>Doubling Your Data in Minutes: Ultra-fast Tabular Data Generation via LLM-Induced Dependency Graphs</li>
+                <li><span class="ev-venue">EMNLP 2025</span>Computational Blueprints: Generating Isomorphic Mathematics Problems with Large Language Models</li>
+                <li><span class="ev-venue">NeurIPS 2025</span>HIDISC: A Hyperbolic Framework for Domain Generalization with Generalized Category Discovery</li>
+                <li><span class="ev-venue">PR 2026</span>CASP: Few-Shot Class-Incremental Learning with CLS Token Attention Steering Prompts</li>
+                <li><span class="ev-venue">TIP 2026</span>FACT: A Simple and Efficient Framework for Active Finetuning</li>
+                <li><span class="ev-venue">TPAMI 2025</span>PASS++: A Dual Bias Reduction Framework for Non-Exemplar Class-Incremental Learning</li>
+                <li><span class="ev-venue">TPAMI 2025</span>Unified Domain Adaptive Semantic Segmentation</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+        <article class="trend" id="t5">
+          <header class="trend__head">
+            <span class="trend__num">05</span>
+            <div>
+              <h3>학습 전처리에서 추론 시점으로 — test-time augmentation의 부상과 CV의 역류</h3>
+              <span class="trend__meta"><span class="pill p-green">양쪽 확증</span>
+                <span class="pill p-blue">근거 12편</span>
+                <span class="pill p-grey">여러 분야</span>
+                <span class="tag">NLP · ML · AI · 의료영상 · CV</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">NLP·ML·AI 후반·의료 샤드에서 증강이 학습 전 데이터 준비를 떠나 추론 시점 연산으로 재배치된다. 가중치를 고정한 채(training-free) 질의·중간 후보·테스트 스위트를 실시간으로 늘리거나(EGSS는 SWE-Bench에서 토큰 사용량 28% 절감), 입력을 마스킹·정준화해 예측 일관성을 최적화하고(Self-Bootstrapping, Test-Time Canonicalization), 물리 정보 프로토타입으로 온라인 분포 이동을 흡수한다(RFF-TTA). 다만 CV 두 샤드는 정반대 신호를 보낸다: TTA는 비교에서 배제되는 반칙 기법처럼 취급되거나(MAD), &#x27;lack distributional grounding and yield unstable training signals&#x27;라며 앵커 기반 감독으로 대체되고(A3-TTA), 살아남은 사례도 도메인 특화 열화 모사·신뢰도 추정으로 용도가 좁혀졌다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> 증강의 비용 구조가 학습 1회성에서 추론 건당으로 옮겨간다는 뜻이며, foundation model을 재학습 없이 적응시키는 가장 싼 수단이 되었다. 동시에 CV의 반발은 &#x27;무작위 TTA는 근거 없는 휴리스틱&#x27;이라는 비판이 유효함을 보여주므로, 조건 없는 TTA 채택은 위험하다.</p>
+            <p class="codex-echo"><b>Codex는 같은 현상을 이렇게 불렀다</b> <span class="ov">겹침 83%</span><br>“추론 시점 증강의 적응·불확실성 제어 도구화” — 증강이 훈련 정규화에만 머물지 않고, 추론 시 여러 관측을 결합하거나 자기지도 적응 신호를 만들어 분포 이동, 예측 집합 크기, 회귀 안정성 및 교차언어 전이를 개선하는 데 사용되고 있다.</p>
+          <div class="trend__ev">
+            <b>코퍼스에서 확인한 근거</b>
+            <ul class="ev">
+              <li><span class="ev-venue">AAAI 2026</span>RFF-TTA: Physical Information-Aware Prototype for Temporally Varying RF Fingerprinting Online Test-Time-Adaptation</li>
+              <li><span class="ev-venue">AAAI 2026</span>Group-aware Multiscale Ensemble Learning for Test-Time Multimodal Sentiment Analysis</li>
+              <li><span class="ev-venue">ACL 2026</span>Training-Free Test-Time Contrastive Learning for Large Language Models</li>
+              <li><span class="ev-venue">ACL 2026</span>EGSS: Entropy-guided Stepwise Scaling for Reliable Software Engineering</li>
+              <li><span class="ev-venue">ACL 2025</span>Prompting Test-Time Scaling Is A Strong LLM Reasoning Data Augmentation</li>
+              <li><span class="ev-venue">CVPR 2025</span>Q-PART: Quasi-Periodic Adaptive Regression with Test-time Training for Pediatric Left Ventricular Ejection Fraction Regression</li>
+            </ul>
+            <details class="ev-more"><summary>나머지 6편</summary>
+              <ul class="ev">
+                <li><span class="ev-venue">EMNLP 2025</span>Stepwise Reasoning Checkpoint Analysis: A Test Time Scaling Method to Enhance LLMs&#x27; Reasoning</li>
+                <li><span class="ev-venue">ICML 2025</span>Self-Bootstrapping for Versatile Test-Time Adaptation</li>
+                <li><span class="ev-venue">ICML 2025</span>Test-Time Canonicalization by Foundation Models for Robust Perception</li>
+                <li><span class="ev-venue">KDD 2025</span>Augmented Contrastive Clustering with Uncertainty-Aware Prototyping for Time Series Test Time Adaptation</li>
+                <li><span class="ev-venue">NAACL 2025</span>Test-Time Code-Switching for Cross-lingual Aspect Sentiment Triplet Extraction</li>
+                <li><span class="ev-venue">NeurIPS 2025</span>Time-Masked Transformers with Lightweight Test-Time Adaptation for Neural Speech Decoding</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+        <article class="trend" id="t6">
+          <header class="trend__head">
+            <span class="trend__num">06</span>
+            <div>
+              <h3>도메인 네이티브 재설계: 자연영상 레시피의 이식 실패</h3>
+              <span class="trend__meta"><span class="pill p-green">양쪽 확증</span>
+                <span class="pill p-blue">근거 16편</span>
+                <span class="pill p-grey">여러 분야</span>
+                <span class="tag">CV · AI · ML · 의료영상 · 데이터마이닝</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">flip/rotate/color jitter와 사각형 cut-and-paste가 도메인 불변량을 깨뜨린다는 진단이 여러 분야에서 독립적으로 제기되고, 각 도메인의 생성 과정에 맞춘 전용 연산자가 그 자리를 채운다 — Mueller 행렬 편광 영상에서 표준 회전·플립은 편광 물성을 보존하지 못하고, 위성영상에서는 색상 변환이 무익하고 기하 변환만 유익함이 다중 태스크로 입증되며, 단일세포에서는 domain-specific 증강이 단순 random masking에 밀리고, 시계열은 주파수 성분 분리(FreRA), 병리는 Hematoxylin/Eosin 염색 분리(CLASS-M), 궤적은 곡률, RF는 CFO 같은 물리 손상, 임상 RL은 전이 타당성 증명으로 view를 만든다. 같은 압력이 mixup에도 작용해 포인트클라우드 재형상, 그래프 메시지, 키포인트 패딩, 궤적 세그먼트 위에서 각각 재정의된다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> &#x27;증강 = 라벨 보존 변환&#x27;이라는 무해성 가정이 도메인마다 다시 증명되어야 할 명제가 되었다. 새 도메인에 들어갈 때 ImageNet 레시피를 기본값으로 복사하는 관행이 성능 손실의 원인으로 지목되며, 증강 설계가 도메인 물리·측정 과정 지식을 요구하는 작업으로 승격된다.</p>
+            <p class="codex-echo"><b>Codex는 같은 현상을 이렇게 불렀다</b> <span class="ov">겹침 50%</span><br>“의미·구조·물리 제약을 보존하는 도메인별 증강” — 무작위 변형을 그대로 적용하기보다, 편광 물리·시계열 주파수·이동 궤적의 곡률·추천 의미 구조·3D 장면 배치처럼 각 데이터의 불변량을 명시적으로 보존하는 증강이 여러 분야에서 채택되고 있다.</p>
+          <div class="trend__ev">
+            <b>코퍼스에서 확인한 근거</b>
+            <ul class="ev">
+              <li><span class="ev-venue">AAAI 2025</span>Data Augmentation Approaches for Satellite Imagery</li>
+              <li><span class="ev-venue">AAAI 2025</span>Promptable Representation Distribution Learning and Data Augmentation for Gigapixel Histopathology WSI Analysis</li>
+              <li><span class="ev-venue">AAAI 2025</span>Open-world Radio Frequency Fingerprint Identification via Augmented Semi-supervised Learning</li>
+              <li><span class="ev-venue">AAAI 2025</span>MovSemCL: Movement-Semantics Contrastive Learning for Trajectory Similarity (Extension)</li>
+              <li><span class="ev-venue">AAAI 2025</span>Treatment Stitching with Schrödinger Bridge for Enhancing Offline Reinforcement Learning in Adaptive Treatment Strategies</li>
+              <li><span class="ev-venue">AAAI 2025</span>SeFAR: Semi-supervised Fine-grained Action Recognition with Temporal Perturbation and Learning Stabilization</li>
+            </ul>
+            <details class="ev-more"><summary>나머지 10편</summary>
+              <ul class="ev">
+                <li><span class="ev-venue">CVPR 2025</span>Generative Hard Example Augmentation for Semantic Point Cloud Segmentation</li>
+                <li><span class="ev-venue">CVPR 2025</span>Recurrent Feature Mining and Keypoint Mixup Padding for Category-Agnostic Pose Estimation</li>
+                <li><span class="ev-venue">KDD 2026</span>Disentangled Mode-Specific Representations for Tensor Time Series via Contrastive Learning</li>
+                <li><span class="ev-venue">KDD 2025</span>FreRA: A Frequency-Refined Augmentation for Contrastive Learning on Time Series Classification</li>
+                <li><span class="ev-venue">MICCAI 2025</span>Augmentation-Based Domain Generalization and Joint Training from Multiple Source Domains for Whole Heart Segmentation</li>
+                <li><span class="ev-venue">MedIA 2025</span>CLASS-M: Adaptive stain separation-based contrastive learning with pseudo-labeling for histopathological image classification</li>
+                <li><span class="ev-venue">MedIA 2025</span>Towards contrast-agnostic soft segmentation of the spinal cord</li>
+                <li><span class="ev-venue">TIP 2025</span>Physically Consistent Image Augmentation for Deep Learning in Mueller Matrix Polarimetry</li>
+                <li><span class="ev-venue">TPAMI 2025</span>Unifying Graph Contrastive Learning via Graph Message Augmentation</li>
+                <li><span class="ev-venue">TPAMI 2025</span>Examining the Impact of Optical Aberrations to Image Classification and Object Detection Models</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+        <article class="trend" id="t7">
+          <header class="trend__head">
+            <span class="trend__num">07</span>
+            <div>
+              <h3>증강의 목적함수화: 표본 증식에서 불변성·일관성 정규화로</h3>
+              <span class="trend__meta"><span class="pill p-green">양쪽 확증</span>
+                <span class="pill p-blue">근거 12편</span>
+                <span class="pill p-grey">여러 분야</span>
+                <span class="tag">CV · NLP · 의료영상 · ML</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">증강이 데이터 개수를 늘리는 전처리에서 벗어나 손실 함수 안의 정규화 항이나 pseudo-label 파이프라인의 잡음 차단 장치로 흡수된다. 증강 일관성을 메타목적의 대리로 쓰거나(DAC-MR), 강증강-표준 샘플 간 출력 일관성을 강제하고(SMFormer), 데이터 증강 기반 방법과 등변 네트워크를 정규화로 통합하며(EQ-Reg), 데이터 수준 일관성만으로는 부족하다며 모델 수준 정규화를 덧붙인다(FedRVR). 비지도 적응에서는 증강이 입력 다양화가 아니라 pseudo-label 생성·손실 항에 직접 결합되고, NLP에서는 평가 지표 자체가 in-distribution 정확도에서 &#x27;의미 보존 변형에 대한 예측 불변성&#x27;으로 바뀌어 CoCoGEC가 교란된 BEA-19*/CoNLL-14*/TEM-8*에서 기존 data augmentation baseline 대비 F0.5 +9.9/+11.3/+20.8을 얻는다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> 증강을 데이터 파이프라인 모듈로 보는 관점이 무너지고 학습 목적함수의 일부가 된다. 즉 증강 없이는 정의되지 않는 손실이 늘어나 재현·ablation이 어려워지는 대신, &#x27;증강이 무엇을 불변으로 만들려는지&#x27;를 명시하게 되어 평가가 정확도에서 견고성·일관성으로 이동한다.</p>
+            <p class="codex-echo"><b>Codex는 같은 현상을 이렇게 불렀다</b> <span class="ov">겹침 43%</span><br>“정확도보다 분포 이동·편향·공격 강건성을 겨냥한 증강” — 증강의 주 평가 목표가 동일분포 정확도 향상에서 미관측 위조, 센서·병원 변화, 실제 손상, 지름길 특징, 집단 편향과 같은 명시적 배포 실패 모드의 완화로 이동하고 있다.</p>
+          <div class="trend__ev">
+            <b>코퍼스에서 확인한 근거</b>
+            <ul class="ev">
+              <li><span class="ev-venue">ACL 2026</span>COCOGEC: Counterfactual Generation for Robust Grammatical Error Correction</li>
+              <li><span class="ev-venue">ACL 2025</span>Your Language Model May Think Too Rigidly: Achieving Reasoning Consistency with Symmetry-Enhanced Training</li>
+              <li><span class="ev-venue">CVPR 2025</span>A Regularization-Guided Equivariant Approach for Image Restoration</li>
+              <li><span class="ev-venue">CVPR 2025</span>FreqDebias: Towards Generalizable Deepfake Detection via Consistency-Driven Frequency Debiasing</li>
+              <li><span class="ev-venue">CVPR 2025</span>UWAV: Uncertainty-Weighted Weakly-Supervised Audio-Visual Video Parsing</li>
+              <li><span class="ev-venue">EMNLP 2025</span>Order Doesn&#x27;t Matter, But Reasoning Does: Training LLMs with Order-Centric Augmentation</li>
+            </ul>
+            <details class="ev-more"><summary>나머지 6편</summary>
+              <ul class="ev">
+                <li><span class="ev-venue">IJCV 2025</span>Relation-Guided Versatile Regularization for Federated Semi-Supervised Learning</li>
+                <li><span class="ev-venue">MedIA 2025</span>Robust image representations with counterfactual contrastive learning</li>
+                <li><span class="ev-venue">NeurIPS 2025</span>Truth over Tricks: Measuring and Mitigating Shortcut Learning in Misinformation Detection</li>
+                <li><span class="ev-venue">TIP 2026</span>SMFormer: Empowering Self-Supervised Stereo Matching via Foundation Models and Data Augmentation</li>
+                <li><span class="ev-venue">TPAMI 2026</span>DAC-MR: Data Augmentation Consistency Based Meta-Regularization for Meta-Learning</li>
+                <li><span class="ev-venue">TPAMI 2025</span>Hard-Aware Instance Adaptive Self-Training for Unsupervised Cross-Domain Semantic Segmentation</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+        <article class="trend" id="t8">
+          <header class="trend__head">
+            <span class="trend__num">08</span>
+            <div>
+              <h3>증강 만능론의 붕괴: 부정 결과·조건부 효과·augmentation-free</h3>
+              <span class="trend__meta"><span class="pill p-amber">Claude 단독</span>
+                <span class="pill p-blue">근거 14편</span>
+                <span class="pill p-grey">여러 분야</span>
+                <span class="tag">NLP · ML · AI · 의료영상 · CV</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">&#x27;증강은 공짜 이득&#x27;이라는 전제가 이론·벤치마크·실패 보고로 정면 반박된다. random resized crop이 label consistency를 깨 downstream 위험을 키운다는 분석(약한 증강 권고), 언어학적으로 정교한 증강이 분포를 벗어나면 naive 기법 대비 이점이 사라진다는 보고, in-domain 공정성이 가장 좋았던 ASR 증강이 out-of-domain에서는 가장 나빴다는 결과, EEG에서 증강이 참가자 분포 이동을 메우지 못한다는 결과, CLAHE가 모델 확신도를 악화시킨다는 결과가 나란히 제시된다. 반대편에서는 증강을 아예 제거하는 augmentation-free 대체(대조 뷰 생성 없이 multi-view 구성, denoising model·웹 검색으로 대체, &#x27;증강·사전학습 없이 97%&#x27;를 성과로 내세운 M3Net)가 등장하고, 의료 분할에서는 단순 CutMix가 정교한 기법을 이겨(DA 없는 nnU-Net 대비 평균 Dice +4.9) 복잡도 경쟁 자체를 무력화한다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> 증강 논문의 입증 책임이 &#x27;평균 성능 향상&#x27;에서 &#x27;어떤 조건에서 작동하고 어디서 깨지는가&#x27;로 옮겨간다. 새 증강을 제안할 때 분포 이탈·라벨 일관성 파괴를 함께 보고하지 않으면 기여가 성립하지 않는 방향이며, 단순 베이스라인이 여전히 강하다는 점도 재확인된다.</p>
+
+          <div class="trend__ev">
+            <b>코퍼스에서 확인한 근거</b>
+            <ul class="ev">
+              <li><span class="ev-venue">AAAI 2026</span>Self-Supervised Contrastive Re-Learning for Multi-Graph Multi-Label Classification</li>
+              <li><span class="ev-venue">AAAI 2025</span>M3Net: Efficient Time-Frequency Integration Network with Mirror Attention for Audio Classification on Edge</li>
+              <li><span class="ev-venue">AAAI 2025</span>A Simple Graph Contrastive Learning Framework for Short Text Classification</li>
+              <li><span class="ev-venue">ACL 2025</span>Is linguistically-motivated data augmentation worth it?</li>
+              <li><span class="ev-venue">EMNLP 2025</span>Fairness in Automatic Speech Recognition Isn&#x27;t a One-Size-Fits-All</li>
+              <li><span class="ev-venue">ICML 2025</span>How does Labeling Error Impact Contrastive Learning? A Perspective from Data Dimensionality Reduction</li>
+            </ul>
+            <details class="ev-more"><summary>나머지 8편</summary>
+              <ul class="ev">
+                <li><span class="ev-venue">ICML 2025</span>scSSL-Bench: Benchmarking Self-Supervised Learning for Single-Cell Data</li>
+                <li><span class="ev-venue">IJCAI 2025</span>Self-Consistent Model-based Adaptation for Visual Reinforcement Learning</li>
+                <li><span class="ev-venue">MICCAI 2026</span>Cut to the Mix: Simple Data Augmentation Outperforms Elaborate Ones in Limited Organ Segmentation Datasets</li>
+                <li><span class="ev-venue">MICCAI 2025</span>Effect of Data Augmentation on Conformal Prediction for Diabetic Retinopathy</li>
+                <li><span class="ev-venue">NeurIPS 2025</span>Is Limited Participant Diversity Impeding EEG-based Machine Learning?</li>
+                <li><span class="ev-venue">NeurIPS 2025</span>Object-centric Binding in Contrastive Language-Image Pretraining</li>
+                <li><span class="ev-venue">TIP 2025</span>Physically Consistent Image Augmentation for Deep Learning in Mueller Matrix Polarimetry</li>
+                <li><span class="ev-venue">TPAMI 2025</span>LIFT+: Lightweight Fine-Tuning for Long-Tail Learning</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+        <article class="trend" id="t9">
+          <header class="trend__head">
+            <span class="trend__num">09</span>
+            <div>
+              <h3>증강의 이중 용도화: 공격·방어·언러닝의 1급 연산</h3>
+              <span class="trend__meta"><span class="pill p-amber">Claude 단독</span>
+                <span class="pill p-blue">근거 10편</span>
+                <span class="pill p-grey">여러 분야</span>
+                <span class="tag">CV · ML · AI</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">증강 연산이 정확도 도구를 넘어 보안 파이프라인의 구성요소가 되었다. 표준 증강 전처리만으로 unlearnable example의 보호력이 무너져 모델 정확도가 21.3%에서 66.1%로 회복되고, 단순 image mixup이 입력을 OOD화해 상용 MLLM의 안전정렬을 우회하며, 데이터 대신 surrogate 모델 자체를 증강해 전이 공격력을 높이고, Stable Diffusion latent code 증강으로 data-free substitute attack을 수행한다. 방어 측에서는 위조 아티팩트 mixup과 픽셀 불일치 증강이 포렌식 탐지기의 도메인 일반화 수단으로, 적대적 mixup이 machine unlearning의 도구로, 서명 위조 방지가 증강 기반으로 설계된다. 다만 CV 후반·AI 후반·의료 샤드에서는 adversarial 언급이 0회여서, 이 흐름은 전 분야가 아니라 보안·포렌식 하위 커뮤니티에 집중돼 있다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> 증강 파이프라인이 공격면(attack surface)이 되었다는 뜻이다. 데이터 보호·워터마킹·unlearning 설계는 이제 &#x27;표준 증강을 거쳐도 살아남는가&#x27;를 위협 모델에 포함해야 하며, 반대로 증강은 안전정렬 우회의 저비용 수단으로도 작동한다.</p>
+
+          <div class="trend__ev">
+            <b>코퍼스에서 확인한 근거</b>
+            <ul class="ev">
+              <li><span class="ev-venue">AAAI 2026</span>AuthSig: Safeguarding Scanned Signatures Against Unauthorized Reuse in Paperless Workflows</li>
+              <li><span class="ev-venue">AAAI 2025</span>Adversarial Contrastive Graph Augmentation with Counterfactual Regularization</li>
+              <li><span class="ev-venue">CVPR 2025</span>Playing the Fool: Jailbreaking LLMs and Multimodal LLMs with Out-of-Distribution Strategy</li>
+              <li><span class="ev-venue">ICCV 2025</span>ViT-EnsembleAttack: Augmenting Ensemble Models for Stronger Adversarial Transferability in Vision Transformers</li>
+              <li><span class="ev-venue">ICLR 2025</span>Adversarial Mixup Unlearning</li>
+              <li><span class="ev-venue">IJCAI 2025</span>Temporal Consistency Constrained Transferable Adversarial Attacks with Background Mixup for Action Recognition</li>
+            </ul>
+            <details class="ev-more"><summary>나머지 4편</summary>
+              <ul class="ev">
+                <li><span class="ev-venue">TNNLS 2025</span>Latent Code Augmentation Based on Stable Diffusion for Data-Free Substitute Attacks</li>
+                <li><span class="ev-venue">TNNLS 2025</span>Model-Based Offline Reinforcement Learning With Adversarial Data Augmentation</li>
+                <li><span class="ev-venue">TPAMI 2026</span>Armor: Shielding Unlearnable Examples Against Data Augmentation</li>
+                <li><span class="ev-venue">TPAMI 2025</span>Pixel-Inconsistency Modeling for Image Manipulation Localization</li>
+              </ul>
+            </details>
+          </div>
+        </article>
+      </section>
+
+      <section>
+        <h2 id="declining">줄어들거나 비어 있는 것</h2>
+        <p class="section-intro">무엇이 늘었는지만 보면 절반만 보는 것이다.
+          아래는 이 코퍼스에서 <b>눈에 띄게 드물거나 사라진</b> 흐름이다.
+          부재는 증명이 아니라 관찰이며, 키워드 수집의 한계일 수도 있다.</p>
+        <ul>
+          <li><b>탐색 기반 자동 증강 정책 (AutoAugment/RandAugment/NAS)</b> — 7개 샤드 전부에서 신규 제안이 0편이며 &#x27;AutoAugment&#x27;, &#x27;RandAugment&#x27;, &#x27;search space&#x27;, &#x27;NAS&#x27; 문자열이 대부분 0회다. Sample-Aware RandAugment는 탐색 시간이 과도하다며 명시적으로 search-free를 표방하고, 정책은 탐색 대신 샘플 점수·난이도·도메인 지식으로 결정된다. 증강 정책 탐색과 아키텍처 탐색을 결합하는 축은 통째로 비어 있다.</li>
+          <li><b>GAN 기반 합성 증강</b> — 253편 전체에서 GAN을 증강기로 새로 제안한 논문이 사실상 0편이다. 유일한 사용례는 기존 challenge 우승 솔루션의 사전학습 GliGAN 가중치를 재사용한 On-the-Fly Data Augmentation for Brain Tumor Segmentation이고, Latent Code Augmentation Based on Stable Diffusion for Data-Free Substitute Attacks는 타깃마다 재학습해야 하는 비용과 낮은 생성 품질을 이유로 GAN을 극복 대상 베이스라인으로만 언급한다.</li>
+          <li><b>고전 텍스트 증강 (back-translation, EDA, synonym replacement)</b> — NLP 40편을 포함해 전 샤드에서 0편이고 문자열 매치조차 거의 없다(&#x27;EDA&#x27;는 데이터셋명 EdAcc의 부분 문자열). baseline으로도 논의되지 않으며 자리를 LLM 생성 파이프라인이 완전히 대체했다. 교차언어 증강에서도 기계번역기와 이중언어 사전 의존이 명시적 결함으로 지목된다.</li>
+          <li><b>고전 픽셀 마스킹 기법의 신규 제안 (CutOut/원형 CutMix)</b> — CV 후반 샤드에서 CutOut/CutMix는 &#x27;limited in enhancing robustness against appearance variations&#x27;로 한계를 지적당하는 비교군으로만 등장한다. 단 의료영상은 예외로, Cut to the Mix가 정교한 기법을 앞서며 여전히 최강 베이스라인 지위를 유지해 분야 간 온도차가 크다.</li>
+          <li><b>적대적 증강·adversarial training</b> — CV 후반·AI 후반·의료 샤드에서 &#x27;adversarial&#x27; 문자열이 0회이며, 강건성 논의가 적대적 섭동에서 natural corruption·센서 물리·도메인 이동·레이블 노이즈로 이동했다. 적대적 프레이밍은 보안·포렌식 하위 커뮤니티(트렌드 9)에만 잔존한다.</li>
+          <li><b>증강의 이론적 분석 (generalization bound, 불변성 정리)</b> — 거의 전 샤드가 &#x27;이론이 비어 있다&#x27;고 보고한다. &#x27;generalization bound&#x27; 0회인 샤드가 있고, 이론적 정당화를 붙인 사례는 Neural Tangent Kernels Under Stochastic Data Augmentation, DAC-MR의 대리 메타목적 정당화, Treatment Stitching의 OOD 회피 증명, How does Labeling Error Impact Contrastive Learning? 정도에 그친다. 나머지는 벤치마크 성능 향상만 보고한다.</li>
+          <li><b>클래스 불균형·롱테일 오버샘플링 (SMOTE류)</b> — SMOTE 언급 0회, CV 전반 샤드는 &#x27;imbalance/long-tail/minority&#x27; 표현 자체가 0회다. 소수 클래스 보강은 별도 패러다임이 아니라 표적 mixup과 조건부 확산 합성에 흡수되었고, LIFT+는 오히려 &#x27;minimalist data augmentation&#x27;을 채택해 롱테일에 강한 증강이 필수라는 전제를 거부한다.</li>
+          <li><b>FixMatch/MixMatch식 강-약 증강 consistency 준지도 학습</b> — ML 샤드에서 pseudo-label 언급이 1회뿐이고 그마저 도메인 적응의 보조 장치다. 준지도 논의의 초점이 강-약 증강 쌍에서 calibration(ECE), 랭킹 관계 보존, 불확실성 가중으로 이동했다.</li>
+          <li><b>오디오·비디오 전용 증강 (SpecAugment, temporal jitter)</b> — ML·AI 후반 샤드에서 0편이고, 유일한 오디오 논문 M3Net은 &#x27;증강과 사전학습 없이&#x27; 97%를 달성한 점을 성과로 내세운다. CV 전반 샤드의 비디오 논문에서 &#x27;augmentation&#x27;은 keyframe augmentation, augmentation memory 같은 아키텍처 용어이거나 프레임 단위 정지영상 증강이다.</li>
+          <li><b>증강 기법 간 공정 비교 벤치마크·평가 인프라</b> — 동일 조건에서 증강 기법을 비교하는 연구가 Data Augmentation Approaches for Satellite Imagery와 scSSL-Bench 정도로 극소수다. 등장하는 벤치마크는 대부분 태스크 벤치마크이며, 증강 기법 비교 프로토콜을 제안한 논문은 사실상 없다.</li>
+          <li><b>증강의 계산·저장 비용 정량 보고</b> — 거의 모든 논문이 증강을 무료로 취급한다. 3D 증강 데이터 저장 비용을 문제로 제기한 것은 On-the-Fly Data Augmentation for Brain Tumor Segmentation 한 편뿐이고, 효율 논의는 대부분 추론 비용에 한정되어 증강 오버헤드를 다루지 않는다.</li>
+          <li><b>프라이버시·공정성·연합학습을 동기로 한 증강</b> — AI·ML·의료 샤드에서 &#x27;fairness&#x27;, &#x27;privacy&#x27;, &#x27;federated&#x27; 언급이 0~1회다. 의료 합성 데이터조차 명분이 환자 프라이버시나 데이터 공유 제약이 아니라 데이터 희소성과 서브그룹 편향 보정이며, 리플레이 버퍼를 합성으로 대체한 프라이버시 동기 논문은 한 편뿐이다.</li>
+          <li><b>합성 데이터 재귀 학습의 위험 (model collapse, 데이터 오염)</b> — NLP 40편 중 다수가 LLM 생성 데이터로 LLM을 학습시키는 구조인데도 &#x27;model collapse&#x27; 언급이 0회이며, 품질 저하 논의는 생성 반사실의 불완전성 지적 수준에 그친다. 증강 데이터의 저작권·개인정보 위험을 다룬 논문도 없다.</li>
+          <li><b>ImageNet/CIFAR 중심의 태스크 무관 범용 증강</b> — ML 샤드는 CIFAR 언급 0회, ImageNet은 공격 논문 1편뿐이고, CV 후반 샤드는 범용 증강 기법 제안이 0편이다. 평가 무대가 D4RL, PACS/Office-Home/DomainNet, MATH/ARC-AGI, 그리고 분할·검출·ReID·포즈 같은 다운스트림 태스크로 완전히 이동했다.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="caveats">이 분석의 한계</h2>
+        <p class="section-intro">종합을 맡은 에이전트가 스스로 적은 한계를 그대로 옮긴다.</p>
+        <ul>
+          <li>초록·메타데이터 수준의 분석이다. 각 샤드는 본문·실험 세부를 읽지 않고 초록과 문자열 검색에 의존했으므로, 본문에서만 기술된 증강 설정(예: 표준 augmentation 사용 여부)은 전부 누락된다. &#x27;X 문자열 0회&#x27; 형태의 부재 근거는 동의어·다른 표기로 서술된 사례를 놓칠 수 있다.</li>
+          <li>샤드 경계가 곧 분야 경계이고 각 샤드가 독립 분석되었다. 따라서 어떤 흐름의 &#x27;부재&#x27;는 그 샤드에 없다는 뜻이지 분야 전체의 부재가 아니다(예: diffusion 증강은 CV·ML·의료에 밀집하지만 AAAI/IJCAI 샤드와 NLP 샤드에서는 0~2편). 트렌드별 논문 수는 샤드에 몇 편이 배정됐는지에 영향을 받는 상대적 수치다.</li>
+          <li>2026년 논문 비중이 높고 인용 0~5인 논문이 다수다. 특히 test-time augmentation, LLM 증강기, AI 후반 샤드의 트렌드들은 재현 검증이 아직 없는 형성 중 신호이며, 정착된 흐름으로 읽으면 안 된다.</li>
+          <li>top-tier venue(CVPR/ICCV/NeurIPS/ICML/ICLR/ACL/EMNLP/AAAI/IJCAI/MICCAI/KDD) 위주 코퍼스라 워크숍·arXiv 프리프린트·산업 리포트·재현 연구가 빠져 있다. 실무에서 여전히 널리 쓰이는 기법(AutoAugment, GAN 증강, back-translation)이 &#x27;소멸&#x27;로 보이는 것은 top-tier의 신규성 요구가 만든 착시일 수 있으며, &#x27;declining&#x27;은 사용 중단이 아니라 논문 주제로서의 소멸로 해석해야 한다.</li>
+          <li>&#x27;augmentation&#x27; 키워드 기반 수집이라 어휘 충돌과 누락이 동시에 존재한다. MDP의 state-augmentation, reward augmentation, augmentation memory, 인간 능력 augmentation 같은 무관한 용례를 배제했지만, 반대로 증강을 실제로 쓰면서 초록에 명시하지 않은 논문은 코퍼스에 들어오지 않았다.</li>
+          <li>트렌드 간·샤드 간 모순이 남아 있다. test-time augmentation은 NLP·ML에서 부상하지만 CV에서는 비판·배제되고, adversarial 증강은 CV 전반·ML에서는 존재하지만 CV 후반·AI 후반·의료에서는 0회다. 단일 방향의 서사로 요약하면 이 긴장이 지워진다.</li>
+          <li>논문 수 집계는 샤드별 분석기의 주관적 귀속이며 한 논문이 여러 트렌드에 중복 계수된다. 또한 여기 종합한 9개 트렌드의 evidence_titles는 대표 사례이지 해당 트렌드에 속한 논문의 전수 목록이 아니다.</li>
+        </ul>
+      </section>
+
+      <nav class="page-nav" aria-label="페이지 이동">
+        <a href="15-augmentation-research.html"><small>← 이전</small><span>연구사 — 어떻게 발전했나</span></a>
+        <a href="../index.html"><small>돌아가기 →</small><span>홈</span></a>
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="이 페이지 목차">
+      <details open>
+        <summary>이 페이지 목차</summary>
+        <ol></ol>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner wrap">
+      <p class="foot">Augmentation Research · 2025–2026 최신 트렌드</p>
+      <nav class="footer-nav" aria-label="보조 내비게이션">
+        <a href="../index.html">홈</a>
+        <a href="15-augmentation-research.html">연구사</a>
+        <a href="https://github.com/hopo55/augmentation-nas-research-radar">GitHub 저장소</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

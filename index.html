@@ -37,6 +37,9 @@
     .survey-feature__main h3 { margin: 6px 0 8px; }
     .survey-feature__main p { color: var(--card-text); font-size: .88rem; margin-bottom: 14px; }
 
+    .toc-title { margin: 0 0 6px; font-size: .95rem; }
+    .toc-title a { text-decoration: none; }
+    .toc-title a:hover, .toc-title a:focus-visible { text-decoration: underline; }
     .survey-toc { margin: 0; padding: 0 0 0 4px; list-style: none; counter-reset: survey; }
     .survey-toc li {
       counter-increment: survey;
@@ -93,7 +96,8 @@
         <nav class="global-nav" aria-label="전역 내비게이션">
           <a href="#currents">세 가지 흐름</a>
           <a href="#contents">목차</a>
-          <a href="pages/15-augmentation-research.html">본문 읽기</a>
+          <a href="#reading">읽을거리</a>
+          <a href="pages/16-recent-trends.html">최신 트렌드</a>
         </nav>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
           <span class="theme-toggle__icon" aria-hidden="true">☾</span>
@@ -106,15 +110,16 @@
   <main>
     <section class="hub-hero">
       <div class="wrap">
-        <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Survey · 대표 논문 52편</div>
+        <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Survey · 연구사 + 최신 트렌드</div>
         <h1><em>Augmentation</em> Research</h1>
         <p class="lead">데이터 증강은 25년 동안 세 번 성격을 바꿨다. 처음에는 사람이 아는 불변성을 손으로 넣는 전처리였고,
           다음에는 정규화 이론의 한 항이 되었으며, 지금은 학습 목적함수 자체이자 데이터를 만들어 내는 생성 절차다.
-          그 경로를 <b>실제로 내려받아 손에 있는 논문</b>만 근거로 여섯 시대와 열 개 범주로 정리했다.</p>
+          그 경로를 <b>실제로 내려받아 손에 있는 논문</b>만 근거로 정리했다.
+          <b>연구사</b>는 대표 논문 52편으로 25년을, <b>최신 트렌드</b>는 2025–2026년 논문 253편으로 지금을 다룬다.</p>
         <div class="meta" aria-label="문서 정보">
           <span class="tag">최종 갱신 2026-07-29</span>
           <span class="tag">인용수 S2 · OpenAlex 교차 확인</span>
-          <span class="tag">읽는 데 약 18분</span>
+          <span class="tag">논문 52 + 253편</span>
         </div>
       </div>
     </section>
@@ -148,34 +153,57 @@
       </div>
     </section>
 
+    <section id="reading">
+      <div class="wrap">
+        <div class="kicker">Reading</div>
+        <h2>두 편의 문서</h2>
+        <p class="section-intro">먼저 읽을 것을 고르면 된다.</p>
+        <div class="site-map">
+          <a class="map-card" href="pages/15-augmentation-research.html">
+            <span class="map-card__number">01</span>
+            <h3>연구사</h3>
+            <p>데이터 증강은 어떻게 발전했나</p>
+            <span class="map-card__meta"><span class="map-card__time">약 18분</span><span class="pill p-violet">6개 시대</span><span class="pill p-blue">10개 범주</span><span class="pill p-green">논문 52편</span></span>
+          </a>
+          <a class="map-card" href="pages/16-recent-trends.html">
+            <span class="map-card__number">02</span>
+            <h3>최신 트렌드</h3>
+            <p>2025–2026년, 지금 무엇이 바뀌고 있나</p>
+            <span class="map-card__meta"><span class="map-card__time">약 15분</span><span class="pill p-amber">2025–2026</span><span class="pill p-blue">9개 트렌드</span><span class="pill p-green">논문 253편</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
     <section id="contents">
       <div class="wrap">
         <div class="kicker">Contents</div>
         <h2>목차</h2>
-        <p class="section-intro">본문은 한 페이지다. 아래 항목을 누르면 해당 절로 바로 들어간다.</p>
+        <p class="section-intro">항목을 누르면 해당 절로 바로 들어간다.</p>
         <div class="survey-feature">
-          <a class="survey-feature__main" href="pages/15-augmentation-research.html">
-            <span class="kicker">본문</span>
-            <h3>데이터 증강은 어떻게 발전했나</h3>
-            <p>불변성을 손으로 넣던 전처리에서, 정규화 항으로, 다시 학습 목적함수와 생성 절차로.
-              25년을 여섯 시대와 열 개 범주로 나눠 읽는다.</p>
-            <span class="map-card__meta">
-              <span class="map-card__time">약 18분</span>
-              <span class="pill p-violet">6개 시대</span>
-              <span class="pill p-blue">10개 범주</span>
-              <span class="pill p-green">논문 52편</span>
-            </span>
-          </a>
-          <ol class="survey-toc" aria-label="본문 목차">
-            <li><a href="pages/15-augmentation-research.html#basis">이 정리의 근거</a><span>수집한 52편과 검증 방법</span></li>
-            <li><a href="pages/15-augmentation-research.html#eras">한눈에 보기 — 여섯 시대</a><span>겹치는 여섯 흐름의 연표</span></li>
-            <li><a href="pages/15-augmentation-research.html#timeline">시대별로 읽기</a><span>각 시대가 풀려던 문제</span></li>
-            <li><a href="pages/15-augmentation-research.html#taxonomy">범주 분류 — 열 개의 축</a><span>무엇을 바꾸고 라벨을 어떻게 다루나</span></li>
-            <li><a href="pages/15-augmentation-research.html#currents">관통하는 세 가지 흐름</a><span>탐색 비용 붕괴 · 라벨 보존 폐기 · 목적함수화</span></li>
-            <li><a href="pages/15-augmentation-research.html#domains">도메인으로 퍼지다</a><span>언어 · 음성 · 검출과 분할</span></li>
-            <li><a href="pages/15-augmentation-research.html#open">아직 열려 있는 문제</a><span>52편이 다루지 않은 것</span></li>
-            <li><a href="pages/15-augmentation-research.html#refs">참고문헌 52편</a><span>연도 · 게재처 · 인용수 재확인</span></li>
-          </ol>
+          <div>
+            <h3 class="toc-title"><a href="pages/15-augmentation-research.html">연구사 — 어떻게 발전했나</a></h3>
+            <ol class="survey-toc" aria-label="연구사 목차">
+              <li><a href="pages/15-augmentation-research.html#basis">이 정리의 근거</a><span>수집한 52편과 검증 방법</span></li>
+              <li><a href="pages/15-augmentation-research.html#eras">한눈에 보기 — 여섯 시대</a><span>겹치는 여섯 흐름의 연표</span></li>
+              <li><a href="pages/15-augmentation-research.html#timeline">시대별로 읽기</a><span>각 시대가 풀려던 문제</span></li>
+              <li><a href="pages/15-augmentation-research.html#taxonomy">범주 분류 — 열 개의 축</a><span>무엇을 바꾸고 라벨을 어떻게 다루나</span></li>
+              <li><a href="pages/15-augmentation-research.html#currents">관통하는 세 가지 흐름</a><span>탐색 비용 붕괴 · 라벨 보존 폐기 · 목적함수화</span></li>
+              <li><a href="pages/15-augmentation-research.html#domains">도메인으로 퍼지다</a><span>언어 · 음성 · 검출과 분할</span></li>
+              <li><a href="pages/15-augmentation-research.html#open">아직 열려 있는 문제</a><span>52편이 다루지 않은 것</span></li>
+              <li><a href="pages/15-augmentation-research.html#refs">참고문헌 52편</a><span>연도 · 게재처 · 인용수 재확인</span></li>
+            </ol>
+          </div>
+          <div>
+            <h3 class="toc-title"><a href="pages/16-recent-trends.html">최신 트렌드 — 지금 무엇이 바뀌나</a></h3>
+            <ol class="survey-toc" aria-label="최신 트렌드 목차">
+              <li><a href="pages/16-recent-trends.html#method">이 분석을 어떻게 했나</a><span>두 모델 독립 분석 후 교차 검증</span></li>
+              <li><a href="pages/16-recent-trends.html#overview">한눈에 보기</a><span>근거 편수와 확증 여부</span></li>
+              <li><a href="pages/16-recent-trends.html#trends">트렌드 9가지</a><span>7개는 양쪽 모델이 함께 짚음</span></li>
+              <li><a href="pages/16-recent-trends.html#declining">줄어들거나 비어 있는 것</a><span>사라지는 흐름 14가지</span></li>
+              <li><a href="pages/16-recent-trends.html#caveats">이 분석의 한계</a><span>초록 수준 분석 · 코퍼스 편향</span></li>
+            </ol>
+          </div>
         </div>
       </div>
     </section>
