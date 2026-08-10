@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>잠재공간 · 프로토타입 증강 — Augmentation Research</title>
+  <meta name="description" content="보유 논문 482편에서 학습된 표현공간에서 샘플·통계·프로토타입을 만들어내는 연구 91편을 선별하고, 2002-2024년 계보와 2025-2026년 흐름으로 정리했다.">
+  <meta property="og:title" content="잠재공간 · 프로토타입 증강">
+  <meta property="og:description" content="증강의 무대가 픽셀에서 표현공간으로 옮겨간 25년. 특징 보간·통계 교환·프로토타입 증강·암묵적 증강·잠재 생성의 다섯 갈래를 논문 91편으로 읽는다.">
+  <meta property="og:type" content="article">
+  <link rel="stylesheet" href="../assets/style.css">
+  <script src="../assets/app.js" defer></script>
+  <style>
+    .lp-hero { padding-top: 18px; }
+
+    /* 개입 지점 다이어그램 */
+    .dg text { font-family: inherit; }
+    .dg .dg-t { fill: var(--text); font-size: 12.5px; font-weight: 650; }
+    .dg .dg-s { fill: var(--muted); font-size: 10.5px; }
+    .dg .dg-ex { fill: var(--soft-text); font-size: 10.5px; }
+    .dg .dg-box { fill: color-mix(in srgb, var(--panel) 80%, transparent); stroke: var(--line); stroke-width: 1.2; }
+    .dg .dg-line { stroke: var(--soft-text); stroke-width: 1.4; fill: none; }
+    .dg .dg-acc { stroke: var(--mint); stroke-width: 1.6; fill: none; }
+    .dg .dg-accbox { fill: color-mix(in srgb, var(--mint) 12%, transparent); stroke: var(--mint); stroke-width: 1.2; }
+    .dg .dg-acct { fill: var(--mint); font-size: 12px; font-weight: 700; }
+    .dg .dg-amb { stroke: var(--amber); stroke-width: 1.6; fill: none; stroke-dasharray: 5 4; }
+    .dg .dg-ambbox { fill: color-mix(in srgb, var(--amber) 12%, transparent); stroke: var(--amber); stroke-width: 1.2; }
+    .dg .dg-ambt { fill: var(--amber); font-size: 12px; font-weight: 700; }
+    .dg .dg-mut { stroke: var(--line); stroke-width: 1.3; fill: none; stroke-dasharray: 4 4; }
+    .dg .dg-mutbox { fill: none; stroke: var(--line); stroke-width: 1.1; stroke-dasharray: 4 4; }
+    .dg .dg-mutt { fill: var(--muted); font-size: 12px; font-weight: 650; }
+
+    /* 근거 수치 */
+    .lpstat { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 20px 0 8px; }
+    .lpstat div { padding: 16px 18px; border-top: 2px solid var(--line); background: color-mix(in srgb, var(--panel) 70%, transparent); }
+    .lpstat b { display: block; font-size: 1.55rem; color: var(--mint); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .lpstat span { color: var(--muted); font-size: .8rem; }
+    .lpstat div.is-new b { color: var(--amber); }
+
+    /* 판정 기준 */
+    .crit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .crit > div { border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; background: var(--card-gradient); }
+    .crit h3 { margin: 0 0 10px; font-size: .95rem; }
+    .crit.in h3 { color: var(--mint); }
+    .crit ul { margin: 0; padding-left: 18px; }
+    .crit li { font-size: .87rem; color: var(--card-text); margin-bottom: 6px; }
+    .crit > div.out h3 { color: var(--amber); }
+
+    /* 시대 블록 */
+    .era { border: 1px solid var(--line); border-left: 3px solid var(--violet); border-radius: 14px;
+           background: var(--card-gradient); padding: 20px 22px; margin: 18px 0; }
+    .era__head { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .era__yr { font-size: .9rem; font-weight: 800; color: var(--violet); font-variant-numeric: tabular-nums; padding-top: 3px; }
+    .era__head h3 { margin: 0 0 6px; }
+    .era p { font-size: .93rem; margin: 12px 0 10px; }
+
+    /* 트렌드 블록 */
+    .trend { border: 1px solid var(--line); border-left: 3px solid var(--cyan); border-radius: 14px;
+             background: var(--card-gradient); padding: 20px 22px; margin: 18px 0; }
+    .trend__head { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .trend__num { font-size: 1.1rem; font-weight: 800; color: var(--mint); font-variant-numeric: tabular-nums; padding-top: 2px; }
+    .trend__head h3 { margin: 0 0 7px; }
+    .trend__meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .trend__claim { margin: 14px 0 10px; font-size: .95rem; }
+    .trend__why { color: var(--card-text); font-size: .87rem; margin: 0 0 12px; }
+    .trend__why b { color: var(--mint); }
+
+    .ev { margin: 8px 0 0; padding-left: 0; list-style: none; }
+    .ev > b { font-size: .82rem; color: var(--muted); }
+    .ev li { font-size: .82rem; color: var(--card-text); padding: 5px 0;
+             border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent); }
+    .ev li:last-child { border-bottom: 0; }
+    .ev-venue { display: inline-block; min-width: 96px; color: var(--muted); font-size: .74rem; font-variant-numeric: tabular-nums; }
+    .ev-how { color: var(--soft-text); }
+    .ev-new { color: var(--amber); font-size: .72rem; }
+
+    .refgroup { margin: 20px 0; }
+    .refgroup h3 { margin: 0 0 8px; font-size: .95rem; }
+    .refgroup .count { color: var(--muted); font-weight: 400; font-size: .82rem; }
+
+    @media (max-width: 760px) {
+      .lpstat { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .crit { grid-template-columns: 1fr; }
+      .ev-venue { display: block; min-width: 0; }
+      .era__head { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header__inner wrap">
+      <a class="site-title" href="../index.html">Augmentation Research</a>
+      <div class="site-header__actions">
+        <nav class="global-nav" aria-label="전역 내비게이션">
+          <a href="../index.html">홈</a>
+          <a href="15-augmentation-research.html">연구사</a>
+          <a href="16-recent-trends.html">최신 트렌드</a>
+          <a href="https://github.com/hopo55/augmentation-nas-research-radar">GitHub</a>
+        </nav>
+        <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
+          <span class="theme-toggle__icon" aria-hidden="true">☾</span>
+          <span class="theme-toggle__label">테마</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="crumb wrap" aria-label="현재 위치">
+    <a href="../index.html">홈</a><span aria-current="page">잠재공간 · 프로토타입 증강</span>
+  </div>
+
+  <main class="layout wrap">
+    <article>
+      <header class="lp-hero">
+        <div class="kicker">Deep dive · 표현공간 증강</div>
+        <h1>픽셀이 아니라 <em>표현</em>을 늘린다</h1>
+        <p class="lead">최신 트렌드 편에서 짚은 “증강 무대의 이동 — 원시 입력에서 특징·잠재·구조 표현으로”를
+          한 편으로 확장했다. 보유 논문 <b>482편</b>에서 학습된 표현공간 안에서 샘플·통계·프로토타입을
+          만들어 내는 연구만 골라 <b>58편</b>을 선별하고, 갭 분석에서 드러난 이 계보의 원전 <b>33편</b>을
+          새로 수집해 <b>총 91편</b>으로 2002–2024년의 계보와 2025–2026년의 흐름을 정리했다.</p>
+        <div class="meta" aria-label="문서 정보">
+          <span class="tag">검토 482편 → 수록 91편</span>
+          <span class="tag">신규 수집 33편</span>
+          <span class="tag">PDF 80편 원문 대조</span>
+          <span class="tag">최종 갱신 2026-08-10</span>
+        </div>
+      </header>
+
+      <section>
+        <h2 id="basis">이 정리의 근거</h2>
+        <p>대상은 저장소가 이미 내려받아 둔 <code>papers/landmark</code> 52편과 <code>papers/recent</code> 430편이다.
+          초록에 latent·prototype·feature space가 등장하는 논문은 86편이었지만, 그중 상당수는 표현공간을
+          <b>정렬</b>하거나 프로토타입을 <b>사용</b>할 뿐 증강하지는 않는다. 그래서 판정 기준을 먼저 고정했다.</p>
+        <div class="crit">
+          <div class="in">
+            <h3>포함 — 77편</h3>
+            <ul>
+              <li>학습된 표현공간(특징 · 잠재 · 임베딩 · 은닉 · 접평면)에서 새 샘플을 만들거나 보간 · 교란한다</li>
+              <li>클래스 프로토타입 · 통계를 증강해 결정경계를 유지하거나 확장한다</li>
+              <li>명시적으로 생성하지 않고 <b>무한 증강의 손실 상계</b>로 같은 효과를 얻는다</li>
+              <li>생성모델의 잠재코드를 조작해 데이터를 만든다</li>
+            </ul>
+          </div>
+          <div class="out">
+            <h3>경계로 분류 — 14편</h3>
+            <ul>
+              <li>입력공간에서만 증강한다(mixup · CutMix · AutoAugment 계열)</li>
+              <li>표현공간을 정렬 · 정규화만 하고 새 샘플은 만들지 않는다</li>
+              <li>프로토타입을 앵커로 쓰기만 하고 증강하지 않는다</li>
+              <li>주파수 영역이나 핸드크래프트 특징처럼 <b>학습된</b> 잠재공간이 아니다</li>
+            </ul>
+          </div>
+        </div>
+        <div class="lpstat">
+          <div><b>482</b><span>검토한 논문</span></div>
+          <div><b>58</b><span>컬렉션에서 선별</span></div>
+          <div class="is-new"><b>33</b><span>신규 수집</span></div>
+          <div><b>80</b><span>PDF 확보</span></div>
+          <div><b>47</b><span>초록 보강</span></div>
+        </div>
+        <p class="note">초록이 비어 있던 51편은 Semantic Scholar · OpenAlex · Elsevier · Springer · Crossref ·
+          OpenReview API로 47편을 보강한 뒤 판정했다. 판정은 초록만이 아니라 확보한 PDF와 전문 텍스트의
+          방법 서술까지 읽어 확정했고, 그 과정에서 두 편을 핵심에서 경계로 내렸다.
+          Elsevier는 API가 1페이지 프리뷰 PDF만 주기 때문에 11편은 전문 텍스트를 따로 받아 근거로 삼았다.
+          IEEE · ACM 11편은 공개본이 없어 초록과 서지정보만으로 판정했고 참고문헌에 <b>[미확보]</b>로 표시했다.</p>
+      </section>
+
+      <section>
+        <h2 id="where">증강은 파이프라인의 어디에서 일어나는가</h2>
+        <p class="section-intro">이 분야를 가르는 축은 태스크가 아니라 <b>개입 지점</b>이다.
+          같은 “증강”이라는 말이 입력 픽셀, 중간 특징의 통계, 임베딩, 프로토타입 메모리,
+          심지어 손실함수까지 서로 다른 곳을 가리킨다.</p>
+        <figure class="figure">
+          <svg class="dg" viewBox="0 0 980 470" role="img"
+               aria-label="입력에서 손실까지 이어지는 학습 파이프라인 위에 여섯 종류의 증강이 각각 어느 지점에 개입하는지 표시한 그림. 입력공간 증강은 입력에, 통계 교환은 중간 특징에, 표현 보간과 프로토타입 증강은 임베딩에, 암묵적 증강은 손실에, 잠재 생성은 디코딩을 거쳐 입력에 개입한다.">
+            <title>증강의 개입 지점</title>
+            <desc>학습 파이프라인을 입력 x, 인코더 앞단, 중간 특징 h, 인코더 뒷단, 임베딩 z, 분류기 g, 손실 L로 그리고,
+              각 증강 계열이 어느 노드에 화살표를 넣는지 표시했다. 초록은 학습된 표현공간을 직접 조작하는 계열,
+              주황은 명시적 샘플 없이 손실에서 처리하는 계열, 점선 회색은 비교군인 입력공간 증강이다.</desc>
+            <defs>
+              <marker id="lp-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"></path>
+              </marker>
+            </defs>
+
+            <rect class="dg-box" x="24" y="207" width="92" height="48" rx="8"></rect>
+            <text class="dg-t" x="70" y="230" text-anchor="middle">입력 x</text>
+            <text class="dg-s" x="70" y="245" text-anchor="middle">pixels</text>
+            <rect class="dg-box" x="160" y="207" width="92" height="48" rx="8"></rect>
+            <text class="dg-t" x="206" y="230" text-anchor="middle">인코더 f₁</text>
+            <text class="dg-s" x="206" y="245" text-anchor="middle">early</text>
+            <rect class="dg-box" x="296" y="207" width="92" height="48" rx="8"></rect>
+            <text class="dg-t" x="342" y="230" text-anchor="middle">중간 특징 h</text>
+            <text class="dg-s" x="342" y="245" text-anchor="middle">μ, σ</text>
+            <rect class="dg-box" x="432" y="207" width="92" height="48" rx="8"></rect>
+            <text class="dg-t" x="478" y="230" text-anchor="middle">인코더 f₂</text>
+            <text class="dg-s" x="478" y="245" text-anchor="middle">late</text>
+            <rect class="dg-box" x="568" y="207" width="92" height="48" rx="8"></rect>
+            <text class="dg-t" x="614" y="230" text-anchor="middle">임베딩 z</text>
+            <text class="dg-s" x="614" y="245" text-anchor="middle">feature</text>
+            <rect class="dg-box" x="704" y="207" width="92" height="48" rx="8"></rect>
+            <text class="dg-t" x="750" y="230" text-anchor="middle">분류기 g</text>
+            <text class="dg-s" x="750" y="245" text-anchor="middle">head</text>
+            <rect class="dg-box" x="840" y="207" width="92" height="48" rx="8"></rect>
+            <text class="dg-t" x="886" y="230" text-anchor="middle">손실 L</text>
+            <text class="dg-s" x="886" y="245" text-anchor="middle">CE</text>
+
+            <line class="dg-line" x1="116" y1="231" x2="154" y2="231" marker-end="url(#lp-ar)"></line>
+            <line class="dg-line" x1="252" y1="231" x2="290" y2="231" marker-end="url(#lp-ar)"></line>
+            <line class="dg-line" x1="388" y1="231" x2="426" y2="231" marker-end="url(#lp-ar)"></line>
+            <line class="dg-line" x1="524" y1="231" x2="562" y2="231" marker-end="url(#lp-ar)"></line>
+            <line class="dg-line" x1="660" y1="231" x2="698" y2="231" marker-end="url(#lp-ar)"></line>
+            <line class="dg-line" x1="796" y1="231" x2="834" y2="231" marker-end="url(#lp-ar)"></line>
+
+            <rect class="dg-mutbox" x="10" y="60" width="196" height="52" rx="8"></rect>
+            <text class="dg-mutt" x="24" y="80">입력공간 증강</text>
+            <text class="dg-ex" x="24" y="98">mixup · CutMix · AutoAugment</text>
+            <path class="dg-mut" d="M70 112 L70 201" marker-end="url(#lp-ar)"></path>
+
+            <rect class="dg-accbox" x="232" y="60" width="220" height="52" rx="8"></rect>
+            <text class="dg-acct" x="246" y="80">특징 통계 교환 · 교란</text>
+            <text class="dg-ex" x="246" y="98">MoEx · MixStyle · DSU · SFA</text>
+            <path class="dg-acc" d="M342 112 L342 201" marker-end="url(#lp-ar)"></path>
+
+            <rect class="dg-accbox" x="494" y="60" width="240" height="52" rx="8"></rect>
+            <text class="dg-acct" x="508" y="80">표현 보간 · 믹싱</text>
+            <text class="dg-ex" x="508" y="98">Manifold Mixup · TMix · MoCHi</text>
+            <path class="dg-acc" d="M614 112 L614 201" marker-end="url(#lp-ar)"></path>
+
+            <rect class="dg-accbox" x="486" y="352" width="240" height="52" rx="8"></rect>
+            <text class="dg-acct" x="500" y="372">프로토타입 메모리 증강</text>
+            <text class="dg-ex" x="500" y="390">PASS · IL2A · FeTrIL · PASS++</text>
+            <path class="dg-acc" d="M614 352 L614 261" marker-end="url(#lp-ar)"></path>
+
+            <rect class="dg-ambbox" x="748" y="352" width="232" height="52" rx="8"></rect>
+            <text class="dg-ambt" x="762" y="372">암묵적 증강 (생성 없음)</text>
+            <text class="dg-ex" x="762" y="390">ISDA · MetaSAug · ICDA · DKT</text>
+            <path class="dg-amb" d="M886 352 L886 261" marker-end="url(#lp-ar)"></path>
+
+            <rect class="dg-accbox" x="10" y="352" width="252" height="52" rx="8"></rect>
+            <text class="dg-acct" x="24" y="372">잠재 생성 → 디코딩</text>
+            <text class="dg-ex" x="24" y="390">LatentAugment · LCA · MGAug · D-GDA</text>
+            <path class="dg-acc" d="M70 352 L70 261" marker-end="url(#lp-ar)"></path>
+
+            <text class="dg-s" x="640" y="288">프로토타입 1개 + 잡음 → 구 클래스 복원</text>
+            <text class="dg-s" x="762" y="288">공분산으로 무한 증강의 상계를 최소화</text>
+            <text class="dg-s" x="96" y="288">VAE · GAN · Diffusion 잠재코드 조작</text>
+
+            <line class="dg-acc" x1="24" y1="440" x2="52" y2="440"></line>
+            <text class="dg-s" x="60" y="444">학습된 표현공간을 직접 조작</text>
+            <line class="dg-amb" x1="330" y1="440" x2="358" y2="440"></line>
+            <text class="dg-s" x="366" y="444">명시적 샘플 없이 손실에서 처리</text>
+            <line class="dg-mut" x1="680" y1="440" x2="708" y2="440"></line>
+            <text class="dg-s" x="716" y="444">비교군 — 입력공간</text>
+          </svg>
+          <figcaption class="legend">개입 지점이 곧 분류 축이다. 오른쪽으로 갈수록 “샘플을 실제로 만들지 않는” 방향이며,
+            ISDA 계보는 아예 손실함수의 닫힌 형태 상계로 대체해 증강 비용을 0에 수렴시킨다.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2 id="history">연구사 — 특징공간 증강의 계보</h2>
+        <p class="section-intro">아래 35편 중 <b>33편은 이 저장소에 한 편도 없던</b> 원전이다.
+          갭 분석에서 드러난 사실 자체가 결론이다. 보유 landmark 52편은 mixup · CutMix · AutoAugment 같은
+          <b>입력공간</b> 계보로 채워져 있었고, 잠재공간 계보에서 갖고 있던 것은 SMOTE와 Manifold Mixup 두 편뿐이었다.</p>
+
+        <article class="era">
+          <header class="era__head">
+            <span class="era__yr">2002</span>
+            <div>
+              <h3>원류 — 소수 클래스를 특징공간에서 합성하다</h3>
+              <span class="trend__meta"><span class="pill p-violet">1편</span><span class="tag">불균형 학습</span></span>
+            </div>
+          </header>
+          <p>SMOTE는 “data space가 아니라 feature space에서 오버샘플링한다”는 문장으로 이 계보를 열었다.
+            소수 클래스 표본과 최근접 이웃 사이를 선형보간해 합성 샘플을 만드는 절차는,
+            20년 뒤 DeepSMOTE에서 인코더 · 디코더 임베딩 공간으로 그대로 이식된다.</p>
+          <ul class="ev"><!--EV_ERA1--></ul>
+        </article>
+
+        <article class="era">
+          <header class="era__head">
+            <span class="era__yr">2016–2018</span>
+            <div>
+              <h3>태동 — 특징을 “환각”하기 시작하다</h3>
+              <span class="trend__meta"><span class="pill p-violet">5편</span><span class="tag">저샷 인식 · 도메인 적응</span></span>
+            </div>
+          </header>
+          <p>저샷 인식이 촉매였다. 이미지를 못 만들면 특징을 만들면 된다는 발상이
+            Hariharan &amp; Girshick의 환각기, Wang의 hallucinator, FATTEN의 포즈 궤적 전이,
+            Volpi의 조건부 GAN 특징 생성기로 동시에 터져 나왔다.
+            DeVries &amp; Taylor는 이를 특정 태스크의 요령이 아니라 <b>도메인 무관 증강</b>이라는 일반 문제로 정식화했다.</p>
+          <ul class="ev"><!--EV_ERA2--></ul>
+        </article>
+
+        <article class="era">
+          <header class="era__head">
+            <span class="era__yr">2019–2020</span>
+            <div>
+              <h3>정립 — 보간 · 통계 · 암묵의 세 축이 갈라지다</h3>
+              <span class="trend__meta"><span class="pill p-violet">11편</span><span class="tag">분류 · 준지도 · 대조학습 · NLP</span></span>
+            </div>
+          </header>
+          <p>Manifold Mixup이 은닉 표현 보간을 표준화했고, 같은 해 ISDA가 결정적 전환을 만든다.
+            클래스별 특징 공분산이 의미 방향을 담고 있으니 그 방향으로 특징을 옮기면 증강이 되는데,
+            <b>증강 개수를 무한대로 보내면 교차엔트로피의 닫힌 형태 상계</b>가 나온다 —
+            샘플을 하나도 만들지 않고 증강하는 길이 열렸다.
+            한편 MoEx는 정규화에서 버려지던 모먼트를 증강 대상으로 되살렸고,
+            MoCHi와 FeatMatch는 대조학습 · 준지도의 어려운 표본을 특징공간에서 합성했다.</p>
+          <ul class="ev"><!--EV_ERA3--></ul>
+        </article>
+
+        <article class="era">
+          <header class="era__head">
+            <span class="era__yr">2021–2022</span>
+            <div>
+              <h3>확산 — 도메인 일반화와 연속학습이 이 도구를 가져가다</h3>
+              <span class="trend__meta"><span class="pill p-violet">16편</span><span class="tag">DG · 연속학습 · few-shot</span></span>
+            </div>
+          </header>
+          <p>MixStyle과 DSU가 특징 통계를 도메인 시프트의 대리물로 삼으면서 도메인 일반화의 기본기가 되었고,
+            PASS가 “클래스당 프로토타입 하나 + 잡음”만으로 비예시 연속학습을 성립시키면서 프로토타입 증강이 독립 갈래가 되었다.
+            SFA가 보여준 것은 더 노골적이다 — 특징에 가우시안 잡음만 더해도 당시 DG SOTA에 준했다.
+            MODALS는 이 흐름을 AutoAugment식 정책탐색과 접합한 <b>거의 유일한</b> 시도다.</p>
+          <ul class="ev"><!--EV_ERA4--></ul>
+        </article>
+
+        <article class="era">
+          <header class="era__head">
+            <span class="era__yr">2023–2024</span>
+            <div>
+              <h3>정착 — 그리고 입력 증강을 교정하는 도구가 되다</h3>
+              <span class="trend__meta"><span class="pill p-violet">2편</span><span class="tag">DG · 자기지도</span></span>
+            </div>
+          </header>
+          <p>NormAUG가 정규화 통계 교란을 보조 경로로 구조화했고, ICLR 2024의 LateTVG는 방향을 뒤집는다.
+            자기지도 학습에서 흔히 쓰는 <b>입력 증강이 오히려 허위 특징 의존을 유발</b>하므로,
+            후반부 층을 프루닝해 표현공간에서 뷰를 만들어 그것을 교정한다는 주장이다.
+            증강이 문제를 만들고 표현공간 증강이 그것을 고치는 구도다.</p>
+          <ul class="ev"><!--EV_ERA5--></ul>
+        </article>
+      </section>
+
+      <section>
+        <h2 id="trends">2025–2026년, 여섯 가지 이동</h2>
+        <p class="section-intro">아래는 보유 컬렉션의 2025–2026년 논문 430편에서 골라낸 것만으로 구성했다.
+          개별 기법의 유행이 아니라 <b>무게중심이 어디로 옮겨갔는지</b>를 기준으로 묶었다.</p>
+
+        <article class="trend" id="lt1">
+          <header class="trend__head">
+            <span class="trend__num">01</span>
+            <div>
+              <h3>프로토타입 증강이 비예시 연속학습의 기본 설정이 되었다</h3>
+              <span class="trend__meta"><span class="pill p-green">근거 8편</span>
+                <span class="pill p-blue">TPAMI · CVPR · AAAI · PR</span>
+                <span class="tag">연속학습 · 그래프 · 도메인 일반화</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">2021년 PASS가 제안한 “프로토타입 + 가우시안 잡음”은 이제 비교 대상이 아니라 출발점이다.
+            PASS++는 hardness-aware 증강과 다중뷰 앙상블로 확장했고, 신규 논문들은 프로토타입을 점이 아니라
+            <b>클래스 분포</b>로 승격하거나(class-aware prototype augmentation, TRACI의 잠재 가우시안),
+            임베딩 초구 · 최적수송 측지선 같은 기하 구조 위에서 다룬다(IMMix, geodesic mixup).
+            동기도 성능에서 <b>프라이버시와 메모리 제약</b>으로 이동해, 원본 샘플을 저장하지 않는다는 점이 기여로 명시된다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> 프로토타입은 클래스당 벡터 하나다. 저장 비용이 사실상 0이면서
+            결정경계를 유지하는 유일한 수단이므로, 리플레이 버퍼를 못 쓰는 설정에서는 대안이 없다.
+            경쟁축은 “무엇을 저장하느냐”가 아니라 <b>저장한 한 점에서 얼마나 그럴듯한 분포를 복원하느냐</b>로 옮겨갔다.</p>
+          <div class="trend__ev"><b>코퍼스에서 확인한 근거</b><ul class="ev"><!--EV_T1--></ul></div>
+        </article>
+
+        <article class="trend" id="lt2">
+          <header class="trend__head">
+            <span class="trend__num">02</span>
+            <div>
+              <h3>ISDA 계보가 인과 · 반사실로 갈아탔다</h3>
+              <span class="trend__meta"><span class="pill p-green">근거 5편</span>
+                <span class="pill p-blue">IJCAI · PR · MedIA · AAAI</span>
+                <span class="tag">장꼬리 · 허위상관 · 의료</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">“공분산으로 의미방향을 잡고 무한 증강의 상계를 최소화한다”는 형식은 그대로 유지된 채
+            증강 방향의 <b>의미</b>가 바뀌었다. 같은 클래스 안의 변이가 아니라 허위상관 짝 클래스의 속성을 주입해
+            <b>반사실적</b> 특징을 만들고(DKT · ICDA), 증강 강도를 클래스 단위가 아니라 샘플 단위로 준다.
+            의료 쪽에서는 두 뷰가 서로의 증강 분포를 추론하는 협업 구조로 확장됐다(CRIDA).
+            2019년의 정규화 기법이 2025년에는 견고성 · 일반화 도구가 되었다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> 명시적 생성이 없으므로 확산모델 기반 증강과 비용 구조가 근본적으로 다르다.
+            <b>증강 비용이 손실함수 항 하나</b>로 끝나기 때문에, 생성 증강이 감당 못 하는 규모에서 유일하게 성립하는 선택지다.</p>
+          <div class="trend__ev"><b>코퍼스에서 확인한 근거</b><ul class="ev"><!--EV_T2--></ul></div>
+        </article>
+
+        <article class="trend" id="lt3">
+          <header class="trend__head">
+            <span class="trend__num">03</span>
+            <div>
+              <h3>확산모델의 잠재공간이 새로운 증강 무대가 되었다</h3>
+              <span class="trend__meta"><span class="pill p-green">근거 11편</span>
+                <span class="pill p-blue">TPAMI · NeurIPS · CVPR · MedIA · IJCV</span>
+                <span class="tag">CV · 의료 · 그래프 · 보안</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">GAN 잠재벡터를 다양성 · 충실도 기준으로 유도 조작하던 방식(LatentAugment)에서 출발해,
+            Stable Diffusion의 <b>잠재코드 자체를 증강해 생성을 유도</b>하거나(LCA),
+            이미지가 아닌 대상 — 기하 변형장, 그래프, 정체성 임베딩 — 의 잠재공간을 학습해 거기서 샘플링하는 쪽으로 번졌다.
+            최신 트렌드 편이 짚은 “생성 엔진의 확산모델 단일화”와 같은 현상이되, 여기서는 제어 지점이 조건 신호가 아니라 <b>잠재코드</b>다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> 픽셀에서 조건을 걸면 라벨 정합성을 따로 보장해야 하지만,
+            잠재공간에서 제어하면 <b>의미 구조가 이미 정리된 좌표계</b> 위에서 움직이므로 클래스 정체성이 덜 깨진다.
+            대신 그 좌표계를 만드는 인코더 품질에 결과가 종속된다.</p>
+          <div class="trend__ev"><b>코퍼스에서 확인한 근거</b><ul class="ev"><!--EV_T3--></ul></div>
+        </article>
+
+        <article class="trend" id="lt4">
+          <header class="trend__head">
+            <span class="trend__num">04</span>
+            <div>
+              <h3>보간의 무대가 유클리드 공간을 벗어났다</h3>
+              <span class="trend__meta"><span class="pill p-green">근거 9편</span>
+                <span class="pill p-blue">NeurIPS · ICLR · TPAMI · PR</span>
+                <span class="tag">GCD · 하이퍼그래프 · 분할 · FSCIL</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">Manifold Mixup의 직선 보간이 곡률 있는 공간으로 옮겨간다.
+            쌍곡공간 접평면에서의 CutMix(HIDISC), 최적수송 측지선 위의 mixup, 하이퍼엣지 의미를 보존하는 구조유도 혼합(HyperMixup),
+            도메인 간 4방향 특징 mixup(QuadMix)처럼 <b>“어떻게 섞느냐”보다 “어떤 기하 위에서 섞느냐”</b>가 기여의 핵심이 되었다.
+            FSCIL에서는 아예 미래 클래스를 위해 특징공간을 <b>비워 두려고</b> 토큰을 섞는다(CASP).</p>
+          <p class="trend__why"><b>왜 중요한가</b> 직선 보간은 표현공간이 평평하다는 가정 위에 있다.
+            그 가정이 깨지는 곳(계층 구조, 고차 관계, 도메인 경계)에서 생기는 <b>manifold intrusion</b>이
+            2021년 PatchUp 이후 계속 지적돼 왔고, 지금의 답은 기하를 바꾸는 것이다.</p>
+          <div class="trend__ev"><b>코퍼스에서 확인한 근거</b><ul class="ev"><!--EV_T4--></ul></div>
+        </article>
+
+        <article class="trend" id="lt5">
+          <header class="trend__head">
+            <span class="trend__num">05</span>
+            <div>
+              <h3>특징 통계 교란이 “생성”으로 승격되었다</h3>
+              <span class="trend__meta"><span class="pill p-green">근거 3편</span>
+                <span class="pill p-blue">PR · ICML</span>
+                <span class="tag">의료영상 단일소스 DG</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">MixStyle의 선형 혼합과 DSU의 인스턴스 단위 가우시안 불확실성을 <b>명시적으로 한계로 지목</b>하면서,
+            VAE 같은 생성기로 스타일 자체를 만들어 내는 방향으로 옮겨갔다.
+            무대는 거의 전부 의료영상 단일소스 도메인 일반화이고, 확산모델 잠재공간에서 AdaIN을 거는 변종도 등장했다.</p>
+          <p class="trend__why"><b>왜 중요한가</b> 통계 교란은 <b>소스 도메인이 하나뿐일 때</b> 쓸 수 있는 몇 안 되는 카드다.
+            혼합할 다른 도메인이 없으니 분포를 만들어내야 하고, 그래서 “교란”이 “생성”으로 넘어갔다.</p>
+          <div class="trend__ev"><b>코퍼스에서 확인한 근거</b><ul class="ev"><!--EV_T5--></ul></div>
+        </article>
+
+        <article class="trend" id="lt6">
+          <header class="trend__head">
+            <span class="trend__num">06</span>
+            <div>
+              <h3>그래프 · 시계열 · RL · 테스트타임으로 모달리티가 넓어졌다</h3>
+              <span class="trend__meta"><span class="pill p-green">근거 7편</span>
+                <span class="pill p-blue">ICML · EMNLP · TNNLS · KDD · AAAI · TIP</span>
+                <span class="tag">RL · 시계열 · 화자 · 적대적 공격</span></span>
+            </div>
+          </header>
+          <p class="trend__claim">영상 분류 밖에서 표현공간 증강이 특히 잘 팔린다.
+            입력공간 증강이 의미를 깨뜨리는 도메인 — 그래프 위상, 센서 시계열, RL 상태, 화자 임베딩 — 일수록
+            표현공간이 유일하게 안전한 조작 대상이기 때문이다. CAARMA의 논거가 이 흐름을 압축한다:
+            <b>두 음성을 그냥 섞으면 새 화자가 아니라 섞인 신호가 나올 뿐</b>이므로, 섞을 곳은 임베딩 공간이어야 한다.
+            RL에서는 원시 상태공간 대신 시간구조화 잠재공간에서 전이를 생성하고(TempDATA),
+            공격 쪽에서는 중간 특징에 잡음을 넣어 전이성을 올린다(FAUG).</p>
+          <p class="trend__why"><b>왜 중요한가</b> “증강 = 이미지 변환”이라는 전제가 깨진 자리를 표현공간 증강이 채우고 있다.
+            도메인별 증강 연산을 새로 발명하는 대신 <b>인코더만 있으면 되는</b> 범용 해법이라, 모달리티가 늘수록 유리해진다.</p>
+          <div class="trend__ev"><b>코퍼스에서 확인한 근거</b><ul class="ev"><!--EV_T6--></ul></div>
+        </article>
+      </section>
+
+      <section>
+        <h2 id="counter">반대 증거와 한계</h2>
+        <p class="section-intro">유리한 사례만 모으면 이 흐름이 실제보다 강해 보인다. 코퍼스 안의 반대 증거를 함께 적는다.</p>
+        <div class="callout warn">
+          <p><b>특징수준이 데이터수준보다 나쁘다는 보고가 있다.</b>
+            TNNLS 2025의 FIESTA는 의료영상 단일소스 DG에서 MixStyle · RSC 같은 <b>특징수준</b> 조작이
+            데이터수준 증강보다 열등했다고 명시적으로 보고하고, 그래서 주파수 영역 조작을 택했다.
+            잠재공간 증강은 보편적 우위가 아니라 <b>“입력공간 증강이 의미를 깨는 도메인”에서 강한 도구</b>로 읽는 편이 정확하다.</p>
+        </div>
+        <ul>
+          <li>선별은 초록과 본문 방법 서술 기준이다. 실험 설정에서만 특징 증강을 쓴 논문은 잡히지 않는다.</li>
+          <li>2025–2026년 논문이 56편으로 절반을 넘는데, 이는 컬렉션이 그 두 해를 학회별로 크롤한 결과이지
+            연구량의 반영이 아니다. 연도별 편수를 트렌드 강도로 읽으면 안 된다.</li>
+          <li>IEEE · ACM 11편은 공개본이 없어 초록과 서지정보만으로 판정했다. 참고문헌에 <b>[미확보]</b>로 구분했다.</li>
+          <li>경계 14편은 틀렸다는 뜻이 아니라 <b>기준을 적용하면 밖에 놓인다</b>는 뜻이다. 사유를 각각 적어 두었다.</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 id="gap">이 컬렉션에는 5년치 구멍이 있었다</h2>
+        <p>수집 방식 때문에 생긴 구조적 공백이다. <code>papers/recent</code>는 2025–2026년만 학회별로 크롤했고,
+          <code>papers/landmark</code>는 2023년에서 끊긴다. 그 사이 2021–2024년, 즉 이 계보가 가장 활발히 분화한 구간이
+          비어 있었다. 이번에 2016–2024년 원전 33편을 채웠지만 2023–2024년은 여전히 2편뿐이다.</p>
+        <h3 id="next">다음에 채울 것</h3>
+        <ol>
+          <li><b>2023–2024년 상위학회 구간.</b> landmark 수집 범위를 2024년까지 연장하는 것이 비용 대비 효과가 가장 크다.
+            지금은 NormAUG(TIP 2023)와 LateTVG(ICLR 2024) 두 편뿐이다.</li>
+          <li><b>잠재공간 × 정책탐색.</b> 이 저장소의 원래 주제인 NAS · AutoAugment 계열과 잠재공간 증강이 만나는 지점은
+            현재 <b>MODALS(ICLR 2021) 한 편</b>뿐이다. 검색 각도를 여러 개로 바꿔도 후속이 거의 잡히지 않는다.
+            입력공간에서는 AutoAugment → RandAugment → TrivialAugment로 탐색 비용이 붕괴했지만,
+            잠재공간에서는 그 탐색 자체가 시도된 적이 거의 없다 — <b>비어 있는 교차점 자체가 연구 기회</b>다.</li>
+          <li><b>구독 전용 11편.</b> 기관 프록시로 접근 가능하면 아래 목록부터 받으면 된다.</li>
+        </ol>
+        <ul class="ev"><!--EV_MISSING--></ul>
+      </section>
+
+      <section data-toc-exclude>
+        <h2 id="refs">참고문헌 — 91편</h2>
+        <p class="section-intro">분류는 개입 지점 기준이다. <b>[검증]</b>은 PDF나 전문 텍스트를 확보해 본문에서 방법을 확인한 논문,
+          <b>[미확보]</b>는 공개본이 없어 초록 · 서지정보만으로 판정한 논문이다.
+          <b>신규</b>는 이번 갭 분석에서 새로 수집한 33편, <b>경계</b>는 판정 기준 밖으로 분류한 14편이다.
+          인용수는 Semantic Scholar 기준(2026-08 조회)이며 프리프린트와 게재본이 갈리는 경우가 있어 <b>하한</b>으로 읽어야 한다.</p>
+        <!--REFS-->
+      </section>
+
+      <nav class="page-nav" aria-label="페이지 이동">
+        <a href="16-recent-trends.html"><small>← 이전</small><span>2025–2026 최신 트렌드</span></a>
+        <a href="../index.html"><small>돌아가기 →</small><span>홈</span></a>
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="이 페이지 목차">
+      <details open>
+        <summary>이 페이지 목차</summary>
+        <ol></ol>
+      </details>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner wrap">
+      <p class="foot">Augmentation Research · 잠재공간 · 프로토타입 증강</p>
+      <nav class="footer-nav" aria-label="보조 내비게이션">
+        <a href="../index.html">홈</a>
+        <a href="15-augmentation-research.html">연구사</a>
+        <a href="16-recent-trends.html">최신 트렌드</a>
+        <a href="https://github.com/hopo55/augmentation-nas-research-radar">GitHub 저장소</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

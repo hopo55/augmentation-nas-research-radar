@@ -1,0 +1,596 @@
+<title>잠재공간·프로토타입 증강 연구 지도</title>
+<style>
+:root{
+  --ground:#F1F4F3; --surface:#FBFCFB; --surface-2:#E7EDEB; --sunken:#E2E9E7;
+  --ink:#101C1B; --ink-2:#3F5350; --muted:#6C8380; --rule:#D0DBD8; --rule-2:#BECBC8;
+  --accent:#0E6B60; --accent-ink:#0B554C; --accent-soft:#D9EAE6;
+  --pole:#B8431D; --pole-ink:#9A3716; --pole-soft:#F6E2D9;
+  --shadow:0 1px 2px rgba(16,28,27,.05), 0 8px 24px -12px rgba(16,28,27,.18);
+  --font-sans:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,'D2Coding',monospace;
+  --measure:74ch; --wide:1120px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1211; --surface:#121A19; --surface-2:#182220; --sunken:#0F1817;
+    --ink:#E6EEEC; --ink-2:#B4C5C1; --muted:#829793; --rule:#243030; --rule-2:#2F3D3B;
+    --accent:#4ECFBA; --accent-ink:#7FE0D0; --accent-soft:#14312C;
+    --pole:#FF875B; --pole-ink:#FFA484; --pole-soft:#331D14;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1211; --surface:#121A19; --surface-2:#182220; --sunken:#0F1817;
+  --ink:#E6EEEC; --ink-2:#B4C5C1; --muted:#829793; --rule:#243030; --rule-2:#2F3D3B;
+  --accent:#4ECFBA; --accent-ink:#7FE0D0; --accent-soft:#14312C;
+  --pole:#FF875B; --pole-ink:#FFA484; --pole-soft:#331D14;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:var(--font-sans); font-size:16px; line-height:1.72;
+  -webkit-font-smoothing:antialiased; word-break:keep-all; overflow-wrap:break-word;
+}
+.wrap{max-width:var(--wide); margin:0 auto; padding:0 24px}
+.col{max-width:var(--measure)}
+p{margin:0 0 1.05em}
+a{color:var(--accent-ink); text-decoration-thickness:1px; text-underline-offset:3px}
+a:focus-visible, summary:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px}
+code, .mono{font-family:var(--font-mono); font-size:.86em; font-variant-numeric:tabular-nums}
+
+/* ---------- masthead ---------- */
+header.masthead{padding:64px 0 40px; border-bottom:1px solid var(--rule)}
+.eyebrow{
+  font-family:var(--font-mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--accent-ink); margin:0 0 18px; display:flex; align-items:center; gap:10px;
+}
+.eyebrow::before{content:""; width:26px; height:2px; background:var(--accent); display:block}
+h1{
+  font-size:clamp(30px,4.6vw,50px); line-height:1.16; letter-spacing:-.022em; font-weight:800;
+  margin:0 0 18px; text-wrap:balance; max-width:20ch;
+}
+.dek{font-size:clamp(16px,1.6vw,18.5px); color:var(--ink-2); max-width:62ch; margin:0}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:1px; margin-top:38px;
+  background:var(--rule); border:1px solid var(--rule); border-radius:10px; overflow:hidden}
+.stat{background:var(--surface); padding:16px 18px}
+.stat b{display:block; font-size:28px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.2}
+.stat span{display:block; font-size:12.5px; color:var(--muted); margin-top:2px}
+.stat.is-new b{color:var(--pole)}
+
+/* ---------- nav ---------- */
+nav.toc{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--ground) 92%, transparent);
+  backdrop-filter:blur(8px); border-bottom:1px solid var(--rule)}
+nav.toc ol{list-style:none; display:flex; gap:4px; margin:0; padding:8px 0; overflow-x:auto;
+  font-family:var(--font-mono); font-size:12.5px}
+nav.toc a{display:block; white-space:nowrap; padding:5px 11px; border-radius:99px; color:var(--ink-2); text-decoration:none}
+nav.toc a:hover{background:var(--surface-2); color:var(--ink)}
+
+/* ---------- sections ---------- */
+section{padding:56px 0; border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+h2{font-size:clamp(23px,2.6vw,30px); line-height:1.25; letter-spacing:-.018em; font-weight:800; margin:0 0 8px; text-wrap:balance}
+.h2num{font-family:var(--font-mono); font-size:12px; color:var(--muted); letter-spacing:.12em; display:block; margin-bottom:10px}
+h3{font-size:18.5px; font-weight:700; letter-spacing:-.01em; margin:34px 0 10px; text-wrap:balance}
+h4{font-size:15px; font-weight:700; margin:22px 0 6px}
+.lede{font-size:17px; color:var(--ink-2); max-width:64ch; margin-bottom:26px}
+
+/* ---------- rules / criteria ---------- */
+.rules{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin:22px 0 0}
+.rule-card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; box-shadow:var(--shadow)}
+.rule-card h4{margin:0 0 10px; font-size:13px; letter-spacing:.06em; text-transform:uppercase; font-family:var(--font-mono)}
+.rule-card.inc h4{color:var(--accent-ink)}
+.rule-card.exc h4{color:var(--pole-ink)}
+.rule-card ul{margin:0; padding-left:18px; font-size:14.5px; color:var(--ink-2); line-height:1.65}
+.rule-card li{margin-bottom:6px}
+
+/* ---------- figure ---------- */
+figure{margin:30px 0 0; padding:0}
+.figbox{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:22px 20px 10px; overflow-x:auto}
+figure svg{display:block; width:100%; min-width:760px; height:auto}
+figcaption{font-size:13.5px; color:var(--muted); margin-top:12px; max-width:70ch}
+
+/* diagram tokens */
+.dg-box{fill:var(--surface-2); stroke:var(--rule-2); stroke-width:1.2}
+.dg-t{fill:var(--ink); font-family:var(--font-sans); font-size:13px; font-weight:600}
+.dg-s{fill:var(--muted); font-family:var(--font-mono); font-size:10.5px}
+.dg-line{stroke:var(--ink-2); stroke-width:1.4; fill:none}
+.dg-acc{stroke:var(--accent); stroke-width:1.6; fill:none}
+.dg-accbox{fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.2}
+.dg-acct{fill:var(--accent-ink); font-family:var(--font-sans); font-size:12.5px; font-weight:700}
+.dg-pole{stroke:var(--pole); stroke-width:1.6; fill:none; stroke-dasharray:5 4}
+.dg-polebox{fill:var(--pole-soft); stroke:var(--pole); stroke-width:1.2}
+.dg-polet{fill:var(--pole-ink); font-family:var(--font-sans); font-size:12.5px; font-weight:700}
+.dg-mut{stroke:var(--rule-2); stroke-width:1.3; fill:none; stroke-dasharray:4 4}
+.dg-mutbox{fill:none; stroke:var(--rule-2); stroke-width:1.1; stroke-dasharray:4 4}
+.dg-mutt{fill:var(--muted); font-family:var(--font-sans); font-size:12.5px; font-weight:600}
+.dg-ex{fill:var(--ink-2); font-family:var(--font-mono); font-size:10.5px}
+
+/* ---------- chart ---------- */
+.chart{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:22px 20px 14px; margin-top:26px; overflow-x:auto}
+.bars{display:flex; align-items:flex-end; gap:6px; height:190px; min-width:640px; border-bottom:1px solid var(--rule-2); padding-bottom:0}
+.bar{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; gap:5px}
+.bar i{display:block; width:100%; background:var(--accent); border-radius:4px 4px 0 0; min-height:2px}
+.bar.gap i{background:var(--pole)}
+.bar b{font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink-2)}
+.xaxis{display:flex; gap:6px; min-width:640px; margin-top:7px}
+.xaxis span{flex:1; text-align:center; font-family:var(--font-mono); font-size:10.5px; color:var(--muted)}
+.chart-key{display:flex; flex-wrap:wrap; gap:16px; margin-top:14px; font-size:12.5px; color:var(--muted)}
+.chart-key i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto; margin:18px 0 0; border:1px solid var(--rule); border-radius:12px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; min-width:720px; font-size:14px}
+thead th{
+  text-align:left; font-family:var(--font-mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; padding:12px 14px; border-bottom:1px solid var(--rule-2); white-space:nowrap;
+  background:var(--surface-2); position:sticky; top:0;
+}
+tbody td{padding:11px 14px; border-bottom:1px solid var(--rule); vertical-align:top; color:var(--ink-2)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--sunken)}
+td.t{color:var(--ink); font-weight:600; min-width:20ch}
+td.n, th.n{font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap}
+td.v{font-family:var(--font-mono); font-size:12px; white-space:nowrap; color:var(--muted)}
+td.m{min-width:34ch; font-size:13.5px}
+.tag{display:inline-block; font-family:var(--font-mono); font-size:10.5px; letter-spacing:.04em; padding:2px 7px;
+  border-radius:99px; border:1px solid var(--rule-2); color:var(--muted); white-space:nowrap}
+.tag.new{border-color:var(--pole); color:var(--pole-ink); background:var(--pole-soft)}
+.tag.have{border-color:var(--rule-2)}
+.tag.edge{border-color:var(--rule-2); color:var(--muted)}
+.tag.core{border-color:var(--accent); color:var(--accent-ink); background:var(--accent-soft)}
+
+/* ---------- trend cards ---------- */
+.trend{border-left:2px solid var(--accent); padding:2px 0 2px 20px; margin:34px 0 0}
+.trend > h3{margin-top:0}
+.trend .claim{color:var(--ink-2); max-width:66ch}
+.callout{background:var(--accent-soft); border:1px solid var(--accent); border-radius:12px; padding:18px 20px; margin:26px 0 0}
+.callout p:last-child{margin-bottom:0}
+.callout h4{margin-top:0; color:var(--accent-ink)}
+.warn{background:var(--pole-soft); border-color:var(--pole)}
+.warn h4{color:var(--pole-ink)}
+
+/* ---------- file tree ---------- */
+.tree{background:var(--sunken); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; overflow-x:auto;
+  font-family:var(--font-mono); font-size:12.5px; line-height:1.85; color:var(--ink-2); margin-top:20px}
+.tree b{color:var(--ink); font-weight:600}
+.tree i{color:var(--muted); font-style:normal}
+
+footer{padding:40px 0 72px; color:var(--muted); font-size:13px}
+footer .col{max-width:70ch}
+
+@media (max-width:640px){
+  header.masthead{padding:44px 0 30px}
+  section{padding:42px 0}
+  .wrap{padding:0 18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow">Augmentation Research Radar · 선별 보고서</p>
+  <h1>잠재공간과 프로토타입을 증강하는 연구들</h1>
+  <p class="dek">
+    보유 컬렉션 482편에서 <strong>학습된 표현공간 안에서</strong> 샘플·통계·프로토타입을 만들어내는 논문만 골라내고,
+    빠져 있던 계보의 원전을 API로 추적해 채운 뒤, 연구사와 2025–2026년 흐름으로 정리했다.
+  </p>
+  <div class="stats">
+    <div class="stat"><b>482</b><span>검토한 논문 (landmark 52 + recent 430)</span></div>
+    <div class="stat"><b>58</b><span>컬렉션에서 선별</span></div>
+    <div class="stat is-new"><b>33</b><span>갭 분석 후 신규 수집</span></div>
+    <div class="stat"><b>91</b><span>최종 수록</span></div>
+    <div class="stat"><b>80</b><span>PDF 확보 (11편 구독 전용)</span></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <ol>
+    <li><a href="#criteria">선별 기준</a></li>
+    <li><a href="#where">증강이 일어나는 지점</a></li>
+    <li><a href="#history">연구사</a></li>
+    <li><a href="#trends">최신 트렌드 2025–26</a></li>
+    <li><a href="#gap">컬렉션 공백 진단</a></li>
+    <li><a href="#files">파일 배치</a></li>
+    <li><a href="#appendix">전체 목록</a></li>
+  </ol>
+</nav>
+
+<section id="criteria">
+  <span class="h2num">01 / 방법</span>
+  <h2>무엇을 "잠재공간·프로토타입 증강"으로 셌는가</h2>
+  <p class="lede">
+    "latent"나 "prototype"이라는 단어가 초록에 등장하는 논문은 86편이었지만, 그중 상당수는 표현공간을
+    <em>정렬</em>하거나 프로토타입을 <em>사용</em>할 뿐 증강하지는 않는다. 그래서 판정 기준을 조작적으로 고정하고,
+    전부 원문에서 메커니즘을 확인했다.
+  </p>
+  <div class="rules">
+    <div class="rule-card inc">
+      <h4>포함 — 핵심 77편</h4>
+      <ul>
+        <li>학습된 표현공간(특징·잠재·임베딩·은닉·접평면)에서 <strong>새 샘플을 만들거나 보간·교란</strong>한다</li>
+        <li>클래스 <strong>프로토타입·통계를 증강</strong>해 결정경계를 유지·확장한다</li>
+        <li>명시적으로 생성하지 않아도 <strong>무한 증강의 손실 상계</strong>로 같은 효과를 얻는다(암묵적 증강)</li>
+        <li>생성모델의 <strong>잠재코드를 조작</strong>해 데이터를 만든다</li>
+      </ul>
+    </div>
+    <div class="rule-card exc">
+      <h4>제외 · 경계 — 14편은 경계로 보관</h4>
+      <ul>
+        <li>입력공간에서만 증강(mixup·CutMix·AutoAugment 계열) → 맥락으로만 인용</li>
+        <li>표현공간을 정렬·정규화만 하고 새 샘플은 만들지 않음</li>
+        <li>프로토타입을 앵커로 <em>쓰기만</em> 하고 증강하지 않음</li>
+        <li>주파수 영역·핸드크래프트 특징 결합처럼 <em>학습된</em> 잠재공간이 아닌 경우</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:22px; font-size:14px; color:var(--muted); max-width:70ch">
+    초록이 없던 51편은 Semantic Scholar·OpenAlex·Elsevier·Springer·Crossref·OpenReview API로 47편을 보강한 뒤 판정했다.
+    판정은 초록만이 아니라 확보한 PDF·전문 텍스트의 방법 서술까지 확인해 확정했고, 그 과정에서 두 건을 핵심에서 경계로 내렸다.
+  </p>
+</section>
+
+<section id="where">
+  <span class="h2num">02 / 지형</span>
+  <h2>증강은 파이프라인의 어디에서 일어나는가</h2>
+  <p class="lede">
+    이 분야를 가르는 축은 태스크가 아니라 <strong>개입 지점</strong>이다. 같은 "증강"이라는 말이 입력 픽셀,
+    중간 특징의 통계, 임베딩, 프로토타입 메모리, 심지어 손실함수까지 서로 다른 곳을 가리킨다.
+  </p>
+
+  <figure>
+    <div class="figbox">
+      <svg viewBox="0 0 980 470" role="img" aria-label="입력에서 손실까지 이어지는 학습 파이프라인 위에 여섯 종류의 증강이 각각 어느 지점에 개입하는지 표시한 다이어그램. 입력공간 증강은 입력에, 통계 교환은 중간 특징에, 특징 보간과 프로토타입 증강은 임베딩에, 암묵적 증강은 손실에, 잠재 생성은 디코딩을 거쳐 입력에 개입한다.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"></path>
+          </marker>
+        </defs>
+
+        <!-- pipeline -->
+        <g>
+          <rect class="dg-box" x="24" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="70" y="230" text-anchor="middle">입력 x</text>
+          <text class="dg-s" x="70" y="245" text-anchor="middle">pixels</text>
+
+          <rect class="dg-box" x="160" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="206" y="230" text-anchor="middle">인코더 f₁</text>
+          <text class="dg-s" x="206" y="245" text-anchor="middle">early</text>
+
+          <rect class="dg-box" x="296" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="342" y="230" text-anchor="middle">중간 특징 h</text>
+          <text class="dg-s" x="342" y="245" text-anchor="middle">μ, σ</text>
+
+          <rect class="dg-box" x="432" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="478" y="230" text-anchor="middle">인코더 f₂</text>
+          <text class="dg-s" x="478" y="245" text-anchor="middle">late</text>
+
+          <rect class="dg-box" x="568" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="614" y="230" text-anchor="middle">임베딩 z</text>
+          <text class="dg-s" x="614" y="245" text-anchor="middle">feature</text>
+
+          <rect class="dg-box" x="704" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="750" y="230" text-anchor="middle">분류기 g</text>
+          <text class="dg-s" x="750" y="245" text-anchor="middle">head</text>
+
+          <rect class="dg-box" x="840" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="886" y="230" text-anchor="middle">손실 L</text>
+          <text class="dg-s" x="886" y="245" text-anchor="middle">CE</text>
+
+          <line class="dg-line" x1="116" y1="231" x2="154" y2="231" marker-end="url(#ar)"></line>
+          <line class="dg-line" x1="252" y1="231" x2="290" y2="231" marker-end="url(#ar)"></line>
+          <line class="dg-line" x1="388" y1="231" x2="426" y2="231" marker-end="url(#ar)"></line>
+          <line class="dg-line" x1="524" y1="231" x2="562" y2="231" marker-end="url(#ar)"></line>
+          <line class="dg-line" x1="660" y1="231" x2="698" y2="231" marker-end="url(#ar)"></line>
+          <line class="dg-line" x1="796" y1="231" x2="834" y2="231" marker-end="url(#ar)"></line>
+        </g>
+
+        <!-- above: input-space (comparison) -->
+        <g>
+          <rect class="dg-mutbox" x="10" y="60" width="196" height="52" rx="8"></rect>
+          <text class="dg-mutt" x="24" y="80">입력공간 증강</text>
+          <text class="dg-ex" x="24" y="98">mixup · CutMix · AutoAugment</text>
+          <path class="dg-mut" d="M70 112 L70 201" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- above: statistics -->
+        <g>
+          <rect class="dg-accbox" x="232" y="60" width="220" height="52" rx="8"></rect>
+          <text class="dg-acct" x="246" y="80">특징 통계 교환·교란</text>
+          <text class="dg-ex" x="246" y="98">MoEx · MixStyle · DSU · SFA</text>
+          <path class="dg-acc" d="M342 112 L342 201" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- above: interpolation -->
+        <g>
+          <rect class="dg-accbox" x="494" y="60" width="240" height="52" rx="8"></rect>
+          <text class="dg-acct" x="508" y="80">표현 보간·믹싱</text>
+          <text class="dg-ex" x="508" y="98">Manifold Mixup · TMix · MoCHi</text>
+          <path class="dg-acc" d="M614 112 L614 201" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- below: prototype memory -->
+        <g>
+          <rect class="dg-accbox" x="486" y="352" width="240" height="52" rx="8"></rect>
+          <text class="dg-acct" x="500" y="372">프로토타입 메모리 증강</text>
+          <text class="dg-ex" x="500" y="390">PASS · IL2A · FeTrIL · PASS++</text>
+          <path class="dg-acc" d="M614 352 L614 261" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- below: implicit -->
+        <g>
+          <rect class="dg-polebox" x="748" y="352" width="232" height="52" rx="8"></rect>
+          <text class="dg-polet" x="762" y="372">암묵적 증강 (생성 없음)</text>
+          <text class="dg-ex" x="762" y="390">ISDA · MetaSAug · ICDA · DKT</text>
+          <path class="dg-pole" d="M886 352 L886 261" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- below: latent generative -->
+        <g>
+          <rect class="dg-accbox" x="10" y="352" width="252" height="52" rx="8"></rect>
+          <text class="dg-acct" x="24" y="372">잠재 생성 → 디코딩</text>
+          <text class="dg-ex" x="24" y="390">LatentAugment · LCA · MGAug · D-GDA</text>
+          <path class="dg-acc" d="M70 352 L70 261" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- annotations -->
+        <text class="dg-s" x="640" y="288">프로토타입 1개 + 잡음 → 구 클래스 복원</text>
+        <text class="dg-s" x="762" y="288">공분산으로 무한 증강의 상계를 최소화</text>
+        <text class="dg-s" x="96" y="288">VAE·GAN·Diffusion 잠재코드 조작</text>
+
+        <!-- legend -->
+        <g>
+          <line class="dg-acc" x1="24" y1="440" x2="52" y2="440"></line>
+          <text class="dg-s" x="60" y="444">학습된 표현공간에서 직접 조작 (이 보고서의 대상)</text>
+          <line class="dg-pole" x1="420" y1="440" x2="448" y2="440"></line>
+          <text class="dg-s" x="456" y="444">명시적 샘플 없이 손실에서 처리</text>
+          <line class="dg-mut" x1="740" y1="440" x2="768" y2="440"></line>
+          <text class="dg-s" x="776" y="444">비교군 (입력공간)</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      개입 지점이 곧 분류 축이다. 오른쪽으로 갈수록 "샘플을 실제로 만들지 않는" 방향이며,
+      ISDA 계보는 아예 손실함수의 닫힌 형태 상계로 대체해 증강 비용을 0에 수렴시킨다.
+    </figcaption>
+  </figure>
+</section>
+
+<section id="history">
+  <span class="h2num">03 / 연구사</span>
+  <h2>특징공간 증강의 계보, 2002–2024</h2>
+  <p class="lede">
+    아래 표의 35편 중 <strong>33편은 컬렉션에 한 편도 없던</strong> 원전이다. 갭 분석에서 드러난 사실 자체가 결론이다:
+    보유 landmark 52편은 mixup·CutMix·AutoAugment 등 <em>입력공간</em> 계보로 채워져 있었고,
+    잠재공간 계보에서 보유하고 있던 것은 SMOTE와 Manifold Mixup 두 편뿐이었다.
+  </p>
+
+  <h3>① 원류 — 소수 클래스를 특징공간에서 합성하다 (2002)</h3>
+  <p class="col">
+    SMOTE는 "data space가 아니라 feature space에서 오버샘플링한다"는 문장으로 이 계보를 열었다.
+    소수 클래스 표본과 그 최근접 이웃 사이를 선형보간해 합성 샘플을 만드는 절차는, 20년 뒤 DeepSMOTE에서
+    인코더/디코더 임베딩 공간으로 그대로 이식된다.
+  </p>
+
+  <h3>② 태동 — 특징을 "환각"하기 시작하다 (2016–2018)</h3>
+  <p class="col">
+    저샷 인식이 촉매였다. 이미지를 못 만들면 특징을 만들면 된다는 발상이 Hariharan &amp; Girshick의 환각기,
+    Wang의 hallucinator, FATTEN의 포즈 궤적 전이, Volpi의 조건부 GAN 특징 생성기로 동시에 터져 나왔고,
+    DeVries &amp; Taylor는 이를 <em>도메인 무관 증강</em>이라는 일반 문제로 정식화했다.
+  </p>
+
+  <h3>③ 정립 — 보간·통계·암묵의 세 축이 갈라지다 (2019–2020)</h3>
+  <p class="col">
+    Manifold Mixup이 은닉 표현 보간을 표준화했고, 같은 해 ISDA가 결정적 전환을 만든다.
+    클래스별 특징 공분산이 의미 방향을 담고 있으니 그 방향으로 특징을 옮기면 증강이 되는데,
+    <strong>증강 개수를 무한대로 보내면 교차엔트로피의 닫힌 형태 상계</strong>가 나온다 — 샘플을 하나도 만들지 않고 증강하는 길이 열렸다.
+    한편 MoEx는 정규화 과정에서 버려지던 모먼트를 교환 대상으로 되살렸다.
+  </p>
+
+  <h3>④ 확산 — 도메인 일반화·연속학습·대조학습으로 (2021–2022)</h3>
+  <p class="col">
+    MixStyle과 DSU가 특징 통계를 도메인 시프트의 대리물로 삼으면서 DG의 기본기가 되었고,
+    PASS가 "클래스당 프로토타입 하나 + 잡음"만으로 비예시 연속학습을 성립시키면서 프로토타입 증강이 독립 갈래가 되었다.
+    MODALS는 이 흐름을 AutoAugment식 정책탐색과 접합한 <strong>거의 유일한</strong> 시도다.
+  </p>
+
+  <h3>⑤ 정착 — 기본기가 되다 (2023–2024)</h3>
+  <p class="col">
+    NormAUG가 정규화 통계 교란을 구조화하고, ICLR 2024의 LateTVG는 방향을 뒤집는다.
+    SSL의 입력 증강이 오히려 허위 특징 의존을 <em>유발</em>하므로, 표현공간에서 뷰를 만들어 그것을 교정한다는 주장이다.
+  </p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="n">연도</th><th>논문</th><th>발표처</th><th class="n">인용</th><th>메커니즘</th></tr></thead>
+      <tbody><!--T_HISTORY--></tbody>
+    </table>
+  </div>
+  <p style="margin-top:14px; font-size:13.5px; color:var(--muted)">인용수는 Semantic Scholar 기준(2026-08 조회).</p>
+</section>
+
+<section id="trends">
+  <span class="h2num">04 / 최신 트렌드</span>
+  <h2>2025–2026년 컬렉션이 보여주는 여섯 가지 이동</h2>
+  <p class="lede">
+    아래는 보유 컬렉션의 2025–2026년 논문 430편에서 골라낸 것만으로 구성했다.
+    개별 논문의 유행이 아니라 <strong>어느 방향으로 무게중심이 옮겨갔는지</strong>를 기준으로 묶었다.
+  </p>
+
+  <div class="trend">
+    <h3>ⓐ 프로토타입 증강이 비예시 연속학습의 기본 설정이 되었다</h3>
+    <p class="claim">
+      2021년 PASS가 제안한 "프로토타입 + 잡음"은 이제 비교 대상이 아니라 출발점이다.
+      PASS++는 hardness-aware 증강으로 확장했고, 신규 논문들은 프로토타입을 <em>클래스 분포</em>로 승격하거나
+      임베딩 초구·측지선 같은 기하 구조 위에서 다룬다. 개인정보·메모리 제약이 명시적 동기로 등장한다.
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><!--T_PROTO--></tbody></table></div>
+  </div>
+
+  <div class="trend">
+    <h3>ⓑ ISDA 계보가 인과·반사실로 갈아탔다</h3>
+    <p class="claim">
+      "공분산으로 의미방향을 잡고 무한 증강의 상계를 최소화한다"는 형식은 유지한 채,
+      증강 방향의 <strong>의미</strong>가 바뀌었다. 같은 클래스 안의 변이가 아니라
+      허위상관 짝 클래스의 속성을 주입해 <em>반사실적</em> 특징을 만들고, 강도는 샘플별로 다르게 준다.
+      2019년의 정규화 기법이 2025년에는 견고성·일반화 도구가 되었다.
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><!--T_IMPLICIT--></tbody></table></div>
+  </div>
+
+  <div class="trend">
+    <h3>ⓒ 확산모델의 잠재공간이 새로운 증강 무대가 되었다</h3>
+    <p class="claim">
+      GAN 잠재벡터 조작(LatentAugment)에서 시작해, Stable Diffusion의 잠재코드를 증강해 생성을 유도하거나(LCA),
+      기하 변형·그래프·정체성 임베딩처럼 <strong>이미지가 아닌 대상</strong>의 잠재공간을 학습해 거기서 샘플링하는 쪽으로 번졌다.
+      공통점은 "생성모델을 쓰되 픽셀이 아니라 잠재코드를 제어한다"는 것이다.
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><!--T_LATENTGEN--></tbody></table></div>
+  </div>
+
+  <div class="trend">
+    <h3>ⓓ 보간의 무대가 유클리드 공간을 벗어났다</h3>
+    <p class="claim">
+      Manifold Mixup의 직선 보간이 곡률 있는 공간으로 옮겨간다.
+      쌍곡공간 접평면에서의 CutMix, 최적수송 측지선 위의 mixup, 하이퍼엣지 구조를 보존하는 혼합처럼
+      <strong>"어떻게 섞느냐"보다 "어떤 기하 위에서 섞느냐"</strong>가 기여의 핵심이 되었다.
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><!--T_MIXUP--></tbody></table></div>
+  </div>
+
+  <div class="trend">
+    <h3>ⓔ 특징 통계 교란이 "생성"으로 승격되었다</h3>
+    <p class="claim">
+      MixStyle의 선형 혼합과 DSU의 가우시안 불확실성을 명시적으로 한계로 지목하면서,
+      VAE 등 생성기로 <em>스타일 자체를 만들어내는</em> 방향으로 옮겨갔다. 무대는 주로 의료영상 단일소스 도메인 일반화다.
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><!--T_STYLE--></tbody></table></div>
+  </div>
+
+  <div class="trend">
+    <h3>ⓕ 그래프·시계열·RL·테스트타임으로 모달리티가 넓어졌다</h3>
+    <p class="claim">
+      영상 분류 밖에서 잠재공간 증강이 특히 잘 팔린다. 입력공간 증강이 의미를 깨뜨리는 도메인
+      (그래프 위상, 센서 시계열, RL 상태, 화자 임베딩)일수록 표현공간이 유일하게 안전한 조작 대상이기 때문이다.
+      원문에서 반복적으로 등장하는 논거이기도 하다 — "두 음성을 그냥 섞으면 새 화자가 되지 않는다."
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><!--T_OTHER--></tbody></table></div>
+  </div>
+
+  <div class="callout warn">
+    <h4>반대 증거도 같이 기록해 둔다</h4>
+    <p>
+      TNNLS 2025의 FIESTA는 의료영상 SDG에서 MixStyle·RSC 같은 <em>특징수준</em> 조작이
+      데이터수준 증강보다 열등했다고 명시적으로 보고한다. 잠재공간 증강은 보편적 우위가 아니라
+      "입력공간 증강이 의미를 깨는 도메인"에서 강한 도구로 읽는 편이 정확하다.
+    </p>
+  </div>
+</section>
+
+<section id="gap">
+  <span class="h2num">05 / 진단</span>
+  <h2>컬렉션에는 5년치 구멍이 있었다</h2>
+  <p class="lede">
+    수집 방식 때문에 생긴 구조적 공백이다. <code>recent/</code>는 2025–2026년만 학회별로 크롤했고,
+    <code>landmark/</code>는 2023년에서 끊긴다. 그 사이 2021–2024년, 즉 이 계보가 가장 활발히 분화한 구간이 비어 있었다.
+  </p>
+
+  <div class="chart">
+    <div class="bars"><!--YEARBARS--></div>
+    <div class="xaxis"><!--YEARAXIS--></div>
+    <div class="chart-key">
+      <span><i style="background:var(--accent)"></i>수록 논문 수</span>
+      <span><i style="background:var(--pole)"></i>2022–2024: 이번 보강 뒤에도 얇은 구간</span>
+      <span style="color:var(--muted)">2016–2026년 구간만 표시(2002년 SMOTE 1편 제외). 2025–26의 높이는 컬렉션이 그 두 해만 크롤한 결과이지, 연구량의 반영이 아니다.</span>
+    </div>
+  </div>
+
+  <h3>다음에 채울 것 — 우선순위</h3>
+  <ol class="col" style="padding-left:20px">
+    <li><strong>2023–2024년 상위학회 구간.</strong> 이번에 추가한 것은 NormAUG(2023)와 LateTVG(2024) 두 편뿐이다.
+      landmark 수집 범위를 2024년까지 연장하는 것이 가장 비용 대비 효과가 크다.</li>
+    <li><strong>잠재공간 × 정책탐색.</strong> 이 저장소의 주제인 NAS/AutoAugment 계열과 잠재공간 증강이 만나는 지점은
+      현재 MODALS(ICLR 2021) 한 편뿐이다. 검색을 여러 각도로 돌려도 후속이 거의 없다 —
+      비어 있는 교차점 자체가 연구 기회로 읽힌다.</li>
+    <li><strong>구독 전용 11편.</strong> IEEE(TPAMI·TNNLS·TIP)와 ACM(KDD)은 공개 PDF가 없어 DOI만 기록했다.
+      기관 프록시로 접근 가능하면 아래 목록부터 받으면 된다.</li>
+  </ol>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>미확보 논문</th><th>발표처</th><th class="n">연도</th><th>DOI</th></tr></thead>
+      <tbody><!--T_MISSING--></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="files">
+  <span class="h2num">06 / 산출물</span>
+  <h2>파일은 어디에 있나</h2>
+  <p class="col">
+    선별한 논문은 원본을 그대로 두고 <code>papers/latent_prototype/</code> 아래로 <strong>복사</strong>했다.
+    Elsevier 논문 11편은 API가 1페이지 프리뷰 PDF만 주기 때문에 같은 이름의 <code>.fulltext.txt</code>에 전문을 함께 저장했고,
+    판정도 그 전문을 근거로 했다.
+  </p>
+  <div class="tree">
+<b>papers/latent_prototype/</b>
+├ <b>MANIFEST.csv</b> · <b>MANIFEST.json</b>   <i>91편 · 분류/등급/출처/메커니즘/파일경로</i>
+├ 01_feature_space_foundations/   <i>8편 — 특징공간 증강의 원전</i>
+├ 02_implicit_semantic/           <i>8편 — ISDA 계보</i>
+├ 03_prototype_aug/              <i>13편 — 프로토타입 증강</i>
+├ 04_feature_statistics_style/    <i>9편 — 통계·스타일 교란</i>
+├ 05_latent_policy_search/        <i>1편 — 잠재공간 자동증강 탐색</i>
+├ 06_feature_mixup/              <i>14편 — 표현 보간·믹싱</i>
+├ 07_ssl_contrastive/             <i>5편 — 자기지도·대조학습</i>
+├ 08_nlp_hidden/                  <i>2편 — 은닉표현·임베딩 (NLP)</i>
+├ 09_timeseries_rl_latent/        <i>4편 — 시계열·강화학습 잠재공간</i>
+├ 10_latent_generative/          <i>11편 — 잠재 생성 증강</i>
+├ 11_applications_misc/           <i>3편 — 응용</i>
+└ 12_edge_cases/                 <i>13편 — 경계 사례 (근거 함께 기록)</i>
+  </div>
+</section>
+
+<section id="appendix">
+  <span class="h2num">07 / 부록</span>
+  <h2>전체 91편</h2>
+  <p class="lede">
+    <span class="tag core">core</span> 는 판정 기준을 충족한 논문, <span class="tag edge">edge</span> 는 경계로 분류해
+    이유를 함께 남긴 논문이다. <span class="tag new">신규</span> 표시는 이번에 새로 수집한 33편.
+  </p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>분류</th><th>논문</th><th>발표처</th><th class="n">연도</th><th class="n">인용</th><th>PDF</th><th>메커니즘 / 경계 사유</th></tr></thead>
+      <tbody><!--T_ALL--></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="col">
+    <p>
+      대상 컬렉션 <code>papers/landmark</code>(52) + <code>papers/recent</code>(430) = 482편.
+      메타데이터 보강과 갭 탐색에 Semantic Scholar Graph API, OpenAlex, Unpaywall, Crossref,
+      Elsevier Article Retrieval, Springer Meta, OpenReview API를 사용했다. 조회 시점 2026-08-10.
+    </p>
+    <p>
+      분류·요약은 각 논문의 초록과 확보한 본문(PDF 또는 전문 텍스트)의 방법 서술을 직접 확인해 작성했다.
+      미확보 11편은 초록·서지정보만으로 판정했으며 부록에 그렇게 표시했다.
+    </p>
+  </div>
+</footer>
+
+</div>

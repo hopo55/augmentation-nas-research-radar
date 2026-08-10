@@ -1,0 +1,596 @@
+<title>잠재공간·프로토타입 증강 연구 지도</title>
+<style>
+:root{
+  --ground:#F1F4F3; --surface:#FBFCFB; --surface-2:#E7EDEB; --sunken:#E2E9E7;
+  --ink:#101C1B; --ink-2:#3F5350; --muted:#6C8380; --rule:#D0DBD8; --rule-2:#BECBC8;
+  --accent:#0E6B60; --accent-ink:#0B554C; --accent-soft:#D9EAE6;
+  --pole:#B8431D; --pole-ink:#9A3716; --pole-soft:#F6E2D9;
+  --shadow:0 1px 2px rgba(16,28,27,.05), 0 8px 24px -12px rgba(16,28,27,.18);
+  --font-sans:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-mono:ui-monospace,'SF Mono','JetBrains Mono',Menlo,Consolas,'D2Coding',monospace;
+  --measure:74ch; --wide:1120px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0B1211; --surface:#121A19; --surface-2:#182220; --sunken:#0F1817;
+    --ink:#E6EEEC; --ink-2:#B4C5C1; --muted:#829793; --rule:#243030; --rule-2:#2F3D3B;
+    --accent:#4ECFBA; --accent-ink:#7FE0D0; --accent-soft:#14312C;
+    --pole:#FF875B; --pole-ink:#FFA484; --pole-soft:#331D14;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0B1211; --surface:#121A19; --surface-2:#182220; --sunken:#0F1817;
+  --ink:#E6EEEC; --ink-2:#B4C5C1; --muted:#829793; --rule:#243030; --rule-2:#2F3D3B;
+  --accent:#4ECFBA; --accent-ink:#7FE0D0; --accent-soft:#14312C;
+  --pole:#FF875B; --pole-ink:#FFA484; --pole-soft:#331D14;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:var(--font-sans); font-size:16px; line-height:1.72;
+  -webkit-font-smoothing:antialiased; word-break:keep-all; overflow-wrap:break-word;
+}
+.wrap{max-width:var(--wide); margin:0 auto; padding:0 24px}
+.col{max-width:var(--measure)}
+p{margin:0 0 1.05em}
+a{color:var(--accent-ink); text-decoration-thickness:1px; text-underline-offset:3px}
+a:focus-visible, summary:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:3px}
+code, .mono{font-family:var(--font-mono); font-size:.86em; font-variant-numeric:tabular-nums}
+
+/* ---------- masthead ---------- */
+header.masthead{padding:64px 0 40px; border-bottom:1px solid var(--rule)}
+.eyebrow{
+  font-family:var(--font-mono); font-size:12px; letter-spacing:.16em; text-transform:uppercase;
+  color:var(--accent-ink); margin:0 0 18px; display:flex; align-items:center; gap:10px;
+}
+.eyebrow::before{content:""; width:26px; height:2px; background:var(--accent); display:block}
+h1{
+  font-size:clamp(30px,4.6vw,50px); line-height:1.16; letter-spacing:-.022em; font-weight:800;
+  margin:0 0 18px; text-wrap:balance; max-width:20ch;
+}
+.dek{font-size:clamp(16px,1.6vw,18.5px); color:var(--ink-2); max-width:62ch; margin:0}
+.stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:1px; margin-top:38px;
+  background:var(--rule); border:1px solid var(--rule); border-radius:10px; overflow:hidden}
+.stat{background:var(--surface); padding:16px 18px}
+.stat b{display:block; font-size:28px; font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums; line-height:1.2}
+.stat span{display:block; font-size:12.5px; color:var(--muted); margin-top:2px}
+.stat.is-new b{color:var(--pole)}
+
+/* ---------- nav ---------- */
+nav.toc{position:sticky; top:0; z-index:20; background:color-mix(in srgb, var(--ground) 92%, transparent);
+  backdrop-filter:blur(8px); border-bottom:1px solid var(--rule)}
+nav.toc ol{list-style:none; display:flex; gap:4px; margin:0; padding:8px 0; overflow-x:auto;
+  font-family:var(--font-mono); font-size:12.5px}
+nav.toc a{display:block; white-space:nowrap; padding:5px 11px; border-radius:99px; color:var(--ink-2); text-decoration:none}
+nav.toc a:hover{background:var(--surface-2); color:var(--ink)}
+
+/* ---------- sections ---------- */
+section{padding:56px 0; border-bottom:1px solid var(--rule)}
+section:last-of-type{border-bottom:0}
+h2{font-size:clamp(23px,2.6vw,30px); line-height:1.25; letter-spacing:-.018em; font-weight:800; margin:0 0 8px; text-wrap:balance}
+.h2num{font-family:var(--font-mono); font-size:12px; color:var(--muted); letter-spacing:.12em; display:block; margin-bottom:10px}
+h3{font-size:18.5px; font-weight:700; letter-spacing:-.01em; margin:34px 0 10px; text-wrap:balance}
+h4{font-size:15px; font-weight:700; margin:22px 0 6px}
+.lede{font-size:17px; color:var(--ink-2); max-width:64ch; margin-bottom:26px}
+
+/* ---------- rules / criteria ---------- */
+.rules{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px; margin:22px 0 0}
+.rule-card{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; box-shadow:var(--shadow)}
+.rule-card h4{margin:0 0 10px; font-size:13px; letter-spacing:.06em; text-transform:uppercase; font-family:var(--font-mono)}
+.rule-card.inc h4{color:var(--accent-ink)}
+.rule-card.exc h4{color:var(--pole-ink)}
+.rule-card ul{margin:0; padding-left:18px; font-size:14.5px; color:var(--ink-2); line-height:1.65}
+.rule-card li{margin-bottom:6px}
+
+/* ---------- figure ---------- */
+figure{margin:30px 0 0; padding:0}
+.figbox{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:22px 20px 10px; overflow-x:auto}
+figure svg{display:block; width:100%; min-width:760px; height:auto}
+figcaption{font-size:13.5px; color:var(--muted); margin-top:12px; max-width:70ch}
+
+/* diagram tokens */
+.dg-box{fill:var(--surface-2); stroke:var(--rule-2); stroke-width:1.2}
+.dg-t{fill:var(--ink); font-family:var(--font-sans); font-size:13px; font-weight:600}
+.dg-s{fill:var(--muted); font-family:var(--font-mono); font-size:10.5px}
+.dg-line{stroke:var(--ink-2); stroke-width:1.4; fill:none}
+.dg-acc{stroke:var(--accent); stroke-width:1.6; fill:none}
+.dg-accbox{fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.2}
+.dg-acct{fill:var(--accent-ink); font-family:var(--font-sans); font-size:12.5px; font-weight:700}
+.dg-pole{stroke:var(--pole); stroke-width:1.6; fill:none; stroke-dasharray:5 4}
+.dg-polebox{fill:var(--pole-soft); stroke:var(--pole); stroke-width:1.2}
+.dg-polet{fill:var(--pole-ink); font-family:var(--font-sans); font-size:12.5px; font-weight:700}
+.dg-mut{stroke:var(--rule-2); stroke-width:1.3; fill:none; stroke-dasharray:4 4}
+.dg-mutbox{fill:none; stroke:var(--rule-2); stroke-width:1.1; stroke-dasharray:4 4}
+.dg-mutt{fill:var(--muted); font-family:var(--font-sans); font-size:12.5px; font-weight:600}
+.dg-ex{fill:var(--ink-2); font-family:var(--font-mono); font-size:10.5px}
+
+/* ---------- chart ---------- */
+.chart{background:var(--surface); border:1px solid var(--rule); border-radius:12px; padding:22px 20px 14px; margin-top:26px; overflow-x:auto}
+.bars{display:flex; align-items:flex-end; gap:6px; height:190px; min-width:640px; border-bottom:1px solid var(--rule-2); padding-bottom:0}
+.bar{flex:1; display:flex; flex-direction:column; justify-content:flex-end; align-items:center; height:100%; gap:5px}
+.bar i{display:block; width:100%; background:var(--accent); border-radius:4px 4px 0 0; min-height:2px}
+.bar.gap i{background:var(--pole)}
+.bar b{font-size:11.5px; font-weight:700; font-variant-numeric:tabular-nums; color:var(--ink-2)}
+.xaxis{display:flex; gap:6px; min-width:640px; margin-top:7px}
+.xaxis span{flex:1; text-align:center; font-family:var(--font-mono); font-size:10.5px; color:var(--muted)}
+.chart-key{display:flex; flex-wrap:wrap; gap:16px; margin-top:14px; font-size:12.5px; color:var(--muted)}
+.chart-key i{display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; vertical-align:-1px}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow-x:auto; margin:18px 0 0; border:1px solid var(--rule); border-radius:12px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; min-width:720px; font-size:14px}
+thead th{
+  text-align:left; font-family:var(--font-mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase;
+  color:var(--muted); font-weight:600; padding:12px 14px; border-bottom:1px solid var(--rule-2); white-space:nowrap;
+  background:var(--surface-2); position:sticky; top:0;
+}
+tbody td{padding:11px 14px; border-bottom:1px solid var(--rule); vertical-align:top; color:var(--ink-2)}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:var(--sunken)}
+td.t{color:var(--ink); font-weight:600; min-width:20ch}
+td.n, th.n{font-variant-numeric:tabular-nums; text-align:right; white-space:nowrap}
+td.v{font-family:var(--font-mono); font-size:12px; white-space:nowrap; color:var(--muted)}
+td.m{min-width:34ch; font-size:13.5px}
+.tag{display:inline-block; font-family:var(--font-mono); font-size:10.5px; letter-spacing:.04em; padding:2px 7px;
+  border-radius:99px; border:1px solid var(--rule-2); color:var(--muted); white-space:nowrap}
+.tag.new{border-color:var(--pole); color:var(--pole-ink); background:var(--pole-soft)}
+.tag.have{border-color:var(--rule-2)}
+.tag.edge{border-color:var(--rule-2); color:var(--muted)}
+.tag.core{border-color:var(--accent); color:var(--accent-ink); background:var(--accent-soft)}
+
+/* ---------- trend cards ---------- */
+.trend{border-left:2px solid var(--accent); padding:2px 0 2px 20px; margin:34px 0 0}
+.trend > h3{margin-top:0}
+.trend .claim{color:var(--ink-2); max-width:66ch}
+.callout{background:var(--accent-soft); border:1px solid var(--accent); border-radius:12px; padding:18px 20px; margin:26px 0 0}
+.callout p:last-child{margin-bottom:0}
+.callout h4{margin-top:0; color:var(--accent-ink)}
+.warn{background:var(--pole-soft); border-color:var(--pole)}
+.warn h4{color:var(--pole-ink)}
+
+/* ---------- file tree ---------- */
+.tree{background:var(--sunken); border:1px solid var(--rule); border-radius:12px; padding:18px 20px; overflow-x:auto;
+  font-family:var(--font-mono); font-size:12.5px; line-height:1.85; color:var(--ink-2); margin-top:20px}
+.tree b{color:var(--ink); font-weight:600}
+.tree i{color:var(--muted); font-style:normal}
+
+footer{padding:40px 0 72px; color:var(--muted); font-size:13px}
+footer .col{max-width:70ch}
+
+@media (max-width:640px){
+  header.masthead{padding:44px 0 30px}
+  section{padding:42px 0}
+  .wrap{padding:0 18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow">Augmentation Research Radar · 선별 보고서</p>
+  <h1>잠재공간과 프로토타입을 증강하는 연구들</h1>
+  <p class="dek">
+    보유 컬렉션 482편에서 <strong>학습된 표현공간 안에서</strong> 샘플·통계·프로토타입을 만들어내는 논문만 골라내고,
+    빠져 있던 계보의 원전을 API로 추적해 채운 뒤, 연구사와 2025–2026년 흐름으로 정리했다.
+  </p>
+  <div class="stats">
+    <div class="stat"><b>482</b><span>검토한 논문 (landmark 52 + recent 430)</span></div>
+    <div class="stat"><b>58</b><span>컬렉션에서 선별</span></div>
+    <div class="stat is-new"><b>33</b><span>갭 분석 후 신규 수집</span></div>
+    <div class="stat"><b>91</b><span>최종 수록</span></div>
+    <div class="stat"><b>80</b><span>PDF 확보 (11편 구독 전용)</span></div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="목차">
+  <ol>
+    <li><a href="#criteria">선별 기준</a></li>
+    <li><a href="#where">증강이 일어나는 지점</a></li>
+    <li><a href="#history">연구사</a></li>
+    <li><a href="#trends">최신 트렌드 2025–26</a></li>
+    <li><a href="#gap">컬렉션 공백 진단</a></li>
+    <li><a href="#files">파일 배치</a></li>
+    <li><a href="#appendix">전체 목록</a></li>
+  </ol>
+</nav>
+
+<section id="criteria">
+  <span class="h2num">01 / 방법</span>
+  <h2>무엇을 "잠재공간·프로토타입 증강"으로 셌는가</h2>
+  <p class="lede">
+    "latent"나 "prototype"이라는 단어가 초록에 등장하는 논문은 86편이었지만, 그중 상당수는 표현공간을
+    <em>정렬</em>하거나 프로토타입을 <em>사용</em>할 뿐 증강하지는 않는다. 그래서 판정 기준을 조작적으로 고정하고,
+    전부 원문에서 메커니즘을 확인했다.
+  </p>
+  <div class="rules">
+    <div class="rule-card inc">
+      <h4>포함 — 핵심 77편</h4>
+      <ul>
+        <li>학습된 표현공간(특징·잠재·임베딩·은닉·접평면)에서 <strong>새 샘플을 만들거나 보간·교란</strong>한다</li>
+        <li>클래스 <strong>프로토타입·통계를 증강</strong>해 결정경계를 유지·확장한다</li>
+        <li>명시적으로 생성하지 않아도 <strong>무한 증강의 손실 상계</strong>로 같은 효과를 얻는다(암묵적 증강)</li>
+        <li>생성모델의 <strong>잠재코드를 조작</strong>해 데이터를 만든다</li>
+      </ul>
+    </div>
+    <div class="rule-card exc">
+      <h4>제외 · 경계 — 14편은 경계로 보관</h4>
+      <ul>
+        <li>입력공간에서만 증강(mixup·CutMix·AutoAugment 계열) → 맥락으로만 인용</li>
+        <li>표현공간을 정렬·정규화만 하고 새 샘플은 만들지 않음</li>
+        <li>프로토타입을 앵커로 <em>쓰기만</em> 하고 증강하지 않음</li>
+        <li>주파수 영역·핸드크래프트 특징 결합처럼 <em>학습된</em> 잠재공간이 아닌 경우</li>
+      </ul>
+    </div>
+  </div>
+  <p style="margin-top:22px; font-size:14px; color:var(--muted); max-width:70ch">
+    초록이 없던 51편은 Semantic Scholar·OpenAlex·Elsevier·Springer·Crossref·OpenReview API로 47편을 보강한 뒤 판정했다.
+    판정은 초록만이 아니라 확보한 PDF·전문 텍스트의 방법 서술까지 확인해 확정했고, 그 과정에서 두 건을 핵심에서 경계로 내렸다.
+  </p>
+</section>
+
+<section id="where">
+  <span class="h2num">02 / 지형</span>
+  <h2>증강은 파이프라인의 어디에서 일어나는가</h2>
+  <p class="lede">
+    이 분야를 가르는 축은 태스크가 아니라 <strong>개입 지점</strong>이다. 같은 "증강"이라는 말이 입력 픽셀,
+    중간 특징의 통계, 임베딩, 프로토타입 메모리, 심지어 손실함수까지 서로 다른 곳을 가리킨다.
+  </p>
+
+  <figure>
+    <div class="figbox">
+      <svg viewBox="0 0 980 470" role="img" aria-label="입력에서 손실까지 이어지는 학습 파이프라인 위에 여섯 종류의 증강이 각각 어느 지점에 개입하는지 표시한 다이어그램. 입력공간 증강은 입력에, 통계 교환은 중간 특징에, 특징 보간과 프로토타입 증강은 임베딩에, 암묵적 증강은 손실에, 잠재 생성은 디코딩을 거쳐 입력에 개입한다.">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="context-stroke"></path>
+          </marker>
+        </defs>
+
+        <!-- pipeline -->
+        <g>
+          <rect class="dg-box" x="24" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="70" y="230" text-anchor="middle">입력 x</text>
+          <text class="dg-s" x="70" y="245" text-anchor="middle">pixels</text>
+
+          <rect class="dg-box" x="160" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="206" y="230" text-anchor="middle">인코더 f₁</text>
+          <text class="dg-s" x="206" y="245" text-anchor="middle">early</text>
+
+          <rect class="dg-box" x="296" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="342" y="230" text-anchor="middle">중간 특징 h</text>
+          <text class="dg-s" x="342" y="245" text-anchor="middle">μ, σ</text>
+
+          <rect class="dg-box" x="432" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="478" y="230" text-anchor="middle">인코더 f₂</text>
+          <text class="dg-s" x="478" y="245" text-anchor="middle">late</text>
+
+          <rect class="dg-box" x="568" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="614" y="230" text-anchor="middle">임베딩 z</text>
+          <text class="dg-s" x="614" y="245" text-anchor="middle">feature</text>
+
+          <rect class="dg-box" x="704" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="750" y="230" text-anchor="middle">분류기 g</text>
+          <text class="dg-s" x="750" y="245" text-anchor="middle">head</text>
+
+          <rect class="dg-box" x="840" y="207" width="92" height="48" rx="8"></rect>
+          <text class="dg-t" x="886" y="230" text-anchor="middle">손실 L</text>
+          <text class="dg-s" x="886" y="245" text-anchor="middle">CE</text>
+
+          <line class="dg-line" x1="116" y1="231" x2="154" y2="231" marker-end="url(#ar)"></line>
+          <line class="dg-line" x1="252" y1="231" x2="290" y2="231" marker-end="url(#ar)"></line>
+          <line class="dg-line" x1="388" y1="231" x2="426" y2="231" marker-end="url(#ar)"></line>
+          <line class="dg-line" x1="524" y1="231" x2="562" y2="231" marker-end="url(#ar)"></line>
+          <line class="dg-line" x1="660" y1="231" x2="698" y2="231" marker-end="url(#ar)"></line>
+          <line class="dg-line" x1="796" y1="231" x2="834" y2="231" marker-end="url(#ar)"></line>
+        </g>
+
+        <!-- above: input-space (comparison) -->
+        <g>
+          <rect class="dg-mutbox" x="10" y="60" width="196" height="52" rx="8"></rect>
+          <text class="dg-mutt" x="24" y="80">입력공간 증강</text>
+          <text class="dg-ex" x="24" y="98">mixup · CutMix · AutoAugment</text>
+          <path class="dg-mut" d="M70 112 L70 201" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- above: statistics -->
+        <g>
+          <rect class="dg-accbox" x="232" y="60" width="220" height="52" rx="8"></rect>
+          <text class="dg-acct" x="246" y="80">특징 통계 교환·교란</text>
+          <text class="dg-ex" x="246" y="98">MoEx · MixStyle · DSU · SFA</text>
+          <path class="dg-acc" d="M342 112 L342 201" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- above: interpolation -->
+        <g>
+          <rect class="dg-accbox" x="494" y="60" width="240" height="52" rx="8"></rect>
+          <text class="dg-acct" x="508" y="80">표현 보간·믹싱</text>
+          <text class="dg-ex" x="508" y="98">Manifold Mixup · TMix · MoCHi</text>
+          <path class="dg-acc" d="M614 112 L614 201" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- below: prototype memory -->
+        <g>
+          <rect class="dg-accbox" x="486" y="352" width="240" height="52" rx="8"></rect>
+          <text class="dg-acct" x="500" y="372">프로토타입 메모리 증강</text>
+          <text class="dg-ex" x="500" y="390">PASS · IL2A · FeTrIL · PASS++</text>
+          <path class="dg-acc" d="M614 352 L614 261" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- below: implicit -->
+        <g>
+          <rect class="dg-polebox" x="748" y="352" width="232" height="52" rx="8"></rect>
+          <text class="dg-polet" x="762" y="372">암묵적 증강 (생성 없음)</text>
+          <text class="dg-ex" x="762" y="390">ISDA · MetaSAug · ICDA · DKT</text>
+          <path class="dg-pole" d="M886 352 L886 261" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- below: latent generative -->
+        <g>
+          <rect class="dg-accbox" x="10" y="352" width="252" height="52" rx="8"></rect>
+          <text class="dg-acct" x="24" y="372">잠재 생성 → 디코딩</text>
+          <text class="dg-ex" x="24" y="390">LatentAugment · LCA · MGAug · D-GDA</text>
+          <path class="dg-acc" d="M70 352 L70 261" marker-end="url(#ar)"></path>
+        </g>
+
+        <!-- annotations -->
+        <text class="dg-s" x="640" y="288">프로토타입 1개 + 잡음 → 구 클래스 복원</text>
+        <text class="dg-s" x="762" y="288">공분산으로 무한 증강의 상계를 최소화</text>
+        <text class="dg-s" x="96" y="288">VAE·GAN·Diffusion 잠재코드 조작</text>
+
+        <!-- legend -->
+        <g>
+          <line class="dg-acc" x1="24" y1="440" x2="52" y2="440"></line>
+          <text class="dg-s" x="60" y="444">학습된 표현공간에서 직접 조작 (이 보고서의 대상)</text>
+          <line class="dg-pole" x1="420" y1="440" x2="448" y2="440"></line>
+          <text class="dg-s" x="456" y="444">명시적 샘플 없이 손실에서 처리</text>
+          <line class="dg-mut" x1="740" y1="440" x2="768" y2="440"></line>
+          <text class="dg-s" x="776" y="444">비교군 (입력공간)</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>
+      개입 지점이 곧 분류 축이다. 오른쪽으로 갈수록 "샘플을 실제로 만들지 않는" 방향이며,
+      ISDA 계보는 아예 손실함수의 닫힌 형태 상계로 대체해 증강 비용을 0에 수렴시킨다.
+    </figcaption>
+  </figure>
+</section>
+
+<section id="history">
+  <span class="h2num">03 / 연구사</span>
+  <h2>특징공간 증강의 계보, 2002–2024</h2>
+  <p class="lede">
+    아래 표의 35편 중 <strong>33편은 컬렉션에 한 편도 없던</strong> 원전이다. 갭 분석에서 드러난 사실 자체가 결론이다:
+    보유 landmark 52편은 mixup·CutMix·AutoAugment 등 <em>입력공간</em> 계보로 채워져 있었고,
+    잠재공간 계보에서 보유하고 있던 것은 SMOTE와 Manifold Mixup 두 편뿐이었다.
+  </p>
+
+  <h3>① 원류 — 소수 클래스를 특징공간에서 합성하다 (2002)</h3>
+  <p class="col">
+    SMOTE는 "data space가 아니라 feature space에서 오버샘플링한다"는 문장으로 이 계보를 열었다.
+    소수 클래스 표본과 그 최근접 이웃 사이를 선형보간해 합성 샘플을 만드는 절차는, 20년 뒤 DeepSMOTE에서
+    인코더/디코더 임베딩 공간으로 그대로 이식된다.
+  </p>
+
+  <h3>② 태동 — 특징을 "환각"하기 시작하다 (2016–2018)</h3>
+  <p class="col">
+    저샷 인식이 촉매였다. 이미지를 못 만들면 특징을 만들면 된다는 발상이 Hariharan &amp; Girshick의 환각기,
+    Wang의 hallucinator, FATTEN의 포즈 궤적 전이, Volpi의 조건부 GAN 특징 생성기로 동시에 터져 나왔고,
+    DeVries &amp; Taylor는 이를 <em>도메인 무관 증강</em>이라는 일반 문제로 정식화했다.
+  </p>
+
+  <h3>③ 정립 — 보간·통계·암묵의 세 축이 갈라지다 (2019–2020)</h3>
+  <p class="col">
+    Manifold Mixup이 은닉 표현 보간을 표준화했고, 같은 해 ISDA가 결정적 전환을 만든다.
+    클래스별 특징 공분산이 의미 방향을 담고 있으니 그 방향으로 특징을 옮기면 증강이 되는데,
+    <strong>증강 개수를 무한대로 보내면 교차엔트로피의 닫힌 형태 상계</strong>가 나온다 — 샘플을 하나도 만들지 않고 증강하는 길이 열렸다.
+    한편 MoEx는 정규화 과정에서 버려지던 모먼트를 교환 대상으로 되살렸다.
+  </p>
+
+  <h3>④ 확산 — 도메인 일반화·연속학습·대조학습으로 (2021–2022)</h3>
+  <p class="col">
+    MixStyle과 DSU가 특징 통계를 도메인 시프트의 대리물로 삼으면서 DG의 기본기가 되었고,
+    PASS가 "클래스당 프로토타입 하나 + 잡음"만으로 비예시 연속학습을 성립시키면서 프로토타입 증강이 독립 갈래가 되었다.
+    MODALS는 이 흐름을 AutoAugment식 정책탐색과 접합한 <strong>거의 유일한</strong> 시도다.
+  </p>
+
+  <h3>⑤ 정착 — 기본기가 되다 (2023–2024)</h3>
+  <p class="col">
+    NormAUG가 정규화 통계 교란을 구조화하고, ICLR 2024의 LateTVG는 방향을 뒤집는다.
+    SSL의 입력 증강이 오히려 허위 특징 의존을 <em>유발</em>하므로, 표현공간에서 뷰를 만들어 그것을 교정한다는 주장이다.
+  </p>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="n">연도</th><th>논문</th><th>발표처</th><th class="n">인용</th><th>메커니즘</th></tr></thead>
+      <tbody><tr><td class='n v'>2002</td><td class='t'>SMOTE: Synthetic Minority Over-sampling Technique <span class="tag have">보유</span></td><td class='v'>JAIR</td><td class='n'>31,644</td><td class='m'>소수 클래스 특징벡터 사이를 선형보간해 합성 샘플 생성 — 특징공간 증강의 원류</td></tr><tr><td class='n v'>2016</td><td class='t'>Low-Shot Visual Recognition by Shrinking and Hallucinating Features <span class="tag new">신규</span></td><td class='v'>ICCV</td><td class='n'>807</td><td class='m'>기저 클래스의 특징 변환(analogy)을 학습해 신규 클래스 특징을 hallucinate — 특징 환각의 출발점</td></tr><tr><td class='n v'>2017</td><td class='t'>Adversarial Feature Augmentation for Unsupervised Domain Adaptation <span class="tag new">신규</span></td><td class='v'>CVPR</td><td class='n'>257</td><td class='m'>조건부 GAN으로 특징 생성기를 학습해 도메인 불변 특징을 증강(UDA)</td></tr><tr><td class='n v'>2017</td><td class='t'>Dataset Augmentation in Feature Space <span class="tag new">신규</span></td><td class='v'>ICLR</td><td class='n'>461</td><td class='m'>오토인코더로 학습한 특징공간에서 noise/보간/외삽을 적용 — &quot;특징공간 증강&quot;이라는 문제설정 자체를 정의한 논문</td></tr><tr><td class='n v'>2018</td><td class='t'>Feature Space Transfer for Data Augmentation <span class="tag new">신규</span></td><td class='v'>CVPR</td><td class='n'>97</td><td class='m'>포즈-외형으로 분해된 특징 궤적을 전이(FATTEN)해 특징공간에서 증강</td></tr><tr><td class='n v'>2018</td><td class='t'>Low-Shot Learning from Imaginary Data <span class="tag new">신규</span></td><td class='v'>CVPR</td><td class='n'>736</td><td class='m'>hallucinator를 메타러너와 공동 학습해 특징공간에서 가상 예제를 생성</td></tr><tr><td class='n v'>2019</td><td class='t'>FreeLB: Enhanced Adversarial Training for Natural Language Understanding <span class="tag new">신규</span></td><td class='v'>ICLR</td><td class='n'>523</td><td class='m'>워드 임베딩에 적대적 교란을 누적 주입해 임베딩 공간 불변성 강화(FreeLB)</td></tr><tr><td class='n v'>2019</td><td class='t'>Implicit Semantic Data Augmentation for Deep Networks <span class="tag new">신규</span></td><td class='v'>NeurIPS</td><td class='n'>244</td><td class='m'>클래스별 특징 공분산으로 의미방향을 추정, 무한 증강의 교차엔트로피 상계를 최소화(명시적 생성 없음)</td></tr><tr><td class='n v'>2019</td><td class='t'>Manifold Mixup: Better Representations by Interpolating Hidden States <span class="tag have">보유</span></td><td class='v'>ICML</td><td class='n'>39</td><td class='m'>임의 은닉층 표현을 보간해 라벨도 함께 섞음 — 잠재공간 mixup의 기준점</td></tr><tr><td class='n v'>2020</td><td class='t'>FeatMatch: Feature-Based Augmentation for Semi-Supervised Learning <span class="tag new">신규</span></td><td class='v'>ECCV</td><td class='n'>131</td><td class='m'>메모리뱅크의 클래스 프로토타입 기반 학습형 특징 정제·증강을 일관성 정규화에 결합</td></tr><tr><td class='n v'>2020</td><td class='t'>Feature Space Augmentation for Long-Tailed Data <span class="tag new">신규</span></td><td class='v'>ECCV</td><td class='n'>289</td><td class='m'>헤드 클래스의 class-generic 특징으로 꼬리 클래스 특징을 보강(장꼬리 특징공간 증강)</td></tr><tr><td class='n v'>2020</td><td class='t'>Hard Negative Mixing for Contrastive Learning <span class="tag new">신규</span></td><td class='v'>NeurIPS</td><td class='n'>781</td><td class='m'>메모리 뱅크의 hardest negative들을 특징공간에서 혼합해 더 어려운 음성 합성(MoCHi)</td></tr><tr><td class='n v'>2020</td><td class='t'>MixText: Linguistically-Informed Interpolation of Hidden Space for Semi-Supervised Text Classification <span class="tag new">신규</span></td><td class='v'>ACL</td><td class='n'>416</td><td class='m'>BERT 은닉층 표현을 보간하는 TMix — NLP 잠재공간 증강의 대표</td></tr><tr><td class='n v'>2020</td><td class='t'>On Feature Normalization and Data Augmentation <span class="tag new">신규</span></td><td class='v'>CVPR</td><td class='n'>166</td><td class='m'>PONO 모먼트를 샘플 간 교환하고 라벨도 보간 — 정규화 통계 자체를 증강 신호로(MoEx)</td></tr><tr><td class='n v'>2020</td><td class='t'>PatchUp: A Feature-Space Block-Level Regularization Technique for Convolutional Neural Networks <span class="tag new">신규</span></td><td class='v'>AAAI</td><td class='n'>43</td><td class='m'>특징맵의 연속 블록 단위로 mix/swap — manifold intrusion 완화</td></tr><tr><td class='n v'>2020</td><td class='t'>Regularization with Latent Space Virtual Adversarial Training <span class="tag new">신규</span></td><td class='v'>ECCV</td><td class='n'>16</td><td class='m'>VAE/Glow 잠재공간에서 가상 적대 교란을 주입(LVAT)</td></tr><tr><td class='n v'>2020</td><td class='t'>Regularizing Deep Networks With Semantic Data Augmentation <span class="tag new">신규</span></td><td class='v'>TPAMI</td><td class='n'>196</td><td class='m'>ISDA의 저널 확장 — 준지도(일관성 정규화)까지 상계 유도 확장</td></tr><tr><td class='n v'>2021</td><td class='t'>A Simple Feature Augmentation for Domain Generalization <span class="tag new">신규</span></td><td class='v'>ICCV</td><td class='n'>256</td><td class='m'>특징 임베딩에 가우시안 잡음만 더해도 DG SOTA급 — 클래스별 공분산 추정으로 확장(SFA)</td></tr><tr><td class='n v'>2021</td><td class='t'>AlignMixup: Improving Representations By Interpolating Aligned Features <span class="tag new">신규</span></td><td class='v'>CVPR</td><td class='n'>80</td><td class='m'>두 이미지를 특징공간에서 기하 정렬한 뒤 대응점끼리 보간(포즈-텍스처 분리)</td></tr><tr><td class='n v'>2021</td><td class='t'>Class-Incremental Learning via Dual Augmentation <span class="tag new">신규</span></td><td class='v'>NeurIPS</td><td class='n'>249</td><td class='m'>classAug(명시적 클래스 증강)+semanAug(특징공간 암묵적 의미증강)로 표현·분류기 편향을 동시 완화</td></tr><tr><td class='n v'>2021</td><td class='t'>DeepSMOTE: Fusing Deep Learning and SMOTE for Imbalanced Data <span class="tag new">신규</span></td><td class='v'>TNNLS</td><td class='n'>514</td><td class='m'>인코더/디코더 임베딩 공간에서 SMOTE 오버샘플링 후 복원 — SMOTE의 딥러닝 이식</td></tr><tr><td class='n v'>2021</td><td class='t'>Domain Generalization with MixStyle <span class="tag new">신규</span></td><td class='v'>ICLR</td><td class='n'>1,050</td><td class='m'>인스턴스 특징 통계(평균·표준편차)를 도메인 간 확률적으로 혼합해 새로운 스타일 합성</td></tr><tr><td class='n v'>2021</td><td class='t'>Free Lunch for Few-shot Learning: Distribution Calibration <span class="tag new">신규</span></td><td class='v'>ICLR</td><td class='n'>388</td><td class='m'>풍부한 클래스의 통계를 전이해 few-shot 클래스 분포를 보정하고 특징을 샘플링</td></tr><tr><td class='n v'>2021</td><td class='t'>Improving Contrastive Learning by Visualizing Feature Transformation <span class="tag new">신규</span></td><td class='v'>ICCV</td><td class='n'>87</td><td class='m'>positive 외삽/negative 보간 등 특징수준 변환으로 대조학습 강화</td></tr><tr><td class='n v'>2021</td><td class='t'>MODALS: Modality-agnostic Automated Data Augmentation in the Latent Space <span class="tag new">신규</span></td><td class='v'>ICLR</td><td class='n'>73</td><td class='m'>잠재공간의 4가지 범용 변환(차이/하드샘플/보간/외삽)을 자동탐색 — 모달리티 무관 자동증강. AutoAugment 계열과 잠재공간 증강의 유일한 교차점</td></tr><tr><td class='n v'>2021</td><td class='t'>MetaSAug: Meta Semantic Augmentation for Long-Tailed Visual Recognition <span class="tag new">신규</span></td><td class='v'>CVPR</td><td class='n'>207</td><td class='m'>메타러닝으로 클래스별 공분산을 학습해 소수 클래스의 의미증강을 유효하게 만듦</td></tr><tr><td class='n v'>2021</td><td class='t'>Prototype Augmentation and Self-Supervision for Incremental Learning <span class="tag new">신규</span></td><td class='v'>CVPR</td><td class='n'>532</td><td class='m'>클래스별 대표 프로토타입 1개만 저장하고 가우시안 잡음으로 증강해 결정경계 유지(비예시 CIL의 기준선)</td></tr><tr><td class='n v'>2021</td><td class='t'>i-Mix: A Domain-Agnostic Strategy for Contrastive Representation Learning <span class="tag new">신규</span></td><td class='v'>ICLR</td><td class='n'>135</td><td class='m'>대조학습을 가상 라벨 분류로 보고 인스턴스를 (입력·잠재에서) 보간 — 도메인 무관 정규화</td></tr><tr><td class='n v'>2022</td><td class='t'>Adversarial Style Augmentation for Domain Generalized Urban-Scene Segmentation <span class="tag new">신규</span></td><td class='v'>NeurIPS</td><td class='n'>125</td><td class='m'>채널 평균·표준편차인 스타일 특징을 학습 파라미터로 두고 적대적으로 갱신해 hard 스타일 생성</td></tr><tr><td class='n v'>2022</td><td class='t'>FeTrIL: Feature Translation for Exemplar-Free Class-Incremental Learning <span class="tag new">신규</span></td><td class='v'>WACV</td><td class='n'>204</td><td class='m'>고정 특징추출기 + 신규 클래스 특징의 기하 평행이동으로 과거 클래스 pseudo-feature 생성(중심만 저장)</td></tr><tr><td class='n v'>2022</td><td class='t'>Self-Sustaining Representation Expansion for Non-Exemplar Class-Incremental Learning <span class="tag new">신규</span></td><td class='v'>CVPR</td><td class='n'>202</td><td class='m'>구조 재조직으로 표현을 확장하고 프로토타입 선택으로 구/신 클래스 판별 강화(증강보다 표현 확장 중심)</td></tr><tr><td class='n v'>2022</td><td class='t'>Semantic-Discriminative Mixup for Generalizable Sensor-based Cross-domain Activity Recognition <span class="tag new">신규</span></td><td class='v'>IMWUT</td><td class='n'>70</td><td class='m'>activity semantic range 기반 semantic-aware Mixup + large margin loss(입력·특징 혼재)</td></tr><tr><td class='n v'>2022</td><td class='t'>Uncertainty Modeling for Out-of-Distribution Generalization <span class="tag new">신규</span></td><td class='v'>ICLR</td><td class='n'>256</td><td class='m'>특징 통계를 다변량 가우시안 불확실 분포로 모델링해 도메인 시프트를 합성(DSU)</td></tr><tr><td class='n v'>2023</td><td class='t'>NormAUG: Normalization-Guided Augmentation for Domain Generalization <span class="tag new">신규</span></td><td class='v'>TIP</td><td class='n'>25</td><td class='m'>서로 다른 배치/도메인 정규화 통계로 특징을 교란하는 보조 경로(NormAUG)</td></tr><tr><td class='n v'>2024</td><td class='t'>Views Can Be Deceiving: Improved SSL Through Feature Space Augmentation <span class="tag new">신규</span></td><td class='v'>ICLR</td><td class='n'>5</td><td class='m'>SSL 증강이 허위특징 의존을 유발함을 보이고 후반부 층 프루닝으로 표현공간에서 뷰를 생성(LateTVG)</td></tr></tbody>
+    </table>
+  </div>
+  <p style="margin-top:14px; font-size:13.5px; color:var(--muted)">인용수는 Semantic Scholar 기준(2026-08 조회).</p>
+</section>
+
+<section id="trends">
+  <span class="h2num">04 / 최신 트렌드</span>
+  <h2>2025–2026년 컬렉션이 보여주는 여섯 가지 이동</h2>
+  <p class="lede">
+    아래는 보유 컬렉션의 2025–2026년 논문 430편에서 골라낸 것만으로 구성했다.
+    개별 논문의 유행이 아니라 <strong>어느 방향으로 무게중심이 옮겨갔는지</strong>를 기준으로 묶었다.
+  </p>
+
+  <div class="trend">
+    <h3>ⓐ 프로토타입 증강이 비예시 연속학습의 기본 설정이 되었다</h3>
+    <p class="claim">
+      2021년 PASS가 제안한 "프로토타입 + 잡음"은 이제 비교 대상이 아니라 출발점이다.
+      PASS++는 hardness-aware 증강으로 확장했고, 신규 논문들은 프로토타입을 <em>클래스 분포</em>로 승격하거나
+      임베딩 초구·측지선 같은 기하 구조 위에서 다룬다. 개인정보·메모리 제약이 명시적 동기로 등장한다.
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><tr><td class='t'>Prototype-Guided Supervision for Graph Learning with Noisy and Sparse Labels</td><td class='v'>AAAI</td><td class='n v'>2026</td><td class='m'>클래스 프로토타입을 의미 앵커로 삼아 클래스내·간 보간하는 이중분기 mixup</td></tr><tr><td class='t'>A regularized deep self-expression feature augmentation network for few-shot unconstrained palmprint recognition</td><td class='v'>PR</td><td class='n v'>2025</td><td class='m'>지지샘플을 원리+변동으로 분해해 변동전이 기반 특징증강, 편향된 클래스 프로토타입을 보정</td></tr><tr><td class='t'>Class-aware prototype augmentation and decoupled feature distillation for class-incremental learning</td><td class='v'>PR</td><td class='n v'>2025</td><td class='m'>인스턴스 지식을 클래스 분포로 변환한 프로토타입 증강 + 분리형 특징 증류</td></tr><tr><td class='t'>DomCLP: Domain-wise Contrastive Learning with Prototype Mixup for Unsupervised Domain Generalization</td><td class='v'>AAAI</td><td class='n v'>2025</td><td class='m'>도메인별 대조학습 + 프로토타입 Mixup(PMix)으로 도메인 무관 공통특징 일반화</td></tr><tr><td class='t'>IMMix: Class-Imbalanced node classification via prototypical selective mixup augmentation</td><td class='v'>PR</td><td class='n v'>2025</td><td class='m'>학습가능 프로토타입으로 임베딩 초구를 만든 뒤 선택적 프로토타입 mixup으로 불균형 노드분류</td></tr><tr><td class='t'>Optimal Transport-Guided Source-Free Adaptation for Face Anti-Spoofing</td><td class='v'>CVPR</td><td class='n v'>2025</td><td class='m'>소스 프로토타입과 타깃 분포 사이 측지선 경로를 따라 합성하는 geodesic mixup</td></tr><tr><td class='t'>PASS++: A Dual Bias Reduction Framework for Non-Exemplar Class-Incremental Learning</td><td class='v'>TPAMI</td><td class='n v'>2025</td><td class='m'>구 클래스 프로토타입을 특징공간에서 명시적·암묵적으로 증강해 분류기 편향 완화(비예시 CIL)</td></tr><tr><td class='t'>TRACI: A Data-centric Approach for Multi-Domain Generalization on Graphs</td><td class='v'>AAAI</td><td class='n v'>2025</td><td class='m'>클래스-그래프쌍 프로토타입을 잠재분포로 특성화하고 다중샘플 프로토타입 Mixup으로 분포정렬</td></tr></tbody></table></div>
+  </div>
+
+  <div class="trend">
+    <h3>ⓑ ISDA 계보가 인과·반사실로 갈아탔다</h3>
+    <p class="claim">
+      "공분산으로 의미방향을 잡고 무한 증강의 상계를 최소화한다"는 형식은 유지한 채,
+      증강 방향의 <strong>의미</strong>가 바뀌었다. 같은 클래스 안의 변이가 아니라
+      허위상관 짝 클래스의 속성을 주입해 <em>반사실적</em> 특징을 만들고, 강도는 샘플별로 다르게 준다.
+      2019년의 정규화 기법이 2025년에는 견고성·일반화 도구가 되었다.
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><tr><td class='t'>Towards robust and generalizable learning via implicit counterfactual data augmentation</td><td class='v'>PR</td><td class='n v'>2026</td><td class='m'>샘플별 반사실적 심층특징을 생성하고 무한 증강 극한의 대리손실로 학습</td></tr><tr><td class='t'>EIFA-KD: Explicit and implicit feature augmentation with knowledge distillation for long-tailed visual data classification</td><td class='v'>PR</td><td class='n v'>2025</td><td class='m'>꼬리 클래스 특징 증강 범위를 다중 가우시안 혼합으로 모델링, 명시적+암묵적 특징증강을 KD와 결합</td></tr><tr><td class='t'>Image by co-reasoning: A collaborative reasoning-based implicit data augmentation method for dual-view CEUS classification</td><td class='v'>MedIA</td><td class='n v'>2025</td><td class='m'>이중뷰 초음파에서 샘플별 특징 증강 분포(클래스내 분산)를 구성하는 암묵적 증강</td></tr><tr><td class='t'>Robustness to Spurious Correlations via Dynamic Knowledge Transfer</td><td class='v'>IJCAI</td><td class='n v'>2025</td><td class='m'>허위상관 범주 간 의미벡터를 전이해 사실/반사실 심층특징을 생성, RL로 증강 강도 조절</td></tr><tr><td class='t'>Towards Test-time Efficient Visual Place Recognition via Asymmetric Query Processing</td><td class='v'>AAAI</td><td class='n v'>2025</td><td class='m'>경량 질의 네트워크에 암묵적 임베딩 증강으로 특징 변동을 모델링</td></tr></tbody></table></div>
+  </div>
+
+  <div class="trend">
+    <h3>ⓒ 확산모델의 잠재공간이 새로운 증강 무대가 되었다</h3>
+    <p class="claim">
+      GAN 잠재벡터 조작(LatentAugment)에서 시작해, Stable Diffusion의 잠재코드를 증강해 생성을 유도하거나(LCA),
+      기하 변형·그래프·정체성 임베딩처럼 <strong>이미지가 아닌 대상</strong>의 잠재공간을 학습해 거기서 샘플링하는 쪽으로 번졌다.
+      공통점은 "생성모델을 쓰되 픽셀이 아니라 잠재코드를 제어한다"는 것이다.
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><tr><td class='t'>Hyperanimal: Identity hypersphere guided synthetic datasets generation for individual animal identification</td><td class='v'>PR</td><td class='n v'>2026</td><td class='m'>정체성 초구에서 임베딩을 교란해 합성 ID 임베딩 생성 후 조건부 확산으로 이미지화</td></tr><tr><td class='t'>Learning the Latent Structure: A Feature-Centric Approach to Graph Data Augmentation</td><td class='v'>AAAI</td><td class='n v'>2026</td><td class='m'>명시적 구조 모델링 없이 임베딩 공간에서 직접 동작하는 특징중심 그래프 증강</td></tr><tr><td class='t'>Attribute-Centric Compositional Text-to-Image Generation</td><td class='v'>IJCV</td><td class='n v'>2025</td><td class='m'>속성 중심 특징 증강 + 이미지 없는 학습 스킴</td></tr><tr><td class='t'>Diffusion-Guided Graph Data Augmentation</td><td class='v'>NeurIPS</td><td class='n v'>2025</td><td class='m'>학습된 잠재공간에서 확산모델로 일관되고 다양한 그래프 증강 생성</td></tr><tr><td class='t'>Generalized Zero-Shot Classification via Semantics-Free Inter-Class Feature Generation</td><td class='v'>CVPR</td><td class='n v'>2025</td><td class='m'>위험도 순서를 가진 조건부 가우시안으로 클래스간 특징을 생성(IFA)</td></tr><tr><td class='t'>Generative Hard Example Augmentation for Semantic Point Cloud Segmentation</td><td class='v'>CVPR</td><td class='n v'>2025</td><td class='m'>점군 차이를 잠재공간에 임베딩 후 샘플링해 난이도 높은 예시 생성</td></tr><tr><td class='t'>Latent Code Augmentation Based on Stable Diffusion for Data-Free Substitute Attacks</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='m'>Stable Diffusion 잠재코드를 증강해 타깃 데이터분포에 정렬(데이터프리 대체모델 공격)</td></tr><tr><td class='t'>LatentAugment: Data Augmentation via Guided Manipulation of GAN’s Latent Space</td><td class='v'>TPAMI</td><td class='n v'>2025</td><td class='m'>GAN 잠재벡터를 다양성·충실도 최대화 방향으로 유도 조작하는 증강</td></tr><tr><td class='t'>MGAug: Multimodal Geometric Augmentation in Latent Spaces of Image Deformations</td><td class='v'>MedIA</td><td class='n v'>2025</td><td class='m'>VAE로 학습한 기하변형의 다중모드 잠재공간에서 변형을 샘플링해 증강</td></tr><tr><td class='t'>Medical Vision Language Model With Multi-granularity Alignment and Learning Data Augmentation</td><td class='v'>PR</td><td class='n v'>2025</td><td class='m'>VAE 기반 학습형 증강 네트워크가 특징공간에서 적응적 변환 생성</td></tr><tr><td class='t'>Promptable Representation Distribution Learning and Data Augmentation for Gigapixel Histopathology WSI Analysis</td><td class='v'>AAAI</td><td class='n v'>2025</td><td class='m'>프롬프트로 유도하는 특징공간 데이터 증강(기가픽셀 WSI)</td></tr></tbody></table></div>
+  </div>
+
+  <div class="trend">
+    <h3>ⓓ 보간의 무대가 유클리드 공간을 벗어났다</h3>
+    <p class="claim">
+      Manifold Mixup의 직선 보간이 곡률 있는 공간으로 옮겨간다.
+      쌍곡공간 접평면에서의 CutMix, 최적수송 측지선 위의 mixup, 하이퍼엣지 구조를 보존하는 혼합처럼
+      <strong>"어떻게 섞느냐"보다 "어떤 기하 위에서 섞느냐"</strong>가 기여의 핵심이 되었다.
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><tr><td class='t'>CASP: Few-Shot Class-Incremental Learning with CLS Token Attention Steering Prompts</td><td class='v'>PR</td><td class='n v'>2026</td><td class='m'>얕은 특징공간에서 Manifold Token Mixup으로 미래 신규클래스 특징을 미리 합성(FSCIL)</td></tr><tr><td class='t'>Dual Data-centric Separation with Circular Mixup for Noise-resistant Time Series Learning</td><td class='v'>KDD</td><td class='n v'>2026</td><td class='m'>임베딩 공간에서 clean/noisy 샘플을 원형 mixup으로 보간</td></tr><tr><td class='t'>AdvMixUp: Adversarial MixUp Regularization for Deep Learning</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='m'>적대학습으로 샘플의존 특징수준 보간 마스크를 생성</td></tr><tr><td class='t'>Aggregation Mechanism Based Graph Heterogeneous Networks Distillation</td><td class='v'>IJCAI</td><td class='n v'>2025</td><td class='m'>이종그래프 증류에 manifold mixup을 결합해 혼합분포 지식 전달</td></tr><tr><td class='t'>ConMix: Contrastive Mixup at Representation Level for Long-tailed Deep Clustering</td><td class='v'>ICLR</td><td class='n v'>2025</td><td class='m'>대조학습 표현 수준 mixup으로 장꼬리 심층 군집화 재균형(이론적 손실 재균형 증명)</td></tr><tr><td class='t'>FN-NET: Adaptive data augmentation network for fine-grained visual categorization</td><td class='v'>PR</td><td class='n v'>2025</td><td class='m'>같은 하위클래스 인스턴스 간 판별영역을 특징공간에서 교환하는 특징 확장</td></tr><tr><td class='t'>HIDISC: A Hyperbolic Framework for Domain Generalization with Generalized Category Discovery</td><td class='v'>NeurIPS</td><td class='n v'>2025</td><td class='m'>쌍곡공간 접평면에서 Tangent CutMix로 유사-신규 샘플 합성(곡률 인지 보간)</td></tr><tr><td class='t'>HyperMixup: Hypergraph-Augmented with Higher-order Information Mixup</td><td class='v'>NeurIPS</td><td class='n v'>2025</td><td class='m'>하이퍼엣지 의미를 보존하는 구조유도 특징 혼합 + 위상 재구성</td></tr><tr><td class='t'>Unified Domain Adaptive Semantic Segmentation</td><td class='v'>TPAMI</td><td class='n v'>2025</td><td class='m'>명시적 특징공간 내 4방향 mixup(QuadMix)으로 도메인내·간 불연속 완화</td></tr></tbody></table></div>
+  </div>
+
+  <div class="trend">
+    <h3>ⓔ 특징 통계 교란이 "생성"으로 승격되었다</h3>
+    <p class="claim">
+      MixStyle의 선형 혼합과 DSU의 가우시안 불확실성을 명시적으로 한계로 지목하면서,
+      VAE 등 생성기로 <em>스타일 자체를 만들어내는</em> 방향으로 옮겨갔다. 무대는 주로 의료영상 단일소스 도메인 일반화다.
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><tr><td class='t'>A hybrid dual-augmentation constraint framework for single-source domain generalization in medical image segmentation</td><td class='v'>PR</td><td class='n v'>2025</td><td class='m'>영상수준+특징수준 이중 비대칭 교란(전역-국소 스타일 증강)</td></tr><tr><td class='t'>Generative feature style augmentation for domain generalization in medical image segmentation</td><td class='v'>PR</td><td class='n v'>2025</td><td class='m'>특징 스타일을 생성적으로 증강해 의료영상 분할 도메인 일반화</td></tr><tr><td class='t'>Reducing Domain Gap with Diffusion-Based Domain Adaptation for Cell Counting</td><td class='v'>ICML</td><td class='n v'>2025</td><td class='m'>확산모델 잠재공간에서 AdaIN+확률적 역변환으로 스타일 전이 증강</td></tr></tbody></table></div>
+  </div>
+
+  <div class="trend">
+    <h3>ⓕ 그래프·시계열·RL·테스트타임으로 모달리티가 넓어졌다</h3>
+    <p class="claim">
+      영상 분류 밖에서 잠재공간 증강이 특히 잘 팔린다. 입력공간 증강이 의미를 깨뜨리는 도메인
+      (그래프 위상, 센서 시계열, RL 상태, 화자 임베딩)일수록 표현공간이 유일하게 안전한 조작 대상이기 때문이다.
+      원문에서 반복적으로 등장하는 논거이기도 하다 — "두 음성을 그냥 섞으면 새 화자가 되지 않는다."
+    </p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>논문</th><th>발표처</th><th class="n">연도</th><th>메커니즘</th></tr></thead>
+      <tbody><tr><td class='t'>FACT: A Simple and Efficient Framework for Active Finetuning</td><td class='v'>TIP</td><td class='n v'>2026</td><td class='m'>동결특징 증강(FroFA) 전략을 능동 파인튜닝 관점에서 체계적으로 검증</td></tr><tr><td class='t'>Group-aware Multiscale Ensemble Learning for Test-Time Multimodal Sentiment Analysis</td><td class='v'>AAAI</td><td class='n v'>2026</td><td class='m'>다중스케일 re-dropout으로 모달리티 무관 특징 증강(테스트타임 적응)</td></tr><tr><td class='t'>CAARMA: Class Augmentation with Adversarial Mixup Regularization</td><td class='v'>EMNLP</td><td class='n v'>2025</td><td class='m'>임베딩 공간에서 데이터를 섞어 합성 클래스를 만들어 클래스 수를 확장(적대적 mixup 정규화)</td></tr><tr><td class='t'>Enhancing the Policy Generalization on OOD Tasks via Latent Variable Distribution Enhancement Sampler</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='m'>과제표현 잠재공간의 구조정보를 살려 외삽 데이터를 샘플링(LVDES)</td></tr><tr><td class='t'>Improving the Transferability of Adversarial Examples by Feature Augmentation</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='m'>은닉 특징에 교란을 주입해 적대예제 전이성 향상(FAUG)</td></tr><tr><td class='t'>Mitigating Data Imbalance in Time Series Classification Based on Counterfactual Minority Samples Augmentation</td><td class='v'>KDD</td><td class='n v'>2025</td><td class='m'>인과인자를 소수클래스 것으로 치환한 반사실 잠재표현 생성</td></tr><tr><td class='t'>Temporal Distance-aware Transition Augmentation for Offline Model-based Reinforcement Learning</td><td class='v'>ICML</td><td class='n v'>2025</td><td class='m'>원시 상태공간이 아닌 시간구조화 잠재공간에서 전이(transition)를 증강</td></tr></tbody></table></div>
+  </div>
+
+  <div class="callout warn">
+    <h4>반대 증거도 같이 기록해 둔다</h4>
+    <p>
+      TNNLS 2025의 FIESTA는 의료영상 SDG에서 MixStyle·RSC 같은 <em>특징수준</em> 조작이
+      데이터수준 증강보다 열등했다고 명시적으로 보고한다. 잠재공간 증강은 보편적 우위가 아니라
+      "입력공간 증강이 의미를 깨는 도메인"에서 강한 도구로 읽는 편이 정확하다.
+    </p>
+  </div>
+</section>
+
+<section id="gap">
+  <span class="h2num">05 / 진단</span>
+  <h2>컬렉션에는 5년치 구멍이 있었다</h2>
+  <p class="lede">
+    수집 방식 때문에 생긴 구조적 공백이다. <code>recent/</code>는 2025–2026년만 학회별로 크롤했고,
+    <code>landmark/</code>는 2023년에서 끊긴다. 그 사이 2021–2024년, 즉 이 계보가 가장 활발히 분화한 구간이 비어 있었다.
+  </p>
+
+  <div class="chart">
+    <div class="bars"><div class='bar'><b>1</b><i style='height:2.3%'></i></div><div class='bar'><b>2</b><i style='height:4.5%'></i></div><div class='bar'><b>2</b><i style='height:4.5%'></i></div><div class='bar'><b>3</b><i style='height:6.8%'></i></div><div class='bar'><b>8</b><i style='height:18.2%'></i></div><div class='bar'><b>11</b><i style='height:25.0%'></i></div><div class='bar gap'><b>5</b><i style='height:11.4%'></i></div><div class='bar gap'><b>1</b><i style='height:2.3%'></i></div><div class='bar gap'><b>1</b><i style='height:2.3%'></i></div><div class='bar'><b>44</b><i style='height:100.0%'></i></div><div class='bar'><b>12</b><i style='height:27.3%'></i></div></div>
+    <div class="xaxis"><span>16</span><span>17</span><span>18</span><span>19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span></div>
+    <div class="chart-key">
+      <span><i style="background:var(--accent)"></i>수록 논문 수</span>
+      <span><i style="background:var(--pole)"></i>2022–2024: 이번 보강 뒤에도 얇은 구간</span>
+      <span style="color:var(--muted)">2016–2026년 구간만 표시(2002년 SMOTE 1편 제외). 2025–26의 높이는 컬렉션이 그 두 해만 크롤한 결과이지, 연구량의 반영이 아니다.</span>
+    </div>
+  </div>
+
+  <h3>다음에 채울 것 — 우선순위</h3>
+  <ol class="col" style="padding-left:20px">
+    <li><strong>2023–2024년 상위학회 구간.</strong> 이번에 추가한 것은 NormAUG(2023)와 LateTVG(2024) 두 편뿐이다.
+      landmark 수집 범위를 2024년까지 연장하는 것이 가장 비용 대비 효과가 크다.</li>
+    <li><strong>잠재공간 × 정책탐색.</strong> 이 저장소의 주제인 NAS/AutoAugment 계열과 잠재공간 증강이 만나는 지점은
+      현재 MODALS(ICLR 2021) 한 편뿐이다. 검색을 여러 각도로 돌려도 후속이 거의 없다 —
+      비어 있는 교차점 자체가 연구 기회로 읽힌다.</li>
+    <li><strong>구독 전용 11편.</strong> IEEE(TPAMI·TNNLS·TIP)와 ACM(KDD)은 공개 PDF가 없어 DOI만 기록했다.
+      기관 프록시로 접근 가능하면 아래 목록부터 받으면 된다.</li>
+  </ol>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>미확보 논문</th><th>발표처</th><th class="n">연도</th><th>DOI</th></tr></thead>
+      <tbody><tr><td class='t'>Dual Data-centric Separation with Circular Mixup for Noise-resistant Time Series Learning</td><td class='v'>KDD</td><td class='n v'>2026</td><td class='v'>10.1145/3770854.3780265</td></tr><tr><td class='t'>AdvMixUp: Adversarial MixUp Regularization for Deep Learning</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='v'>10.1109/tnnls.2025.3562363</td></tr><tr><td class='t'>Enhancing the Policy Generalization on OOD Tasks via Latent Variable Distribution Enhancement Sampler</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='v'>10.1109/tnnls.2025.3614724</td></tr><tr><td class='t'>Mitigating Data Imbalance in Time Series Classification Based on Counterfactual Minority Samples Augmentation</td><td class='v'>KDD</td><td class='n v'>2025</td><td class='v'>10.1145/3711896.3737049</td></tr><tr><td class='t'>Medical Vision Language Model With Multi-granularity Alignment and Learning Data Augmentation</td><td class='v'>PR</td><td class='n v'>2025</td><td class='v'>10.1007/978-981-95-5634-2_34</td></tr><tr><td class='t'>Positive Data Augmentation Based on Manifold Heuristic Optimization for Image Classification</td><td class='v'>TPAMI</td><td class='n v'>2026</td><td class='v'>10.1109/tpami.2026.3657249</td></tr><tr><td class='t'>Cross-cultural communication assistance: emotional analysis method based on XLNet and Mixup</td><td class='v'>ICCV</td><td class='n v'>2026</td><td class='v'>10.1117/12.3106502</td></tr><tr><td class='t'>MOOD: Leveraging Out-of-Distribution Data to Enhance Imbalanced Semi-Supervised Learning</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='v'>10.1109/tnnls.2025.3573963</td></tr><tr><td class='t'>Dense Information Learning Based Semi-Supervised Object Detection</td><td class='v'>TIP</td><td class='n v'>2025</td><td class='v'>10.1109/tip.2025.3530786</td></tr><tr><td class='t'>Perception Assisted Transformer for Unsupervised Object Re-Identification</td><td class='v'>TIP</td><td class='n v'>2025</td><td class='v'>10.1109/tip.2025.3553777</td></tr><tr><td class='t'>SEMI-CAVA: A Causal Variational Approach to Semi-Supervised Learning</td><td class='v'>TPAMI</td><td class='n v'>2025</td><td class='v'>10.1109/tpami.2025.3594360</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<section id="files">
+  <span class="h2num">06 / 산출물</span>
+  <h2>파일은 어디에 있나</h2>
+  <p class="col">
+    선별한 논문은 원본을 그대로 두고 <code>papers/latent_prototype/</code> 아래로 <strong>복사</strong>했다.
+    Elsevier 논문 11편은 API가 1페이지 프리뷰 PDF만 주기 때문에 같은 이름의 <code>.fulltext.txt</code>에 전문을 함께 저장했고,
+    판정도 그 전문을 근거로 했다.
+  </p>
+  <div class="tree">
+<b>papers/latent_prototype/</b>
+├ <b>MANIFEST.csv</b> · <b>MANIFEST.json</b>   <i>91편 · 분류/등급/출처/메커니즘/파일경로</i>
+├ 01_feature_space_foundations/   <i>8편 — 특징공간 증강의 원전</i>
+├ 02_implicit_semantic/           <i>8편 — ISDA 계보</i>
+├ 03_prototype_aug/              <i>13편 — 프로토타입 증강</i>
+├ 04_feature_statistics_style/    <i>9편 — 통계·스타일 교란</i>
+├ 05_latent_policy_search/        <i>1편 — 잠재공간 자동증강 탐색</i>
+├ 06_feature_mixup/              <i>14편 — 표현 보간·믹싱</i>
+├ 07_ssl_contrastive/             <i>5편 — 자기지도·대조학습</i>
+├ 08_nlp_hidden/                  <i>2편 — 은닉표현·임베딩 (NLP)</i>
+├ 09_timeseries_rl_latent/        <i>4편 — 시계열·강화학습 잠재공간</i>
+├ 10_latent_generative/          <i>11편 — 잠재 생성 증강</i>
+├ 11_applications_misc/           <i>3편 — 응용</i>
+└ 12_edge_cases/                 <i>13편 — 경계 사례 (근거 함께 기록)</i>
+  </div>
+</section>
+
+<section id="appendix">
+  <span class="h2num">07 / 부록</span>
+  <h2>전체 91편</h2>
+  <p class="lede">
+    <span class="tag core">core</span> 는 판정 기준을 충족한 논문, <span class="tag edge">edge</span> 는 경계로 분류해
+    이유를 함께 남긴 논문이다. <span class="tag new">신규</span> 표시는 이번에 새로 수집한 33편.
+  </p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>분류</th><th>논문</th><th>발표처</th><th class="n">연도</th><th class="n">인용</th><th>PDF</th><th>메커니즘 / 경계 사유</th></tr></thead>
+      <tbody><tr><td class='v'>01 · feature space foundations<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>DeepSMOTE: Fusing Deep Learning and SMOTE for Imbalanced Data</td><td class='v'>TNNLS</td><td class='n v'>2021</td><td class='n'>514</td><td class='v'>전문</td><td class='m'>인코더/디코더 임베딩 공간에서 SMOTE 오버샘플링 후 복원 — SMOTE의 딥러닝 이식</td></tr><tr><td class='v'>01 · feature space foundations<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Feature Space Augmentation for Long-Tailed Data</td><td class='v'>ECCV</td><td class='n v'>2020</td><td class='n'>289</td><td class='v'>전문</td><td class='m'>헤드 클래스의 class-generic 특징으로 꼬리 클래스 특징을 보강(장꼬리 특징공간 증강)</td></tr><tr><td class='v'>01 · feature space foundations<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Low-Shot Learning from Imaginary Data</td><td class='v'>CVPR</td><td class='n v'>2018</td><td class='n'>736</td><td class='v'>전문</td><td class='m'>hallucinator를 메타러너와 공동 학습해 특징공간에서 가상 예제를 생성</td></tr><tr><td class='v'>01 · feature space foundations<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Feature Space Transfer for Data Augmentation</td><td class='v'>CVPR</td><td class='n v'>2018</td><td class='n'>97</td><td class='v'>전문</td><td class='m'>포즈-외형으로 분해된 특징 궤적을 전이(FATTEN)해 특징공간에서 증강</td></tr><tr><td class='v'>01 · feature space foundations<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Dataset Augmentation in Feature Space</td><td class='v'>ICLR</td><td class='n v'>2017</td><td class='n'>461</td><td class='v'>전문</td><td class='m'>오토인코더로 학습한 특징공간에서 noise/보간/외삽을 적용 — &quot;특징공간 증강&quot;이라는 문제설정 자체를 정의한 논문</td></tr><tr><td class='v'>01 · feature space foundations<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Adversarial Feature Augmentation for Unsupervised Domain Adaptation</td><td class='v'>CVPR</td><td class='n v'>2017</td><td class='n'>257</td><td class='v'>전문</td><td class='m'>조건부 GAN으로 특징 생성기를 학습해 도메인 불변 특징을 증강(UDA)</td></tr><tr><td class='v'>01 · feature space foundations<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Low-Shot Visual Recognition by Shrinking and Hallucinating Features</td><td class='v'>ICCV</td><td class='n v'>2016</td><td class='n'>807</td><td class='v'>전문</td><td class='m'>기저 클래스의 특징 변환(analogy)을 학습해 신규 클래스 특징을 hallucinate — 특징 환각의 출발점</td></tr><tr><td class='v'>01 · feature space foundations<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>SMOTE: Synthetic Minority Over-sampling Technique</td><td class='v'>JAIR</td><td class='n v'>2002</td><td class='n'>31,644</td><td class='v'>전문</td><td class='m'>소수 클래스 특징벡터 사이를 선형보간해 합성 샘플 생성 — 특징공간 증강의 원류</td></tr><tr><td class='v'>02 · implicit semantic<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Towards robust and generalizable learning via implicit counterfactual data augmentation</td><td class='v'>PR</td><td class='n v'>2026</td><td class='n'>0</td><td class='v'>전문 txt</td><td class='m'>샘플별 반사실적 심층특징을 생성하고 무한 증강 극한의 대리손실로 학습</td></tr><tr><td class='v'>02 · implicit semantic<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>EIFA-KD: Explicit and implicit feature augmentation with knowledge distillation for long-tailed visual data classification</td><td class='v'>PR</td><td class='n v'>2025</td><td class='n'>1</td><td class='v'>전문 txt</td><td class='m'>꼬리 클래스 특징 증강 범위를 다중 가우시안 혼합으로 모델링, 명시적+암묵적 특징증강을 KD와 결합</td></tr><tr><td class='v'>02 · implicit semantic<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Robustness to Spurious Correlations via Dynamic Knowledge Transfer</td><td class='v'>IJCAI</td><td class='n v'>2025</td><td class='n'>3</td><td class='v'>전문</td><td class='m'>허위상관 범주 간 의미벡터를 전이해 사실/반사실 심층특징을 생성, RL로 증강 강도 조절</td></tr><tr><td class='v'>02 · implicit semantic<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Image by co-reasoning: A collaborative reasoning-based implicit data augmentation method for dual-view CEUS classification</td><td class='v'>MedIA</td><td class='n v'>2025</td><td class='n'>2</td><td class='v'>전문 txt</td><td class='m'>이중뷰 초음파에서 샘플별 특징 증강 분포(클래스내 분산)를 구성하는 암묵적 증강</td></tr><tr><td class='v'>02 · implicit semantic<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Towards Test-time Efficient Visual Place Recognition via Asymmetric Query Processing</td><td class='v'>AAAI</td><td class='n v'>2025</td><td class='n'>2</td><td class='v'>전문</td><td class='m'>경량 질의 네트워크에 암묵적 임베딩 증강으로 특징 변동을 모델링</td></tr><tr><td class='v'>02 · implicit semantic<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>MetaSAug: Meta Semantic Augmentation for Long-Tailed Visual Recognition</td><td class='v'>CVPR</td><td class='n v'>2021</td><td class='n'>207</td><td class='v'>전문</td><td class='m'>메타러닝으로 클래스별 공분산을 학습해 소수 클래스의 의미증강을 유효하게 만듦</td></tr><tr><td class='v'>02 · implicit semantic<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Regularizing Deep Networks With Semantic Data Augmentation</td><td class='v'>TPAMI</td><td class='n v'>2020</td><td class='n'>196</td><td class='v'>전문</td><td class='m'>ISDA의 저널 확장 — 준지도(일관성 정규화)까지 상계 유도 확장</td></tr><tr><td class='v'>02 · implicit semantic<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Implicit Semantic Data Augmentation for Deep Networks</td><td class='v'>NeurIPS</td><td class='n v'>2019</td><td class='n'>244</td><td class='v'>전문</td><td class='m'>클래스별 특징 공분산으로 의미방향을 추정, 무한 증강의 교차엔트로피 상계를 최소화(명시적 생성 없음)</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Prototype-Guided Supervision for Graph Learning with Noisy and Sparse Labels</td><td class='v'>AAAI</td><td class='n v'>2026</td><td class='n'>2</td><td class='v'>전문</td><td class='m'>클래스 프로토타입을 의미 앵커로 삼아 클래스내·간 보간하는 이중분기 mixup</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>PASS++: A Dual Bias Reduction Framework for Non-Exemplar Class-Incremental Learning</td><td class='v'>TPAMI</td><td class='n v'>2025</td><td class='n'>6</td><td class='v'>전문</td><td class='m'>구 클래스 프로토타입을 특징공간에서 명시적·암묵적으로 증강해 분류기 편향 완화(비예시 CIL)</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Class-aware prototype augmentation and decoupled feature distillation for class-incremental learning</td><td class='v'>PR</td><td class='n v'>2025</td><td class='n'>1</td><td class='v'>전문 txt</td><td class='m'>인스턴스 지식을 클래스 분포로 변환한 프로토타입 증강 + 분리형 특징 증류</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>IMMix: Class-Imbalanced node classification via prototypical selective mixup augmentation</td><td class='v'>PR</td><td class='n v'>2025</td><td class='n'>1</td><td class='v'>전문 txt</td><td class='m'>학습가능 프로토타입으로 임베딩 초구를 만든 뒤 선택적 프로토타입 mixup으로 불균형 노드분류</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>DomCLP: Domain-wise Contrastive Learning with Prototype Mixup for Unsupervised Domain Generalization</td><td class='v'>AAAI</td><td class='n v'>2025</td><td class='n'>3</td><td class='v'>전문</td><td class='m'>도메인별 대조학습 + 프로토타입 Mixup(PMix)으로 도메인 무관 공통특징 일반화</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>TRACI: A Data-centric Approach for Multi-Domain Generalization on Graphs</td><td class='v'>AAAI</td><td class='n v'>2025</td><td class='n'>7</td><td class='v'>전문</td><td class='m'>클래스-그래프쌍 프로토타입을 잠재분포로 특성화하고 다중샘플 프로토타입 Mixup으로 분포정렬</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Optimal Transport-Guided Source-Free Adaptation for Face Anti-Spoofing</td><td class='v'>CVPR</td><td class='n v'>2025</td><td class='n'>3</td><td class='v'>전문</td><td class='m'>소스 프로토타입과 타깃 분포 사이 측지선 경로를 따라 합성하는 geodesic mixup</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>A regularized deep self-expression feature augmentation network for few-shot unconstrained palmprint recognition</td><td class='v'>PR</td><td class='n v'>2025</td><td class='n'>1</td><td class='v'>전문 txt</td><td class='m'>지지샘플을 원리+변동으로 분해해 변동전이 기반 특징증강, 편향된 클래스 프로토타입을 보정</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Self-Sustaining Representation Expansion for Non-Exemplar Class-Incremental Learning</td><td class='v'>CVPR</td><td class='n v'>2022</td><td class='n'>202</td><td class='v'>전문</td><td class='m'>구조 재조직으로 표현을 확장하고 프로토타입 선택으로 구/신 클래스 판별 강화(증강보다 표현 확장 중심)</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>FeTrIL: Feature Translation for Exemplar-Free Class-Incremental Learning</td><td class='v'>WACV</td><td class='n v'>2022</td><td class='n'>204</td><td class='v'>전문</td><td class='m'>고정 특징추출기 + 신규 클래스 특징의 기하 평행이동으로 과거 클래스 pseudo-feature 생성(중심만 저장)</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Prototype Augmentation and Self-Supervision for Incremental Learning</td><td class='v'>CVPR</td><td class='n v'>2021</td><td class='n'>532</td><td class='v'>전문</td><td class='m'>클래스별 대표 프로토타입 1개만 저장하고 가우시안 잡음으로 증강해 결정경계 유지(비예시 CIL의 기준선)</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Class-Incremental Learning via Dual Augmentation</td><td class='v'>NeurIPS</td><td class='n v'>2021</td><td class='n'>249</td><td class='v'>전문</td><td class='m'>classAug(명시적 클래스 증강)+semanAug(특징공간 암묵적 의미증강)로 표현·분류기 편향을 동시 완화</td></tr><tr><td class='v'>03 · prototype aug<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Free Lunch for Few-shot Learning: Distribution Calibration</td><td class='v'>ICLR</td><td class='n v'>2021</td><td class='n'>388</td><td class='v'>전문</td><td class='m'>풍부한 클래스의 통계를 전이해 few-shot 클래스 분포를 보정하고 특징을 샘플링</td></tr><tr><td class='v'>04 · feature statistics style<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Generative feature style augmentation for domain generalization in medical image segmentation</td><td class='v'>PR</td><td class='n v'>2025</td><td class='n'>24</td><td class='v'>전문 txt</td><td class='m'>특징 스타일을 생성적으로 증강해 의료영상 분할 도메인 일반화</td></tr><tr><td class='v'>04 · feature statistics style<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>A hybrid dual-augmentation constraint framework for single-source domain generalization in medical image segmentation</td><td class='v'>PR</td><td class='n v'>2025</td><td class='n'>5</td><td class='v'>전문 txt</td><td class='m'>영상수준+특징수준 이중 비대칭 교란(전역-국소 스타일 증강)</td></tr><tr><td class='v'>04 · feature statistics style<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Reducing Domain Gap with Diffusion-Based Domain Adaptation for Cell Counting</td><td class='v'>ICML</td><td class='n v'>2025</td><td class='n'>0</td><td class='v'>전문</td><td class='m'>확산모델 잠재공간에서 AdaIN+확률적 역변환으로 스타일 전이 증강</td></tr><tr><td class='v'>04 · feature statistics style<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>NormAUG: Normalization-Guided Augmentation for Domain Generalization</td><td class='v'>TIP</td><td class='n v'>2023</td><td class='n'>25</td><td class='v'>전문</td><td class='m'>서로 다른 배치/도메인 정규화 통계로 특징을 교란하는 보조 경로(NormAUG)</td></tr><tr><td class='v'>04 · feature statistics style<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Uncertainty Modeling for Out-of-Distribution Generalization</td><td class='v'>ICLR</td><td class='n v'>2022</td><td class='n'>256</td><td class='v'>전문</td><td class='m'>특징 통계를 다변량 가우시안 불확실 분포로 모델링해 도메인 시프트를 합성(DSU)</td></tr><tr><td class='v'>04 · feature statistics style<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Adversarial Style Augmentation for Domain Generalized Urban-Scene Segmentation</td><td class='v'>NeurIPS</td><td class='n v'>2022</td><td class='n'>125</td><td class='v'>전문</td><td class='m'>채널 평균·표준편차인 스타일 특징을 학습 파라미터로 두고 적대적으로 갱신해 hard 스타일 생성</td></tr><tr><td class='v'>04 · feature statistics style<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Domain Generalization with MixStyle</td><td class='v'>ICLR</td><td class='n v'>2021</td><td class='n'>1,050</td><td class='v'>전문</td><td class='m'>인스턴스 특징 통계(평균·표준편차)를 도메인 간 확률적으로 혼합해 새로운 스타일 합성</td></tr><tr><td class='v'>04 · feature statistics style<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>A Simple Feature Augmentation for Domain Generalization</td><td class='v'>ICCV</td><td class='n v'>2021</td><td class='n'>256</td><td class='v'>전문</td><td class='m'>특징 임베딩에 가우시안 잡음만 더해도 DG SOTA급 — 클래스별 공분산 추정으로 확장(SFA)</td></tr><tr><td class='v'>04 · feature statistics style<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>On Feature Normalization and Data Augmentation</td><td class='v'>CVPR</td><td class='n v'>2020</td><td class='n'>166</td><td class='v'>전문</td><td class='m'>PONO 모먼트를 샘플 간 교환하고 라벨도 보간 — 정규화 통계 자체를 증강 신호로(MoEx)</td></tr><tr><td class='v'>05 · latent policy search<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>MODALS: Modality-agnostic Automated Data Augmentation in the Latent Space</td><td class='v'>ICLR</td><td class='n v'>2021</td><td class='n'>73</td><td class='v'>전문</td><td class='m'>잠재공간의 4가지 범용 변환(차이/하드샘플/보간/외삽)을 자동탐색 — 모달리티 무관 자동증강. AutoAugment 계열과 잠재공간 증강의 유일한 교차점</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Dual Data-centric Separation with Circular Mixup for Noise-resistant Time Series Learning</td><td class='v'>KDD</td><td class='n v'>2026</td><td class='n'>0</td><td class='v'>미확보</td><td class='m'>임베딩 공간에서 clean/noisy 샘플을 원형 mixup으로 보간</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>CASP: Few-Shot Class-Incremental Learning with CLS Token Attention Steering Prompts</td><td class='v'>PR</td><td class='n v'>2026</td><td class='n'>0</td><td class='v'>전문</td><td class='m'>얕은 특징공간에서 Manifold Token Mixup으로 미래 신규클래스 특징을 미리 합성(FSCIL)</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>ConMix: Contrastive Mixup at Representation Level for Long-tailed Deep Clustering</td><td class='v'>ICLR</td><td class='n v'>2025</td><td class='n'>12</td><td class='v'>전문</td><td class='m'>대조학습 표현 수준 mixup으로 장꼬리 심층 군집화 재균형(이론적 손실 재균형 증명)</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>CAARMA: Class Augmentation with Adversarial Mixup Regularization</td><td class='v'>EMNLP</td><td class='n v'>2025</td><td class='n'>2</td><td class='v'>전문</td><td class='m'>임베딩 공간에서 데이터를 섞어 합성 클래스를 만들어 클래스 수를 확장(적대적 mixup 정규화)</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>HIDISC: A Hyperbolic Framework for Domain Generalization with Generalized Category Discovery</td><td class='v'>NeurIPS</td><td class='n v'>2025</td><td class='n'>2</td><td class='v'>전문</td><td class='m'>쌍곡공간 접평면에서 Tangent CutMix로 유사-신규 샘플 합성(곡률 인지 보간)</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>HyperMixup: Hypergraph-Augmented with Higher-order Information Mixup</td><td class='v'>NeurIPS</td><td class='n v'>2025</td><td class='n'>0</td><td class='v'>전문</td><td class='m'>하이퍼엣지 의미를 보존하는 구조유도 특징 혼합 + 위상 재구성</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>AdvMixUp: Adversarial MixUp Regularization for Deep Learning</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='n'>3</td><td class='v'>미확보</td><td class='m'>적대학습으로 샘플의존 특징수준 보간 마스크를 생성</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Unified Domain Adaptive Semantic Segmentation</td><td class='v'>TPAMI</td><td class='n v'>2025</td><td class='n'>4</td><td class='v'>전문</td><td class='m'>명시적 특징공간 내 4방향 mixup(QuadMix)으로 도메인내·간 불연속 완화</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Aggregation Mechanism Based Graph Heterogeneous Networks Distillation</td><td class='v'>IJCAI</td><td class='n v'>2025</td><td class='n'>1</td><td class='v'>전문</td><td class='m'>이종그래프 증류에 manifold mixup을 결합해 혼합분포 지식 전달</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>FN-NET: Adaptive data augmentation network for fine-grained visual categorization</td><td class='v'>PR</td><td class='n v'>2025</td><td class='n'>17</td><td class='v'>전문 txt</td><td class='m'>같은 하위클래스 인스턴스 간 판별영역을 특징공간에서 교환하는 특징 확장</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>AlignMixup: Improving Representations By Interpolating Aligned Features</td><td class='v'>CVPR</td><td class='n v'>2021</td><td class='n'>80</td><td class='v'>전문</td><td class='m'>두 이미지를 특징공간에서 기하 정렬한 뒤 대응점끼리 보간(포즈-텍스처 분리)</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>PatchUp: A Feature-Space Block-Level Regularization Technique for Convolutional Neural Networks</td><td class='v'>AAAI</td><td class='n v'>2020</td><td class='n'>43</td><td class='v'>전문</td><td class='m'>특징맵의 연속 블록 단위로 mix/swap — manifold intrusion 완화</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Regularization with Latent Space Virtual Adversarial Training</td><td class='v'>ECCV</td><td class='n v'>2020</td><td class='n'>16</td><td class='v'>전문</td><td class='m'>VAE/Glow 잠재공간에서 가상 적대 교란을 주입(LVAT)</td></tr><tr><td class='v'>06 · feature mixup<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Manifold Mixup: Better Representations by Interpolating Hidden States</td><td class='v'>ICML</td><td class='n v'>2019</td><td class='n'>39</td><td class='v'>전문</td><td class='m'>임의 은닉층 표현을 보간해 라벨도 함께 섞음 — 잠재공간 mixup의 기준점</td></tr><tr><td class='v'>07 · ssl contrastive<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Views Can Be Deceiving: Improved SSL Through Feature Space Augmentation</td><td class='v'>ICLR</td><td class='n v'>2024</td><td class='n'>5</td><td class='v'>전문</td><td class='m'>SSL 증강이 허위특징 의존을 유발함을 보이고 후반부 층 프루닝으로 표현공간에서 뷰를 생성(LateTVG)</td></tr><tr><td class='v'>07 · ssl contrastive<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>i-Mix: A Domain-Agnostic Strategy for Contrastive Representation Learning</td><td class='v'>ICLR</td><td class='n v'>2021</td><td class='n'>135</td><td class='v'>전문</td><td class='m'>대조학습을 가상 라벨 분류로 보고 인스턴스를 (입력·잠재에서) 보간 — 도메인 무관 정규화</td></tr><tr><td class='v'>07 · ssl contrastive<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Improving Contrastive Learning by Visualizing Feature Transformation</td><td class='v'>ICCV</td><td class='n v'>2021</td><td class='n'>87</td><td class='v'>전문</td><td class='m'>positive 외삽/negative 보간 등 특징수준 변환으로 대조학습 강화</td></tr><tr><td class='v'>07 · ssl contrastive<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>Hard Negative Mixing for Contrastive Learning</td><td class='v'>NeurIPS</td><td class='n v'>2020</td><td class='n'>781</td><td class='v'>전문</td><td class='m'>메모리 뱅크의 hardest negative들을 특징공간에서 혼합해 더 어려운 음성 합성(MoCHi)</td></tr><tr><td class='v'>07 · ssl contrastive<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>FeatMatch: Feature-Based Augmentation for Semi-Supervised Learning</td><td class='v'>ECCV</td><td class='n v'>2020</td><td class='n'>131</td><td class='v'>전문</td><td class='m'>메모리뱅크의 클래스 프로토타입 기반 학습형 특징 정제·증강을 일관성 정규화에 결합</td></tr><tr><td class='v'>08 · nlp hidden<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>MixText: Linguistically-Informed Interpolation of Hidden Space for Semi-Supervised Text Classification</td><td class='v'>ACL</td><td class='n v'>2020</td><td class='n'>416</td><td class='v'>전문</td><td class='m'>BERT 은닉층 표현을 보간하는 TMix — NLP 잠재공간 증강의 대표</td></tr><tr><td class='v'>08 · nlp hidden<br><span class="tag core">core</span> <span class="tag new">신규</span></td><td class='t'>FreeLB: Enhanced Adversarial Training for Natural Language Understanding</td><td class='v'>ICLR</td><td class='n v'>2019</td><td class='n'>523</td><td class='v'>전문</td><td class='m'>워드 임베딩에 적대적 교란을 누적 주입해 임베딩 공간 불변성 강화(FreeLB)</td></tr><tr><td class='v'>09 · timeseries rl latent<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Temporal Distance-aware Transition Augmentation for Offline Model-based Reinforcement Learning</td><td class='v'>ICML</td><td class='n v'>2025</td><td class='n'>8</td><td class='v'>전문</td><td class='m'>원시 상태공간이 아닌 시간구조화 잠재공간에서 전이(transition)를 증강</td></tr><tr><td class='v'>09 · timeseries rl latent<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Enhancing the Policy Generalization on OOD Tasks via Latent Variable Distribution Enhancement Sampler</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='n'>1</td><td class='v'>미확보</td><td class='m'>과제표현 잠재공간의 구조정보를 살려 외삽 데이터를 샘플링(LVDES)</td></tr><tr><td class='v'>09 · timeseries rl latent<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Mitigating Data Imbalance in Time Series Classification Based on Counterfactual Minority Samples Augmentation</td><td class='v'>KDD</td><td class='n v'>2025</td><td class='n'>5</td><td class='v'>미확보</td><td class='m'>인과인자를 소수클래스 것으로 치환한 반사실 잠재표현 생성</td></tr><tr><td class='v'>09 · timeseries rl latent<br><span class="tag edge">edge</span> <span class="tag new">신규</span></td><td class='t'>Semantic-Discriminative Mixup for Generalizable Sensor-based Cross-domain Activity Recognition</td><td class='v'>IMWUT</td><td class='n v'>2022</td><td class='n'>70</td><td class='v'>전문</td><td class='m'>activity semantic range 기반 semantic-aware Mixup + large margin loss(입력·특징 혼재)</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Learning the Latent Structure: A Feature-Centric Approach to Graph Data Augmentation</td><td class='v'>AAAI</td><td class='n v'>2026</td><td class='n'>0</td><td class='v'>전문</td><td class='m'>명시적 구조 모델링 없이 임베딩 공간에서 직접 동작하는 특징중심 그래프 증강</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Hyperanimal: Identity hypersphere guided synthetic datasets generation for individual animal identification</td><td class='v'>PR</td><td class='n v'>2026</td><td class='n'>1</td><td class='v'>전문 txt</td><td class='m'>정체성 초구에서 임베딩을 교란해 합성 ID 임베딩 생성 후 조건부 확산으로 이미지화</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>LatentAugment: Data Augmentation via Guided Manipulation of GAN’s Latent Space</td><td class='v'>TPAMI</td><td class='n v'>2025</td><td class='n'>3</td><td class='v'>전문</td><td class='m'>GAN 잠재벡터를 다양성·충실도 최대화 방향으로 유도 조작하는 증강</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Latent Code Augmentation Based on Stable Diffusion for Data-Free Substitute Attacks</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='n'>5</td><td class='v'>전문</td><td class='m'>Stable Diffusion 잠재코드를 증강해 타깃 데이터분포에 정렬(데이터프리 대체모델 공격)</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>MGAug: Multimodal Geometric Augmentation in Latent Spaces of Image Deformations</td><td class='v'>MedIA</td><td class='n v'>2025</td><td class='n'>2</td><td class='v'>전문</td><td class='m'>VAE로 학습한 기하변형의 다중모드 잠재공간에서 변형을 샘플링해 증강</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Diffusion-Guided Graph Data Augmentation</td><td class='v'>NeurIPS</td><td class='n v'>2025</td><td class='n'>0</td><td class='v'>전문</td><td class='m'>학습된 잠재공간에서 확산모델로 일관되고 다양한 그래프 증강 생성</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Generative Hard Example Augmentation for Semantic Point Cloud Segmentation</td><td class='v'>CVPR</td><td class='n v'>2025</td><td class='n'>3</td><td class='v'>전문</td><td class='m'>점군 차이를 잠재공간에 임베딩 후 샘플링해 난이도 높은 예시 생성</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Medical Vision Language Model With Multi-granularity Alignment and Learning Data Augmentation</td><td class='v'>PR</td><td class='n v'>2025</td><td class='n'>0</td><td class='v'>미확보</td><td class='m'>VAE 기반 학습형 증강 네트워크가 특징공간에서 적응적 변환 생성</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Generalized Zero-Shot Classification via Semantics-Free Inter-Class Feature Generation</td><td class='v'>CVPR</td><td class='n v'>2025</td><td class='n'>1</td><td class='v'>전문</td><td class='m'>위험도 순서를 가진 조건부 가우시안으로 클래스간 특징을 생성(IFA)</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Attribute-Centric Compositional Text-to-Image Generation</td><td class='v'>IJCV</td><td class='n v'>2025</td><td class='n'>3</td><td class='v'>전문</td><td class='m'>속성 중심 특징 증강 + 이미지 없는 학습 스킴</td></tr><tr><td class='v'>10 · latent generative<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Promptable Representation Distribution Learning and Data Augmentation for Gigapixel Histopathology WSI Analysis</td><td class='v'>AAAI</td><td class='n v'>2025</td><td class='n'>1</td><td class='v'>전문</td><td class='m'>프롬프트로 유도하는 특징공간 데이터 증강(기가픽셀 WSI)</td></tr><tr><td class='v'>11 · applications misc<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>FACT: A Simple and Efficient Framework for Active Finetuning</td><td class='v'>TIP</td><td class='n v'>2026</td><td class='n'>0</td><td class='v'>전문</td><td class='m'>동결특징 증강(FroFA) 전략을 능동 파인튜닝 관점에서 체계적으로 검증</td></tr><tr><td class='v'>11 · applications misc<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Group-aware Multiscale Ensemble Learning for Test-Time Multimodal Sentiment Analysis</td><td class='v'>AAAI</td><td class='n v'>2026</td><td class='n'>0</td><td class='v'>전문</td><td class='m'>다중스케일 re-dropout으로 모달리티 무관 특징 증강(테스트타임 적응)</td></tr><tr><td class='v'>11 · applications misc<br><span class="tag core">core</span> <span class="tag have">보유</span></td><td class='t'>Improving the Transferability of Adversarial Examples by Feature Augmentation</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='n'>1</td><td class='v'>전문</td><td class='m'>은닉 특징에 교란을 주입해 적대예제 전이성 향상(FAUG)</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>Positive Data Augmentation Based on Manifold Heuristic Optimization for Image Classification</td><td class='v'>TPAMI</td><td class='n v'>2026</td><td class='n'>0</td><td class='v'>미확보</td><td class='m'>입력공간 증강이지만 특징통계(평균·분산)가 원분포와 정렬되는 샘플만 채택</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>Denoising Mixup for Regression</td><td class='v'>AAAI</td><td class='n v'>2026</td><td class='n'>0</td><td class='v'>전문</td><td class='m'>mixup 심층특징으로 잡음 응답값을 보정 — 초점은 라벨 잡음 제거</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>Disentangled Mode-Specific Representations for Tensor Time Series via Contrastive Learning</td><td class='v'>KDD</td><td class='n v'>2026</td><td class='n'>1</td><td class='v'>전문</td><td class='m'>분리된 표현 자체를 증강 뷰로 사용</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>Cross-cultural communication assistance: emotional analysis method based on XLNet and Mixup</td><td class='v'>ICCV</td><td class='n v'>2026</td><td class='n'>0</td><td class='v'>미확보</td><td class='m'>특징공간에서 Mixup 보간(소규모 응용 연구)</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>Feature space expansion and compression with spatial–spectral augmentation for hyperspectral image Class-Incremental Learning</td><td class='v'>PR</td><td class='n v'>2025</td><td class='n'>7</td><td class='v'>전문 txt</td><td class='m'>증강 자체는 입력공간(공간-분광 순열)이고, &quot;특징공간 확장&quot;은 증분 태스크용 차원 확장 — 특징 합성이 아님(원문 확인)</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>MOOD: Leveraging Out-of-Distribution Data to Enhance Imbalanced Semi-Supervised Learning</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='n'>0</td><td class='v'>미확보</td><td class='m'>OOD 실데이터를 섞어 꼬리클래스 특징공간을 확장(합성이 아닌 실샘플 활용)</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>Dense Information Learning Based Semi-Supervised Object Detection</td><td class='v'>TIP</td><td class='n v'>2025</td><td class='n'>8</td><td class='v'>미확보</td><td class='m'>특징수준+영상수준 교란을 함께 쓰는 준지도 검출 일관성 학습</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>Perception Assisted Transformer for Unsupervised Object Re-Identification</td><td class='v'>TIP</td><td class='n v'>2025</td><td class='n'>8</td><td class='v'>미확보</td><td class='m'>지각융합 특징증강(PFA)이 보조 모듈로 포함</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>RCP-Bench: Benchmarking Robustness for Collaborative Perception Under Diverse Corruptions</td><td class='v'>CVPR</td><td class='n v'>2025</td><td class='n'>6</td><td class='v'>전문</td><td class='m'>강건화 전략 RCP-Mix가 특징 증강 기반(주 기여는 벤치마크)</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>From Local Details to Global Context: Advancing Vision-Language Models with Attention-Based Selection</td><td class='v'>ICML</td><td class='n v'>2025</td><td class='n'>5</td><td class='v'>전문</td><td class='m'>원영상과 특징공간 양쪽에서 어텐션 유도 크롭</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>SEMI-CAVA: A Causal Variational Approach to Semi-Supervised Learning</td><td class='v'>TPAMI</td><td class='n v'>2025</td><td class='n'>2</td><td class='v'>미확보</td><td class='m'>Mixup을 확률적 개입으로 해석해 잠재표현 일관성 유도</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>FIESTA: Fourier-Based Semantic Augmentation With Uncertainty Guidance for Enhanced Domain Generalizability in Medical Image Segmentation</td><td class='v'>TNNLS</td><td class='n v'>2025</td><td class='n'>2</td><td class='v'>전문</td><td class='m'>주파수 영역 진폭·위상 조작 — 학습된 잠재공간이 아님</td></tr><tr><td class='v'>12 · edge cases<br><span class="tag edge">edge</span> <span class="tag have">보유</span></td><td class='t'>M3HL: Mutual Mask Mix with High-Low Level Feature Consistency for Semi-Supervised Medical Image Segmentation</td><td class='v'>MICCAI</td><td class='n v'>2025</td><td class='n'>4</td><td class='v'>전문</td><td class='m'>입력 마스크 믹스 + 고저수준 특징 일관성 제약</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div class="col">
+    <p>
+      대상 컬렉션 <code>papers/landmark</code>(52) + <code>papers/recent</code>(430) = 482편.
+      메타데이터 보강과 갭 탐색에 Semantic Scholar Graph API, OpenAlex, Unpaywall, Crossref,
+      Elsevier Article Retrieval, Springer Meta, OpenReview API를 사용했다. 조회 시점 2026-08-10.
+    </p>
+    <p>
+      분류·요약은 각 논문의 초록과 확보한 본문(PDF 또는 전문 텍스트)의 방법 서술을 직접 확인해 작성했다.
+      미확보 11편은 초록·서지정보만으로 판정했으며 부록에 그렇게 표시했다.
+    </p>
+  </div>
+</footer>
+
+</div>
