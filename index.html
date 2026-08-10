@@ -15,8 +15,8 @@
     /* 본문으로 들어가는 대표 카드 + 목차 */
     .survey-feature {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px 20px;
       margin-top: 20px;
       align-items: start;
     }
@@ -98,6 +98,7 @@
           <a href="#contents">목차</a>
           <a href="#reading">읽을거리</a>
           <a href="pages/16-recent-trends.html">최신 트렌드</a>
+          <a href="pages/17-latent-prototype-augmentation.html">잠재공간 증강</a>
         </nav>
         <button class="theme-toggle" type="button" data-theme-toggle aria-label="라이트 테마로 전환" aria-pressed="false">
           <span class="theme-toggle__icon" aria-hidden="true">☾</span>
@@ -110,16 +111,17 @@
   <main>
     <section class="hub-hero">
       <div class="wrap">
-        <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Survey · 연구사 + 최신 트렌드</div>
+        <div class="eyebrow"><span class="pulse" aria-hidden="true"></span>Survey · 연구사 + 최신 트렌드 + 심화</div>
         <h1><em>Augmentation</em> Research</h1>
         <p class="lead">데이터 증강은 25년 동안 세 번 성격을 바꿨다. 처음에는 사람이 아는 불변성을 손으로 넣는 전처리였고,
           다음에는 정규화 이론의 한 항이 되었으며, 지금은 학습 목적함수 자체이자 데이터를 만들어 내는 생성 절차다.
           그 경로를 <b>실제로 내려받아 손에 있는 논문</b>만 근거로 정리했다.
-          <b>연구사</b>는 대표 논문 52편으로 25년을, <b>최신 트렌드</b>는 2025–2026년 논문 253편으로 지금을 다룬다.</p>
+          <b>연구사</b>는 대표 논문 52편으로 25년을, <b>최신 트렌드</b>는 2025–2026년 논문 253편으로 지금을 다루고,
+          <b>잠재공간 · 프로토타입 증강</b>은 그중 픽셀이 아니라 표현을 늘리는 계열만 91편으로 따로 판다.</p>
         <div class="meta" aria-label="문서 정보">
-          <span class="tag">최종 갱신 2026-07-29</span>
+          <span class="tag">최종 갱신 2026-08-10</span>
           <span class="tag">인용수 S2 · OpenAlex 교차 확인</span>
-          <span class="tag">논문 52 + 253편</span>
+          <span class="tag">논문 52 + 253 + 91편</span>
         </div>
       </div>
     </section>
@@ -156,8 +158,8 @@
     <section id="reading">
       <div class="wrap">
         <div class="kicker">Reading</div>
-        <h2>두 편의 문서</h2>
-        <p class="section-intro">먼저 읽을 것을 고르면 된다.</p>
+        <h2>세 편의 문서</h2>
+        <p class="section-intro">먼저 읽을 것을 고르면 된다. 앞의 두 편이 전체 지형이고, 세 번째는 그중 한 흐름을 파고든 것이다.</p>
         <div class="site-map">
           <a class="map-card" href="pages/15-augmentation-research.html">
             <span class="map-card__number">01</span>
@@ -170,6 +172,12 @@
             <h3>최신 트렌드</h3>
             <p>2025–2026년, 지금 무엇이 바뀌고 있나</p>
             <span class="map-card__meta"><span class="map-card__time">약 15분</span><span class="pill p-amber">2025–2026</span><span class="pill p-blue">9개 트렌드</span><span class="pill p-green">논문 253편</span></span>
+          </a>
+          <a class="map-card" href="pages/17-latent-prototype-augmentation.html">
+            <span class="map-card__number">03</span>
+            <h3>잠재공간 · 프로토타입 증강</h3>
+            <p>픽셀이 아니라 표현을 늘리는 계열만 따로</p>
+            <span class="map-card__meta"><span class="map-card__time">약 16분</span><span class="pill p-violet">5개 시대</span><span class="pill p-blue">6개 트렌드</span><span class="pill p-green">논문 91편</span></span>
           </a>
         </div>
       </div>
@@ -204,6 +212,18 @@
               <li><a href="pages/16-recent-trends.html#caveats">이 분석의 한계</a><span>초록 수준 분석 · 코퍼스 편향</span></li>
             </ol>
           </div>
+          <div>
+            <h3 class="toc-title"><a href="pages/17-latent-prototype-augmentation.html">잠재공간 · 프로토타입 증강</a></h3>
+            <ol class="survey-toc" aria-label="잠재공간 증강 목차">
+              <li><a href="pages/17-latent-prototype-augmentation.html#basis">이 정리의 근거</a><span>482편에서 91편을 고른 기준</span></li>
+              <li><a href="pages/17-latent-prototype-augmentation.html#where">증강은 어디에서 일어나는가</a><span>입력 · 통계 · 임베딩 · 프로토타입 · 손실</span></li>
+              <li><a href="pages/17-latent-prototype-augmentation.html#history">연구사 — 특징공간 증강의 계보</a><span>2002–2024, 다섯 시대</span></li>
+              <li><a href="pages/17-latent-prototype-augmentation.html#trends">2025–2026년, 여섯 가지 이동</a><span>프로토타입 · 반사실 · 잠재 생성 · 기하</span></li>
+              <li><a href="pages/17-latent-prototype-augmentation.html#counter">반대 증거와 한계</a><span>특징수준이 진 사례도 있다</span></li>
+              <li><a href="pages/17-latent-prototype-augmentation.html#gap">컬렉션의 5년치 구멍</a><span>다음에 무엇을 채울까</span></li>
+              <li><a href="pages/17-latent-prototype-augmentation.html#refs">참고문헌 91편</a><span>신규 수집 33편 포함</span></li>
+            </ol>
+          </div>
         </div>
       </div>
     </section>
@@ -226,6 +246,9 @@
           이 숫자는 참값이 아니라 <b>하한</b>으로 읽어야 한다.
           받지 못한 1편은 Simard 외(2003)로 2003년 IEEE 논문이라 오픈액세스 사본이 없다.
           본문 참고문헌에서 <b>[미확보]</b>로 구분해 두었다.</p>
+        <p>심화편 <a href="pages/17-latent-prototype-augmentation.html">잠재공간 · 프로토타입 증강</a>은
+          여기에 2025–2026년 논문 430편을 더한 <b>482편</b>을 다시 훑어, 표현공간에서 데이터를 만드는 계열 58편을 고르고
+          그 계보에서 빠져 있던 원전 <b>33편을 새로 수집</b>해 91편으로 정리한 것이다.</p>
         <p>수집 절차와 한계는
           <a href="https://github.com/hopo55/augmentation-nas-research-radar/blob/main/docs/harvester.md">수집기 문서</a>에 있다.
           PDF는 대용량 바이너리라 저장소에 포함하지 않는다.</p>
@@ -238,6 +261,7 @@
       <p class="foot">Augmentation Research · 데이터 증강 연구는 어떻게 발전했나</p>
       <nav class="footer-nav" aria-label="보조 내비게이션">
         <a href="pages/15-augmentation-research.html">본문 읽기</a>
+        <a href="pages/17-latent-prototype-augmentation.html">잠재공간 증강</a>
         <a href="https://github.com/hopo55/augmentation-nas-research-radar">GitHub 저장소</a>
       </nav>
     </div>
